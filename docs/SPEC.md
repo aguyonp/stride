@@ -1047,3 +1047,46 @@ Expired session, blocked login and refused push write an entry in the notificati
 - `internal/domainapi` — routes unmounted without the gateway, `401`/status, wrong password `400`, CAPTCHA `429` with its own sentence and notice, unknown page `502` naming the step, full login with a fake SSO, sealed blob without the password, disconnect, `409` when the admin switch is off, `push-today` (empty, connected, second run), MFA over HTTP.
 - `internal/store` — token round-trip in the `garmin_web` row, the Personal row untouched, the admin switch defaulting to off.
 - Front — `GarminBridgeCard` (no card without the gateway, warning before the form, wrong password cleared **and explained in an alert**, the code step on a `202` before the poll answers, the code step after a reload, the modal itself, the password-manager opt-out, the reconnection opened by the notification link with no consent, connect/disconnect, MFA, expired), `PushTodayButton` (hidden without a bridge, per-session summary), `e2e/garmin-bridge.spec.ts` (MFA sign-in, bulk send, disconnect, the .FIT checklist replacing the cable).
+
+## 24. 4.7.2 — The i18n lint: no untranslated UI string (issue #119)
+
+`i18n.test.ts` compares `fr` and `en` key by key, but nothing looked at the code that *consumes* them: a component could print `Envoyer` and the English interface showed French while CI stayed green. 4.7.2 closes that door with `frontend/scripts/lint-i18n.mjs`, run by `npm run lint:i18n`, as a step of the `frontend` CI job **before** the build.
+
+### 24.1 Why the script reads the source itself
+
+The issue assumed the TypeScript compiler API would do the parsing, and the first attempt did exactly that. It cannot: `typescript` 7 (the native compiler this repository pins) exports **only `version`** from its JavaScript entry — `ts.createSourceFile` is gone, and the AST now lives behind `typescript/unstable/sync`, a client that spawns the compiler server and answers over IPC. Vendoring a parser was out of the question (no new dependency), so the script carries a small reader that walks the text and understands exactly four constructs.
+
+Its rule is *prove it or stay quiet*: a candidate element is read as JSX only if its closing tag matches, so a `<` that is a comparison (`a < b`) or a generic parameter list (`<T,>(x: T) => x`) is put back and never produces a report. A false negative is a miss; a false positive would block every pull request.
+
+### 24.2 The four rules
+
+1. **JSX text** between tags — `« Envoyer vers Garmin »` must be `{t('…')}`, including a literal hidden in an expression container (`{'Envoyé'}`). A newline literal (`{'\n'}`) is layout, not copy.
+2. **Attributes that reach the user** — `title`, `alt`, `label`, `hint`, `description`, `placeholder`, `aria-label`/`ariaLabel`, `aria-description`, `aria-placeholder` given a literal instead of a translation. The list is the `ATTRIBUTES` set: widening the rule is an edit there.
+3. **`toast({ title: '…', description: '…' })`** — notification copy is UI text too.
+4. **A French fallback passed to `tDyn(key, params, '…')`** — the third argument must be a dictionary key, not a sentence.
+
+`toast` and `tDyn` are read from the token stream; text and attributes from the JSX reader. Files under test, the mocks, the Vitest harness and the dictionaries are excluded: none of them is shipped copy.
+
+### 24.3 Exceptions: global, reviewable, no baseline
+
+There is **no baseline and no `i18n-lint: disable` comment**: a violation is red until the string is translated. Three documented lists absorb what is not copy — adding to them is the intended way to allowlist something, and each entry is reviewed in the diff:
+
+- `ALLOWED` — one word at a time: brands and products (`Garmin`, `Strava`, `Gemini`, `OpenAI`, `Telegram`…), file formats and protocols (`FIT`, `TCX`, `md`, `HTTP`, `OAuth`, `API`), technical abbreviations (`GCT`, `GAP`, `spm`, `bpm`, `HRV`, `TSS`…), multi-letter units (`km`, `min`, `ms`, `kcal`).
+- `UNITS_AFTER_NUMBER` — the single-letter units (`g`, `m`, `s`, `l`, `w`), accepted **only** right after a number: `10 g` passes, a lone `D` or `G` (the *droite*/*gauche* of the body map, now real keys) does not.
+- `ALLOWED_STRINGS` — verbatim values, never copy: input-format hints (`m:ss`) and example values (`fr-par`, `stride-backups`, the S3 endpoint, the keyboard shortcut `⌘K / Ctrl+K`).
+
+A number, a date, a value coming from the API or a CSS class is not a string literal in the sense of the rule: none of them is reported.
+
+### 24.4 Report and exit code
+
+One row per violation, sorted by file then line, with the kind and the fix to apply, then `violations: N`; `0` exits `0`, anything else exits `1`:
+
+```text
+src/components/plan/SessionDrawer.tsx:204  text  « Supprimer »
+   → {t('common.actions.delete')}
+```
+
+### 24.5 Tests
+
+`src/i18n/lint-i18n.test.ts` pins each rule on fixtures — detected: JSX text, a literal in braces, a literal attribute, a literal `aria-label`/`placeholder`, toast copy, a `tDyn` fallback; accepted: `t()`/`tx()`, a translated attribute, a comparison, a generic, a brand, a unit, `10 g`, `Z2`, a newline literal, the documented format hints — and walks `src/` to require **zero violation**, so `npm test` fails as loudly as CI. The PR that shipped the rule translated the 60 strings the lint reported (dashboards, plan dialogs, admin, portal, settings) and added 30 keys to `fr` and `en`.
+

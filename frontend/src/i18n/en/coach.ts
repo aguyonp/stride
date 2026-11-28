@@ -98,6 +98,7 @@ const en: Widen<typeof fr> = {
   },
   view: {
     dayReview: 'Daily review',
+    history: 'History',
     analysis: 'AI analysis',
     none: 'No analysis yet.',
     day: 'Review',

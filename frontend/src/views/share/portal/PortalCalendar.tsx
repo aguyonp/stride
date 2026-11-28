@@ -53,7 +53,7 @@ export function PortalCalendar({ data, token, inline, today }: { data: PublicSha
       action={
         canWrite && (
           <button type="button" className="btn btn-primary h-9 min-h-9 px-3.5 text-sm" onClick={() => setTarget({ kind: 'new', date: addDays(today, 1) })}>
-            <Plus className="size-4" aria-hidden="true" /> Prescrire
+            <Plus className="size-4" aria-hidden="true" /> {t('share.portal.prescribe')}
           </button>
         )
       }

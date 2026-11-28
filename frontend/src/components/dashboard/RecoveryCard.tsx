@@ -50,7 +50,7 @@ export function RecoveryCard({ rec, title = t('dashboard.recovery.title'), empty
         <div className="glass-inset flex items-start justify-between gap-3 px-3 py-2.5">
           <div className="min-w-0">
             <p className="flex items-center gap-1 text-[11px] text-ink-3">
-              <Gauge className="size-3.5" aria-hidden="true" /> Training Readiness
+              <Gauge className="size-3.5" aria-hidden="true" /> {t('dashboard.recovery.trainingReadiness')}
             </p>
             {isNum(r.score) ? (
               <p className="num text-lg font-semibold">
@@ -110,7 +110,7 @@ export function RecoveryCard({ rec, title = t('dashboard.recovery.title'), empty
           <Tile icon={<HeartPulse />} label={t('dashboard.recovery.rhr')} sub={isNum(rhr?.delta) ? t('dashboard.recovery.vs7d', { delta: fmtSigned(rhr.delta) }) : ND} tone={isNum(rhr?.delta) && rhr.delta >= 5 ? 'warn' : null}>
             <Value value={rhr?.bpm} format={(v) => fmtNumber(v)} unit="bpm" />
           </Tile>
-          <Tile icon={<BatteryMedium />} label="Body Battery" sub={t('dashboard.recovery.atWake')} tone={bbTone}>
+          <Tile icon={<BatteryMedium />} label={t('dashboard.recovery.bodyBattery')} sub={t('dashboard.recovery.atWake')} tone={bbTone}>
             {isNum(bb?.atWake) ? (
               <>
                 {bb.atWake}

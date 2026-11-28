@@ -108,7 +108,7 @@ export function PhaseDialog({
                   })
                 }
               >
-                <Trash2 className="size-4" aria-hidden="true" /> Confirmer la suppression
+                <Trash2 className="size-4" aria-hidden="true" /> {t('plan.cycles.confirmDelete')}
               </button>
             ) : (
               <button type="button" className="btn btn-ghost text-danger" onClick={() => setConfirmDelete(true)}>

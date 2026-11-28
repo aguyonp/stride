@@ -176,6 +176,7 @@ export default {
     restoreHint: 'Sauvegarde stride-backup au format JSON',
   },
   jobs: {
+    attempt: 'essai {attempt}/{max}',
     empty: {
       active: { title: 'Aucune tâche en cours', body: 'Synchronisations, imports, analyses IA et notifications apparaissent ici pendant leur exécution, tous comptes confondus.' },
       failed: { title: 'Aucun échec récent', body: 'Les tâches en échec sont conservées 14 jours. Les synchronisations échouées peuvent être relancées d’ici.' },
@@ -308,6 +309,9 @@ export default {
   invitations: {
     registration: 'Inscriptions',
     registrationHint: 'Qui peut créer un compte',
+    usesCount: { one: '{count} utilisation', other: '{count} utilisations' },
+    expiresOn: 'expire le {date}',
+    neverExpires: 'n’expire jamais',
     mode: 'Mode d’inscription',
     opened: 'Inscriptions ouvertes',
     inviteOnly: 'Inscriptions sur invitation',
@@ -513,6 +517,8 @@ export default {
   backups: {
     trigger: { manual: 'Manuelle', daily: 'Quotidienne', pre_migration: 'Avant migration' },
     s3: { none: 'Local', pending: 'Envoi S3…', synced: 'Synced S3', error: 'Échec S3' },
+    endpoint: 'Endpoint',
+    bucket: 'Bucket',
     copyFailed: 'Copie impossible',
     copySha: 'Copier l’empreinte SHA-256',
     targetSaved: 'Cible S3 enregistrée',

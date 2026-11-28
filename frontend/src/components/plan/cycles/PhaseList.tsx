@@ -35,7 +35,7 @@ export function PhaseList({
                   <span className={cn('chip h-5 border px-2 text-[11px]', meta.chipCls)}>{meta.label}</span>
                   {isCurrent && <span className="chip h-5 bg-accent/15 px-2 text-[10px] text-accent">{t('plan.cycles.current')}</span>}
                   <span className="num text-xs text-ink-3">
-                    {fmtDateShort(p.startDate)} → {fmtDateShort(p.endDate)} · {p.weeks.length} sem.
+                    {fmtDateShort(p.startDate)} → {fmtDateShort(p.endDate)} · {t('plan.cycles.weeksShort', { count: p.weeks.length })}
                   </span>
                 </div>
                 {p.focus && <p className="mt-0.5 text-xs text-ink-2">{p.focus}</p>}

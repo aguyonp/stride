@@ -41,12 +41,12 @@ function Body({ d, token, canRemark }: { d: Detail; token: string; canRemark: bo
         <Metric label={t('share.portal.pace')} value={isNum(m.avgPaceSecPerKm) ? `${fmtPace(m.avgPaceSecPerKm)}${isNum(m.gapSecPerKm) ? ` (${fmtPace(m.gapSecPerKm)})` : ''}` : null} />
         <Metric label={t('share.portal.hr')} value={isNum(m.avgHR) ? `${fmtNumber(m.avgHR)}${isNum(m.maxHR) ? ` / ${fmtNumber(m.maxHR)}` : ''} bpm` : null} />
         <Metric label={t('share.public.ef')} value={n(m.efSpeed, '', 2)} />
-        <Metric label="Cadence" value={n(m.avgCadenceSpm, ' spm')} />
+        <Metric label={t('share.portal.cadenceLabel')} value={n(m.avgCadenceSpm, ' spm')} />
         <Metric label={t('share.portal.gct')} value={n(m.gctMs, ' ms')} />
         <Metric label={t('share.portal.vo')} value={n(m.verticalOscillationCm, ' cm', 1)} />
         <Metric label={t('share.portal.balance')} value={balance} />
-        <Metric label="D+ / D−" value={isNum(m.elevGainM) || isNum(m.elevLossM) ? `${n(m.elevGainM, ' m') ?? '—'} / ${n(m.elevLossM, ' m') ?? '—'}` : null} />
-        <Metric label="Impact Load" value={n(m.impactLoad, ' pts')} />
+        <Metric label={t('share.portal.elev')} value={isNum(m.elevGainM) || isNum(m.elevLossM) ? `${n(m.elevGainM, ' m') ?? '—'} / ${n(m.elevLossM, ' m') ?? '—'}` : null} />
+        <Metric label={t('share.portal.impactLoad')} value={n(m.impactLoad, ' pts')} />
         <Metric label={t('share.portal.weather')} value={weather} />
       </dl>
 
@@ -83,9 +83,9 @@ function Body({ d, token, canRemark }: { d: Detail; token: string; canRemark: bo
                   <th className="px-2 pb-2 text-right font-medium">{t('share.portal.duration')}</th>
                   <th className="px-2 pb-2 text-right font-medium">{t('share.portal.distance')}</th>
                   <th className="px-2 pb-2 text-right font-medium">{t('share.portal.paceShort')}</th>
-                  <th className="px-2 pb-2 text-right font-medium">FC</th>
-                  <th className="px-2 pb-2 text-right font-medium">Cadence</th>
-                  <th className="pb-2 pl-2 text-right font-medium">D+ / D−</th>
+                  <th className="px-2 pb-2 text-right font-medium">{t('share.portal.hrShort')}</th>
+                  <th className="px-2 pb-2 text-right font-medium">{t('share.portal.cadenceLabel')}</th>
+                  <th className="pb-2 pl-2 text-right font-medium">{t('share.portal.elev')}</th>
                 </tr>
               </thead>
               <tbody className="num divide-y divide-line">
@@ -130,7 +130,7 @@ function Body({ d, token, canRemark }: { d: Detail; token: string; canRemark: bo
       ) : (
         canRemark && (
           <button type="button" className="btn btn-ghost" onClick={() => setEditing(true)}>
-            <MessageSquarePlus className="size-4" aria-hidden="true" /> Ajouter une remarque
+            <MessageSquarePlus className="size-4" aria-hidden="true" /> {t('share.portal.addRemark')}
           </button>
         )
       )}

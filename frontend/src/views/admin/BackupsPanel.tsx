@@ -89,11 +89,11 @@ function S3Form({ s3 }: { s3: S3Config }) {
       autoComplete="off"
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Endpoint" className="sm:col-span-2" hint={t('admin.backups.endpointHint')}>
+        <Field label={t('admin.backups.endpoint')} className="sm:col-span-2" hint={t('admin.backups.endpointHint')}>
           {(p) => <input {...p} className="field" type="url" inputMode="url" value={f.endpoint} onChange={(e) => set('endpoint', e.target.value)} placeholder="https://s3.fr-par.scw.cloud" spellCheck={false} />}
         </Field>
         <Field label={t('admin.backups.region')}>{(p) => <input {...p} className="field" value={f.region} onChange={(e) => set('region', e.target.value)} placeholder="fr-par" spellCheck={false} />}</Field>
-        <Field label="Bucket">{(p) => <input {...p} className="field" value={f.bucket} onChange={(e) => set('bucket', e.target.value)} placeholder="stride-backups" spellCheck={false} />}</Field>
+        <Field label={t('admin.backups.bucket')}>{(p) => <input {...p} className="field" value={f.bucket} onChange={(e) => set('bucket', e.target.value)} placeholder="stride-backups" spellCheck={false} />}</Field>
         <Field label={t('admin.backups.prefix')} hint={t('admin.backups.prefixHint')}>
           {(p) => <input {...p} className="field" value={f.prefix} onChange={(e) => set('prefix', e.target.value)} placeholder="stride/" spellCheck={false} />}
         </Field>

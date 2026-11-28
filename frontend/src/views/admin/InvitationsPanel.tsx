@@ -200,7 +200,10 @@ function CreatedDialog({ created, onClose }: { created: InvitationCreated | null
           <CopyField label={t('admin.invitations.link')} value={created.link} />
           <CopyField label={t('admin.invitations.code')} value={created.code} mono />
           <p className="num text-xs text-ink-3">
-            {created.invitation.maxUses} utilisation{created.invitation.maxUses > 1 ? 's' : ''} · expire {created.invitation.expiresAt ? `le ${fmtDateTime(created.invitation.expiresAt)}` : 'jamais'}
+            {t('admin.invitations.usesCount', { count: created.invitation.maxUses })} ·{' '}
+            {created.invitation.expiresAt
+              ? t('admin.invitations.expiresOn', { date: fmtDateTime(created.invitation.expiresAt) })
+              : t('admin.invitations.neverExpires')}
           </p>
         </div>
       )}

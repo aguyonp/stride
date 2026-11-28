@@ -51,7 +51,7 @@ export function JobsPanel() {
   const state = (j: AdminJob) => (
     <span className="inline-flex flex-col items-start gap-0.5">
       <Badge level={JOB_STATE[j.state].level}>{JOB_STATE[j.state].label}</Badge>
-      {j.maxAttempts > 1 && <span className="num text-[11px] text-ink-3">essai {j.attempts}/{j.maxAttempts}</span>}
+      {j.maxAttempts > 1 && <span className="num text-[11px] text-ink-3">{t('admin.jobs.attempt', { attempt: j.attempts, max: j.maxAttempts })}</span>}
     </span>
   )
   const rowActions = (j: AdminJob) => (

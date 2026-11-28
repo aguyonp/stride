@@ -30,7 +30,7 @@ export function MicrocycleList({
             <div className="min-w-0 lg:w-72">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className={cn('num text-sm font-semibold', isCurrent ? 'text-accent' : 'text-ink')}>
-                  S{w.weekNumber}
+                  {t('plan.cycles.weekShort', { n: w.weekNumber })}
                 </span>
                 <span className="num text-xs text-ink-3">
                   {fmtDateShort(w.weekStart)} → {fmtDateShort(w.weekEnd)}

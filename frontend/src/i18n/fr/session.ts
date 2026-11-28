@@ -142,6 +142,8 @@ export default {
     decrease: '{label} : diminuer de 0,5',
     increase: '{label} : augmenter de 0,5',
     notSet: 'non renseigné',
+    painMin: '0 aucune',
+    painMax: '10 max',
     outOf10: '{value} sur 10',
     today: 'Aujourd’hui',
   },

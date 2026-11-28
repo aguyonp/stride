@@ -161,10 +161,10 @@ export function BodyAnatomySvg({
           {t('health.map.plantar')}
         </text>
         <text x="168" y="405" textAnchor="middle" fill="var(--text-3)" fontSize="9.5">
-          D
+          {t('common.misc.rightShort')}
         </text>
         <text x="392" y="405" textAnchor="middle" fill="var(--text-3)" fontSize="9.5">
-          G
+          {t('common.misc.leftShort')}
         </text>
 
         {/* 1. iliotibial_band: Lateral thigh & lateral knee (anterior view outer edges) */}

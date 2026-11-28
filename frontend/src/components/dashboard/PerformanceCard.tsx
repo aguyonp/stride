@@ -27,7 +27,7 @@ export function PerformanceCard({ perf, className }: { perf: Performance | null;
                   const pct = (s / total) * 100
                   return (
                     <li key={i} className="grid grid-cols-[1.75rem_minmax(0,1fr)_3.25rem_2.5rem] items-center gap-2 text-sm">
-                      <span className="font-semibold text-ink-2">Z{i + 1}</span>
+                      <span className="font-semibold text-ink-2">{t('dashboard.perf.zoneLabel', { zone: i + 1 })}</span>
                       <span className="relative h-4 rounded-[5px] bg-track" role="img" aria-label={t('dashboard.perf.zoneAria', { n: i + 1, time: fmtDuration(s), pct: fmtPct(Math.round(pct), 0) })}>
                         <span className="absolute inset-y-0 left-0 rounded-[5px]" style={{ width: `${(s / max) * 100}%`, minWidth: s > 0 ? 3 : 0, background: `color-mix(in oklab, var(--accent) ${40 + i * 15}%, var(--surface))` }} />
                       </span>

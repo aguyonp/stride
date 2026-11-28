@@ -64,7 +64,7 @@ function NotificationDialog({ open, onClose }: { open: boolean; onClose: () => v
             <Field label={t('settings.notifications.botToken')} hint={t('settings.notifications.botTokenHint')}>
               {(p) => <input {...p} className="field" type="password" autoComplete="off" value={f.botToken} onChange={(e) => set('botToken', e.target.value)} required />}
             </Field>
-            <Field label="Chat ID">{(p) => <input {...p} className="field" inputMode="numeric" value={f.chatId} onChange={(e) => set('chatId', e.target.value)} required />}</Field>
+            <Field label={t('settings.notifications.chatId')}>{(p) => <input {...p} className="field" inputMode="numeric" value={f.chatId} onChange={(e) => set('chatId', e.target.value)} required />}</Field>
           </>
         ) : (
           <Field label="URL" hint={f.kind === 'discord' ? t('settings.notifications.discordHint') : t('settings.notifications.jsonHint', { payload: '{event: "activity.synced", …}' })}>

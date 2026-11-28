@@ -45,7 +45,7 @@ export function PainScale({ label, value, onChange, hint }: { label: string; val
         </button>
       </div>
       <div className="mt-1 flex items-center justify-between text-[11px] text-ink-3">
-        <span>0 aucune</span>
+        <span>{t('session.feeling.painMin')}</span>
         {value !== null ? (
           <button type="button" className="rounded-md px-1.5 py-0.5 font-medium text-ink-2 underline-offset-2 hover:underline" onClick={() => onChange(null)}>
             {t('common.misc.clear')}
@@ -53,7 +53,7 @@ export function PainScale({ label, value, onChange, hint }: { label: string; val
         ) : (
           <span>{t('session.feeling.notSet')}</span>
         )}
-        <span>10 max</span>
+        <span>{t('session.feeling.painMax')}</span>
       </div>
     </div>
   )

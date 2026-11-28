@@ -5,7 +5,7 @@ import { painScoreTone } from '../../../components/bodymap/bodyMapMeta'
 import { authorLine } from '../../../components/share/shareNotes'
 import { Card } from '../../../components/ui/Card'
 import { cn } from '../../../lib/cn'
-import { fmtDateShort, fmtKm, fmtNumber, fmtPace, isNum } from '../../../lib/format'
+import { fmtDateShort, fmtKm, fmtNumber, fmtPace, fmtUnit, isNum } from '../../../lib/format'
 import { PortalActivityDetail } from './PortalActivityDetail'
 import { RemarkEditor } from './PortalEditors'
 import { permissionsOf } from './portalUtils'
@@ -87,9 +87,9 @@ export function PortalSessions({ data, token, inline }: { data: PublicShareView;
                 <th className="px-2 pb-2.5 font-medium">{t('share.portal.session')}</th>
                 <th className="px-2 pb-2.5 text-right font-medium">{t('share.portal.distance')}</th>
                 <th className="px-2 pb-2.5 text-right font-medium">{t('share.portal.paceGap')}</th>
-                <th className="px-2 pb-2.5 text-right font-medium">FC</th>
-                <th className="px-2 pb-2.5 text-right font-medium">GCT</th>
-                <th className="px-2 pb-2.5 text-right font-medium">D−</th>
+                <th className="px-2 pb-2.5 text-right font-medium">{t('share.portal.hrShort')}</th>
+                <th className="px-2 pb-2.5 text-right font-medium">{t('share.portal.gctShort')}</th>
+                <th className="px-2 pb-2.5 text-right font-medium">{t('share.portal.elevLoss')}</th>
                 <th className="px-2 pb-2.5 text-right font-medium">{t('share.portal.load')}</th>
                 <th className="px-2 pb-2.5 font-medium">{t('share.portal.shoe')}</th>
                 {showNotes && <th className="px-2 pb-2.5 text-right font-medium">{t('share.portal.painShort')}</th>}
@@ -115,7 +115,7 @@ export function PortalSessions({ data, token, inline }: { data: PublicShareView;
                       <td className="num px-2 py-2.5 text-right font-medium whitespace-nowrap text-ink">{fmtKm(s.distanceM)}</td>
                       <td className="num px-2 py-2.5 text-right whitespace-nowrap text-ink-2">
                         {fmtPace(s.avgPaceSecPerKm)}
-                        {isNum(s.gapSecPerKm) && s.gapSecPerKm !== s.avgPaceSecPerKm && <span className="block text-[11px] text-ink-3">GAP {fmtPace(s.gapSecPerKm)}</span>}
+                        {isNum(s.gapSecPerKm) && s.gapSecPerKm !== s.avgPaceSecPerKm && <span className="block text-[11px] text-ink-3">{t('share.portal.gapShort')} {fmtPace(s.gapSecPerKm)}</span>}
                       </td>
                       <td className="num px-2 py-2.5 text-right whitespace-nowrap text-ink-2">{isNum(s.avgHR) ? `${fmtNumber(s.avgHR)} bpm` : 'N/D'}</td>
                       <td className="num px-2 py-2.5 text-right whitespace-nowrap text-ink-2">{isNum(s.gctMs) ? `${fmtNumber(s.gctMs)} ms` : 'N/D'}</td>
@@ -172,8 +172,8 @@ export function PortalSessions({ data, token, inline }: { data: PublicShareView;
                 <span className="font-semibold text-ink">{fmtKm(s.distanceM)}</span>
                 <span>{fmtPace(s.avgPaceSecPerKm)}</span>
                 {isNum(s.avgHR) && <span>{fmtNumber(s.avgHR)} bpm</span>}
-                {isNum(s.elevLossM) && <span>D− {fmtNumber(s.elevLossM)} m</span>}
-                {isNum(s.gctMs) && <span>GCT {fmtNumber(s.gctMs)} ms</span>}
+                {isNum(s.elevLossM) && <span>{t('share.portal.elevLoss')} {fmtUnit(s.elevLossM, 'm')}</span>}
+                {isNum(s.gctMs) && <span>{t('share.portal.gctShort')} {fmtNumber(s.gctMs)} ms</span>}
               </p>
               <ShoeBadge s={s} />
               <RemarkQuote s={s} />

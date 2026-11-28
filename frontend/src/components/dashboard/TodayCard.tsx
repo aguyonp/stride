@@ -174,7 +174,7 @@ export function TodayCard({ date, className, showReadiness = true }: { date: str
           <Mini icon={<HeartPulse />} label={`${t('dashboard.today.hrv')}${st ? ` · ${st.label}` : ''}`} value={isNum(hrv?.lastNightAvgMs) ? `${hrv.lastNightAvgMs} ms` : <NA />} tone={st?.level === 'danger' ? 'danger' : st?.level === 'warn' ? 'warn' : null} />
           <Mini icon={<BedDouble />} label={t('dashboard.today.sleep')} value={isNum(rec?.sleep?.score) ? `${rec.sleep.score}/100` : <NA />} tone={isNum(rec?.sleep?.score) && rec.sleep.score < 60 ? 'warn' : null} />
           <Mini icon={<HeartPulse />} label={t('dashboard.today.rhr')} value={isNum(rec?.restingHR?.bpm) ? `${rec.restingHR.bpm} bpm` : <NA />} tone={isNum(rec?.restingHR?.delta) && rec.restingHR.delta >= 5 ? 'warn' : null} />
-          <Mini icon={<BatteryMedium />} label="Body Battery" value={isNum(bb) ? `${bb}/100` : <NA />} tone={isNum(bb) ? (bb < 30 ? 'danger' : bb < 50 ? 'warn' : null) : null} />
+          <Mini icon={<BatteryMedium />} label={t('dashboard.recovery.bodyBattery')} value={isNum(bb) ? `${bb}/100` : <NA />} tone={isNum(bb) ? (bb < 30 ? 'danger' : bb < 50 ? 'warn' : null) : null} />
         </div>
 
         <div className="space-y-1.5 text-xs">
@@ -197,7 +197,7 @@ export function TodayCard({ date, className, showReadiness = true }: { date: str
             </span>
             <span>{t('dashboard.today.intensity', { moderate: isNum(day.intensityModerateMin) ? day.intensityModerateMin : ND, vigorous: isNum(day.intensityVigorousMin) ? day.intensityVigorousMin : ND })}</span>
             <span>{t('dashboard.today.stress', { value: isNum(day.stressAvg) ? `${day.stressAvg}/100` : ND })}</span>
-            <span>BB +{isNum(day.bodyBatteryCharged) ? day.bodyBatteryCharged : ND} / −{isNum(day.bodyBatteryDrained) ? day.bodyBatteryDrained : ND}</span>
+            <span>{t('dashboard.today.bodyBatterySplit', { charged: isNum(day.bodyBatteryCharged) ? day.bodyBatteryCharged : ND, drained: isNum(day.bodyBatteryDrained) ? day.bodyBatteryDrained : ND })}</span>
           </p>
         </div>
 

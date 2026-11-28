@@ -108,7 +108,7 @@ export function GanttStrip({
                 >
                   <span className="flex items-center justify-between gap-1">
                     <span className={cn('num text-[10px] font-semibold', isCurrent ? 'text-accent' : 'text-ink-2')}>
-                      S{w.weekNumber}
+                      {t('plan.cycles.weekShort', { n: w.weekNumber })}
                     </span>
                     {w.isAssimilation && (
                       <span className="truncate rounded-sm bg-ok/20 px-1 text-[9px] font-semibold text-ok" title={t('plan.cycles.assimWeek')}>
