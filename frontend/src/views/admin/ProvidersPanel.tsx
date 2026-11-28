@@ -12,7 +12,7 @@ import { providerName, QuotaGauge, userName } from './adminUtils'
 import { getLang, t } from '../../i18n'
 
 function StatusBadge({ status }: { status: string }) {
-  if (status === 'ok') return <Badge level="ok">OK</Badge>
+  if (status === 'ok') return <Badge level="ok">{t('common.ui.level.ok')}</Badge>
   if (status === 'error') return <Badge level="warn">{t('admin.providers.error')}</Badge>
   if (status === 'disconnected') return <span className="chip border border-line bg-track text-ink-3">{t('admin.providers.disconnected')}</span>
   return <Badge level="info">{status}</Badge>

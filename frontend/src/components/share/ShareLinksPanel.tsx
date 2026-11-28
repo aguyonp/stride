@@ -48,7 +48,7 @@ export function ShareLinksPanel({ className }: { className?: string }) {
       icon={<Share2 className="size-4" />}
       action={
         <button type="button" className="btn btn-ghost h-9 min-h-9 px-3 text-xs" onClick={() => setDialog({ link: null })}>
-          <Plus className="size-4" aria-hidden="true" /> Nouveau lien
+          <Plus className="size-4" aria-hidden="true" /> {t('share.panel.newLink')}
         </button>
       }
     >

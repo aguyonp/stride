@@ -199,11 +199,11 @@ export function EventDialog({ open, onClose, today, date, event, adaptOnly }: Ev
         {event ? (
           confirmDelete ? (
             <button type="button" className="btn btn-danger" onClick={remove} disabled={mut.remove.isPending}>
-              <Trash2 className="size-4" aria-hidden="true" /> Confirmer
+              <Trash2 className="size-4" aria-hidden="true" /> {t('common.actions.confirm')}
             </button>
           ) : (
             <button type="button" className="btn btn-ghost text-danger" onClick={() => setConfirmDelete(true)}>
-              <Trash2 className="size-4" aria-hidden="true" /> Supprimer
+              <Trash2 className="size-4" aria-hidden="true" /> {t('common.actions.delete')}
             </button>
           )
         ) : (

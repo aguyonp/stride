@@ -143,6 +143,7 @@ export default {
     others: 'Autres activités',
   },
   perf: {
+    zoneLabel: 'Z{zone}',
     title: 'Intensité & performance',
     notComputed: 'non calculée pour cette activité',
     hrZones: 'Temps en zones FC',
@@ -155,6 +156,8 @@ export default {
     power: 'Puissance moy {avg} · NP {np}',
   },
   recovery: {
+    bodyBattery: 'Body Battery',
+    trainingReadiness: 'Training Readiness',
     title: 'Récupération & préparation',
     noData: 'données de récupération indisponibles pour cette nuit',
     night: 'Nuit du {from} au {to}',
@@ -192,6 +195,7 @@ export default {
     ariaDate: ', le {date}',
   },
   today: {
+    bodyBatterySplit: 'BB +{charged} / −{drained}',
     statuses: { Faible: 'Faible', Modérée: 'Modérée', Élevée: 'Élevée', Optimale: 'Optimale' },
     checkinSaved: 'Check-in enregistré',
     score: 'Score /100',
@@ -232,6 +236,8 @@ export default {
     noGoal: 'Aucun objectif actif. Définis un objectif macro, une course ou une cible de cadence dans le planning.',
   },
   cards: {
+    trainingLoad: 'Training Load',
+    relativeEffort: 'Relative Effort',
     distance: 'Distance',
     duration: 'Durée',
     moving: 'en mouvement {time}',

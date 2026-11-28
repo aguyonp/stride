@@ -33,7 +33,7 @@ function AnalysesCard({ today, latest, onOpen }: { today: string; latest: Activi
     <Card title={t('coach.view.analysis')} icon={<Bot className="size-4" />}>
       <div className="grid gap-2 sm:grid-cols-2">
         <button type="button" className="btn btn-primary" onClick={() => onOpen(daySubject, true)}>
-          <CalendarDays className="size-4" aria-hidden="true" /> Bilan du jour
+          <CalendarDays className="size-4" aria-hidden="true" /> {t('coach.view.dayReview')}
         </button>
         {sessionSubject && (
           <button type="button" className="btn btn-ghost min-w-0" onClick={() => onOpen(sessionSubject, true)}>
@@ -43,7 +43,7 @@ function AnalysesCard({ today, latest, onOpen }: { today: string; latest: Activi
         )}
       </div>
       <h3 className="mt-5 mb-2 flex items-center gap-1.5 text-xs font-semibold text-ink-3">
-        <History className="size-3.5" aria-hidden="true" /> Historique
+        <History className="size-3.5" aria-hidden="true" /> {t('coach.view.history')}
       </h3>
       {history.length === 0 ? (
         <p className="text-sm text-ink-3">{t('coach.view.none')}</p>

@@ -95,6 +95,7 @@ export default {
   },
   view: {
     dayReview: 'Bilan du jour',
+    history: 'Historique',
     analysis: 'Analyse IA',
     none: 'Aucune analyse pour l’instant.',
     day: 'Bilan',

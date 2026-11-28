@@ -145,6 +145,8 @@ const en: Widen<typeof fr> = {
     decrease: '{label}: decrease by 0.5',
     increase: '{label}: increase by 0.5',
     notSet: 'not set',
+    painMin: '0 none',
+    painMax: '10 max',
     outOf10: '{value} out of 10',
     today: 'Today',
   },

@@ -38,7 +38,7 @@ export function KpiGrid({ view, className }: { view: ActivityView; className?: s
             <Value value={a.elevLossM} format={(v) => `−${fmtNumber(v)}`} unit="m" />
           </span>
         </Stat>
-        <Stat label="Training Load" icon={<Flame />} sub={isNum(a.aerobicTE) ? `TE ${fmtNumber(a.aerobicTE, 1)}${teLabel(a.trainingEffectLabel) ? ` · ${teLabel(a.trainingEffectLabel)}` : ''}` : (gr ?? undefined)}>
+        <Stat label={t('dashboard.cards.trainingLoad')} icon={<Flame />} sub={isNum(a.aerobicTE) ? `TE ${fmtNumber(a.aerobicTE, 1)}${teLabel(a.trainingEffectLabel) ? ` · ${teLabel(a.trainingEffectLabel)}` : ''}` : (gr ?? undefined)}>
           <Value value={a.trainingLoad} format={(v) => fmtNumber(v)} reason={null} />
         </Stat>
       </div>
@@ -122,7 +122,7 @@ export function StravaCard({ view, className }: { view: ActivityView; className?
               <dd className="font-semibold">{isNum(s.rpe) ? `${s.rpe}/10` : <NA />}</dd>
             </div>
             <div className="glass-inset rounded-xl px-2.5 py-2">
-              <dt className="text-[11px] text-ink-3">Relative Effort</dt>
+              <dt className="text-[11px] text-ink-3">{t('dashboard.cards.relativeEffort')}</dt>
               <dd className="font-semibold">
                 <Value value={s.relativeEffort} format={(v) => fmtNumber(v)} />
               </dd>

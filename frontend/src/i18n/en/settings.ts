@@ -265,6 +265,7 @@ const en: Widen<typeof fr> = {
   },
   notifications: {
     jsonWebhook: 'JSON webhook',
+    chatId: 'Chat ID',
     newTitle: 'New destination',
     newHint: 'A compact summary is sent for each newly synced session.',
     type: 'Type',

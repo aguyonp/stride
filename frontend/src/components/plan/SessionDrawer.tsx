@@ -201,11 +201,11 @@ export function SessionDrawer({ session, startInEdit = false, onClose }: { sessi
           </span>
         ) : (
           <button type="button" className="btn btn-ghost text-danger" onClick={() => setMode((m) => ({ ...m, confirm: true }))}>
-            <Trash2 className="size-4" aria-hidden="true" /> Supprimer
+            <Trash2 className="size-4" aria-hidden="true" /> {t('common.actions.delete')}
           </button>
         )}
         <button type="button" className="btn btn-primary" onClick={() => setMode((m) => ({ ...m, edit: true, confirm: false }))}>
-          <Pencil className="size-4" aria-hidden="true" /> Modifier
+          <Pencil className="size-4" aria-hidden="true" /> {t('common.actions.edit')}
         </button>
       </div>
     ))

@@ -75,7 +75,7 @@ export function WeekTuneDialog({
               onJumpToWeek(week.weekStart)
             }}
           >
-            <CalendarArrowUp className="size-4" aria-hidden="true" /> Ouvrir dans Semaine
+            <CalendarArrowUp className="size-4" aria-hidden="true" /> {t('plan.cycles.openInWeek')}
           </button>
           <div className="flex gap-2">
             <button type="button" className="btn btn-ghost" onClick={onClose}>

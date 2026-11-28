@@ -244,6 +244,7 @@ const en: Widen<typeof fr> = {
   },
   generate: {
     phases: 'Phases up to the goal',
+    tokens: '≈ {count} tokens',
     perWeek: ' · {km} km/wk',
     toCheck: { one: '{count} point to check', other: '{count} points to check' },
     noDraft: 'No usable session.',
@@ -291,6 +292,10 @@ const en: Widen<typeof fr> = {
     phaseType: { foundation: 'Foundation', build: 'Build', threshold: 'Threshold', specific: 'Specific', assimilation: 'Assimilation', taper: 'Taper', recovery: 'Recovery' },
     planStatus: { active: 'Active', completed: 'Completed', archived: 'Archived' },
     raceToday: 'Race day today',
+    confirmDelete: 'Confirm deletion',
+    openInWeek: 'Open in Week',
+    weeksShort: '{count} wk',
+    weekShort: 'W{n}',
     past: 'Date passed',
     remaining: { one: 'D−{days} · {count} week left', other: 'D−{days} · {count} weeks left' },
     prep: '{goal} build-up',

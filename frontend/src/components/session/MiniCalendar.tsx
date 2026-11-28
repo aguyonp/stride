@@ -73,7 +73,7 @@ export function MiniCalendar({ year, month0, onMonthChange, byDate, selected, on
       <div className="mb-2 flex items-center justify-between gap-2">
         <p className="min-w-0 truncate text-sm font-semibold capitalize" aria-live="polite">
           {fmtMonthYear(year, month0)}
-          {loading && <span className="sr-only"> — chargement</span>}
+          {loading && <span className="sr-only"> — {t('common.actions.loading')}</span>}
         </p>
         <div className="flex flex-none items-center gap-1">
           <button type="button" className="icon-btn size-8" onClick={() => shiftMonth(-1)} aria-label={t('session.calendar.prevMonth')}>

@@ -50,6 +50,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: npm test
+      - run: npm run lint:i18n
       - run: npm run build
 
   # Browser smoke (issue #91): the mock-mode production build under a real Chromium.

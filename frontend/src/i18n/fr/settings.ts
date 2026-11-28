@@ -262,6 +262,7 @@ export default {
   },
   notifications: {
     jsonWebhook: 'Webhook JSON',
+    chatId: 'Chat ID',
     newTitle: 'Nouvelle destination',
     newHint: 'Un résumé compact est envoyé à chaque nouvelle séance synchronisée.',
     type: 'Type',

@@ -2,7 +2,7 @@ import { ArrowDownRight, ArrowUpDown, Footprints, Minus, Mountain, Ruler, Scale,
 import type { ReactNode } from 'react'
 import type { ActivityView, AthleteProfile, FatigueDrift, GctBalance, Slope, SlopeBucket } from '../../api/types'
 import { cn } from '../../lib/cn'
-import { fmtDuration, fmtKm, fmtNumber, fmtPace, fmtPct, fmtSigned, fmtSignedPct, isNum, ND } from '../../lib/format'
+import { fmtDuration, fmtKm, fmtNumber, fmtPace, fmtPct, fmtSigned, fmtSignedPct, fmtUnit, isNum, ND } from '../../lib/format'
 import { DRIFT_VERDICT, SIDE_LABEL } from '../../lib/labels'
 import { Ring } from '../charts/Ring'
 import { Badge } from '../ui/Badge'
@@ -196,7 +196,7 @@ function SlopeBlock({ s, dropMax }: { s: Slope | null; dropMax: number }) {
                   </span>
                 </th>
                 <td className="px-1.5 text-right font-semibold">{b ? <Value value={b.cadenceSpm} format={(x) => fmtNumber(x)} unit="spm" /> : <NA />}</td>
-                <td className="px-1.5 text-right">{b ? <>{isNum(b.strideM) ? fmtNumber(b.strideM, 2) : ND} / {isNum(b.strideMaxM) ? fmtNumber(b.strideMaxM, 2) : ND} m</> : <NA />}</td>
+                <td className="px-1.5 text-right">{b ? <>{isNum(b.strideM) ? fmtUnit(b.strideM, 'm', 2) : ND} / {isNum(b.strideMaxM) ? fmtUnit(b.strideMaxM, 'm', 2) : ND}</> : <NA />}</td>
                 <td className="px-1.5 text-right">{b ? fmtPace(b.paceSecPerKm) : <NA />}</td>
                 <td className="pl-1.5 text-right text-ink-3">{b ? `${fmtDuration(b.durationS)} · ${fmtKm(b.distanceM, 1)}` : '—'}</td>
               </tr>

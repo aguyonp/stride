@@ -179,6 +179,7 @@ const en: Widen<typeof fr> = {
     restoreHint: 'stride-backup JSON file',
   },
   jobs: {
+    attempt: 'attempt {attempt}/{max}',
     empty: {
       active: { title: 'No running job', body: 'Syncs, imports, AI analyses and notifications show up here while they run, across all accounts.' },
       failed: { title: 'No recent failure', body: 'Failed jobs are kept for 14 days. Failed syncs can be retried from here.' },
@@ -311,6 +312,9 @@ const en: Widen<typeof fr> = {
   invitations: {
     registration: 'Registration',
     registrationHint: 'Who can create an account',
+    usesCount: { one: '{count} use', other: '{count} uses' },
+    expiresOn: 'expires on {date}',
+    neverExpires: 'never expires',
     mode: 'Registration mode',
     opened: 'Registration open',
     inviteOnly: 'Invitation-only registration',
@@ -516,6 +520,8 @@ const en: Widen<typeof fr> = {
   backups: {
     trigger: { manual: 'Manual', daily: 'Daily', pre_migration: 'Before migration' },
     s3: { none: 'Local', pending: 'Uploading to S3…', synced: 'Synced S3', error: 'S3 failed' },
+    endpoint: 'Endpoint',
+    bucket: 'Bucket',
     copyFailed: 'Couldn’t copy',
     copySha: 'Copy the SHA-256 fingerprint',
     targetSaved: 'S3 target saved',

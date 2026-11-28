@@ -241,6 +241,7 @@ export default {
   },
   generate: {
     phases: 'Phases jusqu’à l’objectif',
+    tokens: '≈ {count} tokens',
     perWeek: ' · {km} km/sem',
     toCheck: { one: '{count} point à vérifier', other: '{count} points à vérifier' },
     noDraft: 'Aucune séance exploitable.',
@@ -288,6 +289,10 @@ export default {
     phaseType: { foundation: 'Fondation', build: 'Développement', threshold: 'Seuil', specific: 'Spécifique', assimilation: 'Assimilation', taper: 'Affûtage', recovery: 'Récupération' },
     planStatus: { active: 'Actif', completed: 'Terminé', archived: 'Archivé' },
     raceToday: 'Jour J aujourd’hui',
+    confirmDelete: 'Confirmer la suppression',
+    openInWeek: 'Ouvrir dans Semaine',
+    weeksShort: '{count} sem.',
+    weekShort: 'S{n}',
     past: 'Échéance passée',
     remaining: { one: 'J−{days} · {count} semaine restante', other: 'J−{days} · {count} semaines restantes' },
     prep: 'Préparation {goal}',

@@ -311,7 +311,7 @@ export function GenerateDialog({ open, onClose, today, goals = [], initialHorizo
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <p className="text-sm font-medium text-ink-2">{t('plan.generate.promptStep')}</p>
-                <span className="num text-xs text-ink-3">≈ {fmtNumber(prompt.tokensEstimate)} tokens</span>
+                <span className="num text-xs text-ink-3">{t('plan.generate.tokens', { count: fmtNumber(prompt.tokensEstimate) })}</span>
               </div>
               <textarea readOnly className="field num min-h-36 resize-y font-mono text-xs" value={prompt.prompt} aria-label={t('plan.generate.promptAria')} onFocus={(e) => e.currentTarget.select()} />
               <button type="button" className="btn btn-ghost mt-2" onClick={async () => toast((await copyText(prompt.prompt)) ? { title: t('plan.generate.copied'), tone: 'success' } : { title: t('plan.generate.copyFailed'), tone: 'error' })}>

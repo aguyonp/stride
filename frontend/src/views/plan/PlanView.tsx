@@ -434,7 +434,7 @@ export default function PlanView() {
         icon={<Target className="size-4" />}
         action={
           <button type="button" className="btn btn-ghost h-9 min-h-9 px-3 text-xs" onClick={() => setGoalDialog({ open: true, goal: null })}>
-            <Plus className="size-4" aria-hidden="true" /> Ajouter
+            <Plus className="size-4" aria-hidden="true" /> {t('common.actions.add')}
           </button>
         }
       >

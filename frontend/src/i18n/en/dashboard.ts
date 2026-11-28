@@ -146,6 +146,7 @@ const en: Widen<typeof fr> = {
     others: 'Other activities',
   },
   perf: {
+    zoneLabel: 'Z{zone}',
     title: 'Intensity & performance',
     notComputed: 'not computed for this activity',
     hrZones: 'Time in HR zones',
@@ -158,6 +159,8 @@ const en: Widen<typeof fr> = {
     power: 'Avg power {avg} · NP {np}',
   },
   recovery: {
+    bodyBattery: 'Body Battery',
+    trainingReadiness: 'Training Readiness',
     title: 'Recovery & readiness',
     noData: 'no recovery data for this night',
     night: 'Night of {from} to {to}',
@@ -195,6 +198,7 @@ const en: Widen<typeof fr> = {
     ariaDate: ', on {date}',
   },
   today: {
+    bodyBatterySplit: 'BB +{charged} / −{drained}',
     statuses: { Faible: 'Low', Modérée: 'Moderate', Élevée: 'High', Optimale: 'Optimal' },
     checkinSaved: 'Check-in saved',
     score: 'Score /100',
@@ -235,6 +239,8 @@ const en: Widen<typeof fr> = {
     noGoal: 'No active goal. Set a macro goal, a race or a cadence target in Planning.',
   },
   cards: {
+    trainingLoad: 'Training Load',
+    relativeEffort: 'Relative Effort',
     distance: 'Distance',
     duration: 'Duration',
     moving: 'moving {time}',
