@@ -1,8 +1,9 @@
 import { HistoryImport } from '../../components/sync/HistoryImport'
-import { Bike, CloudSun, KeyRound, Loader2, Plug, RefreshCw, ShieldAlert, Unplug, Watch } from 'lucide-react'
+import { ArrowRight, Bike, CloudSun, KeyRound, Loader2, Plug, RefreshCw, ShieldAlert, Unplug, Watch } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useIntegrationMutations, useIntegrations } from '../../api/queries'
 import type { Integrations } from '../../api/types'
+import { CorosCard } from '../../components/integrations/CorosCard'
 import { GarminGuide, GarminKeyForm, garminErrorMessage } from '../../components/profile/GarminKeyForm'
 import { GarminBridgeCard } from '../../components/profile/GarminBridgeCard'
 import { ProviderBadge } from '../../components/profile/ProviderBadge'
@@ -13,6 +14,7 @@ import { KeyValue } from '../../components/ui/Misc'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { useToast } from '../../components/ui/Toast'
 import { fmtDateTime, fmtWhen } from '../../lib/format'
+import { Link } from 'wouter'
 import { ErrorView } from '../StateViews'
 import { Section } from './Section'
 import { lazyRecord, t } from '../../i18n'
@@ -48,6 +50,16 @@ export function IntegrationsSection() {
       icon={<Plug />}
       description={t('settings.integrations.description')}
     >
+      <Link
+        href="/integrations"
+        className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-track px-3 py-2 text-sm hover:bg-track-2"
+      >
+        <span>{t('settings.integrations.hub.subtitle')}</span>
+        <span className="flex flex-none items-center gap-1 font-medium text-accent">
+          {t('settings.integrations.hub.openHub')}
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </span>
+      </Link>
       {integ.isError ? (
         <ErrorView error={integ.error} onRetry={() => void integ.refetch()} title={t('settings.integrations.unavailable')} />
       ) : !integ.data ? (
@@ -144,6 +156,11 @@ function GarminCard({ g }: { g: Integrations['garmin'] }) {
             </button>
           </>
         )}
+      </div>
+
+      {/* COROS acts from its own card: it is a third source, not a Garmin option. */}
+      <div className="mt-3">
+        <CorosCard />
       </div>
 
       {/* The experimental path comes last: the stable reading setup first, the experiment after

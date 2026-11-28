@@ -1090,3 +1090,41 @@ src/components/plan/SessionDrawer.tsx:204  text  « Supprimer »
 
 `src/i18n/lint-i18n.test.ts` pins each rule on fixtures — detected: JSX text, a literal in braces, a literal attribute, a literal `aria-label`/`placeholder`, toast copy, a `tDyn` fallback; accepted: `t()`/`tx()`, a translated attribute, a comparison, a generic, a brand, a unit, `10 g`, `Z2`, a newline literal, the documented format hints — and walks `src/` to require **zero violation**, so `npm test` fails as loudly as CI. The PR that shipped the rule translated the 60 strings the lint reported (dashboards, plan dialogs, admin, portal, settings) and added 30 keys to `fr` and `en`.
 
+## 25. 4.8.0 — COROS through its official MCP server (issue #154)
+
+COROS publishes an MCP endpoint that any client can use: no partnership, no application, no approval — the client implements OAuth 2.0 itself. 4.8.0 adds COROS as a training source and, with it, the **integrations hub** that gathers every provider the settings used to hide in a tab.
+
+### 25.1 The gateway (`internal/corosmcp`)
+
+Everything COROS lives in one package that imports neither `domain`, `store` nor `workout`; deleting it, its routes and its tokens decommissions the integration.
+
+- **Discovery** — `/.well-known/oauth-protected-resource` next to the MCP endpoint names the authorization server; its own `/.well-known/oauth-authorization-server` gives the endpoints. Verified against the real service: `mcp.coros.com` answers with the `mcpeu.coros.com` issuer.
+- **Registration** — dynamic client registration (RFC 7591) with `token_endpoint_auth_method: none`: a public client with PKCE S256, no secret, no application form. The authorize URL carries `resource` (RFC 8707) and the `openid mcp.tools offline_access` scopes.
+- **Tokens** — `authorization_code` then `refresh_token`; `invalid_grant` is an expired authorization, not an outage, and the refresh token survives an answer that omits it. Access tokens live 30 days, refresh tokens 180.
+- **Transport** — the MCP SDK already in `go.mod` (`StreamableClientTransport`), with an HTTP client that signs every request `Bearer`. The transport follows a redirect only within the origin.
+- **Sign-in state** — `Begin`/`Complete` keep the pending verifier and state in memory for ten minutes, one-shot: a replayed callback is refused.
+
+### 25.2 Activities arrive as FIT, not as parsed prose
+
+The COROS tools document their list as a *prose* table, which no client can parse durably — and no COROS account was available to confirm the shapes. The sync therefore asks for **the FIT files** (`queryActivityFitFileDownloadUrls`, then `downloadActivityFitFiles`) and hands each one to the importer that already handles `.fit`: the activity data comes from a stable, complete format, and nothing depends on reading a sentence.
+
+- A window of 30 days by default, capped at 25 MB per file, one minute per download.
+- A file that fails does not stop the others; the result names each failure and counts what was imported.
+- Tokens are sealed in their own `provider_connections` row (`provider = 'coros'`, AAD `coros:<uid>:token`); the row also carries the last sync and the last failure, which the card shows.
+
+### 25.3 Recovery data: read, not stored yet
+
+`querySleepHrv`, `queryRestingHeartRate`, `queryDailyHealthData` are read with a tolerant parser (a date starts a block, a label carries the value) and covered by tests, but they are **not** written into `wellness_days`: the recovery analysis expects Garmin payload shapes, and injecting unverified COROS data would corrupt it silently. This is the next tranche of #154, once a real account can confirm the answers.
+
+### 25.4 The hub
+
+`/integrations` gathers the providers, grouped by intent: **training sources** (Garmin, Strava, COROS) then **services and automations** (MCP server, notifications, AI, backups). A card answers three questions at a glance — is it connected, what does it bring, where do I act — and the historical settings sections keep their own links, so no bookmark breaks. Settings › Intégrations carries a link to the hub.
+
+The COROS card is the only one that acts in place: connect (a full navigation to COROS, returning to `/api/integrations/coros/callback`), sync, disconnect, with the account and the last sync. It states **« non vérifié sur un compte réel »** — the same honesty as the experimental Garmin bridge.
+
+### 25.5 Tests
+
+- `internal/corosmcp` — discovery and registration (a public client, PKCE S256, `resource` and scopes in the URL), the code exchange once (a replayed state refused), an unknown state, the refresh keeping its client and translating `invalid_grant` into an expired authorization, the status without network, the MCP transport against a real SDK server (the `Bearer` header and the tool answer), the FIT links read from text and from structured content with a fallback to the other tool, the recovery parser merged by day and keeping what it read when a tool fails.
+- Front — `CorosCard` (connect then sync, the unverified note), the hub (the seven providers and their links); `e2e/integrations-hub.spec.ts` (the page, the services, a sync from the card).
+- Backend — `go vet`, `gofmt -l` empty, the whole suite in `-race`; no test reaches COROS.
+

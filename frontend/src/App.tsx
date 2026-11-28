@@ -16,6 +16,7 @@ const HealthView = lazy(() => import('./views/health/HealthView'))
 const ShoesView = lazy(() => import('./views/shoes/ShoesView'))
 const CoachView = lazy(() => import('./views/coach/CoachView'))
 const SettingsView = lazy(() => import('./views/settings/SettingsView'))
+const IntegrationsHub = lazy(() => import('./views/integrations/IntegrationsHub').then((m) => ({ default: m.IntegrationsHub })))
 const AdminView = lazy(() => import('./views/admin/AdminView'))
 const SharePublicView = lazy(() => import('./views/share/SharePublicView'))
 
@@ -134,6 +135,10 @@ export default function App() {
           </Route>
           <Route path="/settings">
             <SettingsView me={me} />
+          </Route>
+          {/* The hub gathers every provider (§25); the settings sections keep their own links. */}
+          <Route path="/integrations">
+            <IntegrationsHub />
           </Route>
           <Route path="/admin">{me.role === 'admin' ? <AdminView me={me} /> : <ForbiddenView />}</Route>
           <Route>
