@@ -184,6 +184,8 @@ export default {
     },
   },
   integrations: {
+    bridgeOffAdmin: 'Envoi de séances (expérimental) désactivé sur cette instance.',
+    bridgeOffAdminLink: 'L’activer dans Admin › Instance',
     hub: {
       title: 'Intégrations',
       subtitle: 'Toutes tes sources et tous tes services au même endroit : état, portée, action.',

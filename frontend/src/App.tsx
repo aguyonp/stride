@@ -138,7 +138,7 @@ export default function App() {
           </Route>
           {/* The hub gathers every provider (§25); the settings sections keep their own links. */}
           <Route path="/integrations">
-            <IntegrationsHub me={me} />
+            <IntegrationsHub />
           </Route>
           <Route path="/admin">{me.role === 'admin' ? <AdminView me={me} /> : <ForbiddenView />}</Route>
           <Route>

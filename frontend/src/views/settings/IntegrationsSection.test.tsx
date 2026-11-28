@@ -44,7 +44,7 @@ describe('IntegrationsSection — pont Garmin', () => {
     db().data['1'] = data
     db().garminBridgeEnabled = true
 
-    mounted = await mountWithProviders(<IntegrationsSection />)
+    mounted = await mountWithProviders(<IntegrationsSection me={{ id: 1, displayName: 'Alex Démo', role: 'admin', createdAt: '', onboardingCompleted: true }} />)
     // …and the bridge is still offered, with its warning and its setup button.
     await waitFor(() => expect(text()).toContain('Activer le pont'))
     expect(text()).toContain('Envoi de séances (expérimental)')
@@ -58,7 +58,7 @@ describe('IntegrationsSection — pont Garmin', () => {
     Object.assign(data.integrations.garmin, { connected: false, status: 'disconnected', keyHint: null, tokenExpiresAt: null, lastError: null })
     db().data['1'] = data
 
-    mounted = await mountWithProviders(<IntegrationsSection />)
+    mounted = await mountWithProviders(<IntegrationsSection me={{ id: 1, displayName: 'Alex Démo', role: 'admin', createdAt: '', onboardingCompleted: true }} />)
     await waitFor(() => expect(text()).toContain('Configurer la clé Personal API'))
     // Nothing heavy before the click: no numbered guide, no key field.
     expect(text()).not.toContain('rubrique « Personal API Key »')
@@ -76,7 +76,7 @@ describe('IntegrationsSection — pont Garmin', () => {
     db().data['1'] = data
     db().garminBridgeEnabled = true
 
-    mounted = await mountWithProviders(<IntegrationsSection />)
+    mounted = await mountWithProviders(<IntegrationsSection me={{ id: 1, displayName: 'Alex Démo', role: 'admin', createdAt: '', onboardingCompleted: true }} />)
     await waitFor(() => expect(text()).toContain('Lecture des activités'))
     await waitFor(() => expect(text()).toContain('Envoi de séances (expérimental)'))
     const read = text().indexOf('Lecture des activités')
@@ -85,10 +85,21 @@ describe('IntegrationsSection — pont Garmin', () => {
     expect(bridge).toBeGreaterThan(read)
   })
 
-  it('hides the bridge when the administrator has not opened it', async () => {
+  it('hides the bridge card when the administrator has not opened it, and says why to an admin', async () => {
     db().garminBridgeEnabled = false
-    mounted = await mountWithProviders(<IntegrationsSection />)
+    mounted = await mountWithProviders(<IntegrationsSection me={{ id: 1, displayName: 'Alex Démo', role: 'admin', createdAt: '', onboardingCompleted: true }} />)
     // Let both queries answer before asserting absence: the section first renders its skeleton.
+    await waitFor(() => expect(text()).toContain('Garmin Connect'))
+    await new Promise((r) => setTimeout(r, 300))
+    // No card, no consent, no form — but the administrator is told where the switch is.
+    expect(text()).not.toContain('Activer le pont')
+    expect(text()).toContain('désactivé sur cette instance')
+    expect(text()).toContain('Admin › Instance')
+  })
+
+  it('says nothing at all about the bridge to a user', async () => {
+    db().garminBridgeEnabled = false
+    mounted = await mountWithProviders(<IntegrationsSection me={{ id: 2, displayName: 'Sam', role: 'user', createdAt: '', onboardingCompleted: true }} />)
     await waitFor(() => expect(text()).toContain('Garmin Connect'))
     await new Promise((r) => setTimeout(r, 300))
     expect(text()).not.toContain('Envoi de séances')

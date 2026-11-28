@@ -187,6 +187,8 @@ const en: Widen<typeof fr> = {
     },
   },
   integrations: {
+    bridgeOffAdmin: 'Workout push (experimental) is disabled on this instance.',
+    bridgeOffAdminLink: 'Enable it in Admin › Instance',
     hub: {
       title: 'Integrations',
       subtitle: 'Every source and every service in one place: state, scope, action.',

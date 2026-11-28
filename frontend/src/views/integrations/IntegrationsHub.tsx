@@ -1,8 +1,7 @@
-import { Bell, Bot, Bike, ChevronRight, CloudUpload, Cpu, Watch } from 'lucide-react'
+import { Bike, ChevronRight, Watch } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'wouter'
 import { useIntegrations } from '../../api/queries'
-import type { Me } from '../../api/types'
 import { CorosCard } from '../../components/integrations/CorosCard'
 import { ProviderCard } from '../../components/integrations/ProviderCard'
 import { ProviderBadge } from '../../components/profile/ProviderBadge'
@@ -19,10 +18,8 @@ import { fmtWhen } from '../../lib/format'
  * A card answers three questions in one glance: is it connected, what does it bring, and where do I
  * act? The experimental or unknown ones come last, as everywhere else in the product.
  */
-export function IntegrationsHub({ me }: { me: Me }) {
+export function IntegrationsHub() {
   const integ = useIntegrations()
-  // Backups and the import settings are the administrator's; a user never sees a tab they cannot open.
-  const admin = me.role === 'admin'
 
   return (
     <div className="space-y-5">
@@ -66,44 +63,6 @@ export function IntegrationsHub({ me }: { me: Me }) {
               />
               <CorosCard compact />
             </>
-          )}
-        </div>
-      </section>
-
-      <section aria-labelledby="services">
-        <h2 id="services" className="mb-2 text-sm font-semibold text-ink">
-          {t('settings.integrations.hub.services')}
-        </h2>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          <LinkCard
-            icon={<Cpu />}
-            title={t('settings.integrations.hub.mcp')}
-            line={t('settings.integrations.hub.mcpLine')}
-            to="/settings#mcp"
-            action={t('settings.integrations.hub.open')}
-          />
-          <LinkCard
-            icon={<Bell />}
-            title={t('settings.integrations.hub.notifications')}
-            line={t('settings.integrations.hub.notificationsLine')}
-            to="/settings#notifications"
-            action={t('settings.integrations.hub.open')}
-          />
-          <LinkCard
-            icon={<Bot />}
-            title={t('settings.integrations.hub.ai')}
-            line={t('settings.integrations.hub.aiLine')}
-            to="/settings#ia"
-            action={t('settings.integrations.hub.open')}
-          />
-          {admin && (
-            <LinkCard
-              icon={<CloudUpload />}
-              title={t('settings.integrations.hub.backups')}
-              line={t('settings.integrations.hub.backupsLine')}
-              to="/settings#sauvegarde"
-              action={t('settings.integrations.hub.open')}
-            />
           )}
         </div>
       </section>

@@ -1,8 +1,8 @@
 import { HistoryImport } from '../../components/sync/HistoryImport'
-import { Bike, CloudSun, KeyRound, LayoutGrid, Loader2, Plug, RefreshCw, ShieldAlert, Unplug, Watch } from 'lucide-react'
+import { Bike, CloudSun, Info, KeyRound, LayoutGrid, Loader2, Plug, RefreshCw, ShieldAlert, Unplug, Watch } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { useIntegrationMutations, useIntegrations } from '../../api/queries'
-import type { Integrations } from '../../api/types'
+import { useGarminBridge, useIntegrationMutations, useIntegrations } from '../../api/queries'
+import type { Integrations, Me } from '../../api/types'
 import { CorosCard } from '../../components/integrations/CorosCard'
 import { GarminGuide, GarminKeyForm, garminErrorMessage } from '../../components/profile/GarminKeyForm'
 import { GarminBridgeCard } from '../../components/profile/GarminBridgeCard'
@@ -41,8 +41,9 @@ function LastError({ message }: { message: string | null }) {
   return <p className="mt-3 rounded-xl border border-warn/30 bg-warn/10 px-3 py-2 text-xs text-ink-2">{t('settings.integrations.lastError', { message })}</p>
 }
 
-export function IntegrationsSection() {
+export function IntegrationsSection({ me }: { me: Me }) {
   const integ = useIntegrations()
+  const bridge = useGarminBridge()
   return (
     <Section
       id="integrations"
@@ -80,6 +81,21 @@ export function IntegrationsSection() {
             <CloudSun className="size-4 flex-none" aria-hidden="true" />
             {integ.data.weather.enabled ? t('settings.integrations.weatherOn', { provider: integ.data.weather.provider || 'Open-Meteo' }) : t('settings.integrations.weatherOff')}
           </p>
+
+          {/* The experimental path is its own card, after the stable sources — never nested inside
+              Garmin's card, which is what made the section read like a stack of boxes. */}
+          <GarminBridgeCard />
+          {/* Off by default in a fresh instance: an administrator must be able to find the switch,
+              and to understand that nothing is broken. A user never sees this line. */}
+          {bridge.data && !bridge.data.available && me.role === 'admin' && (
+            <p className="flex items-center gap-2 text-xs text-ink-3">
+              <Info className="size-4 flex-none" aria-hidden="true" />
+              {t('settings.integrations.bridgeOffAdmin')}{' '}
+              <Link href="/admin?tab=system" className="font-medium text-accent underline-offset-2 hover:underline">
+                {t('settings.integrations.bridgeOffAdminLink')}
+              </Link>
+            </p>
+          )}
         </div>
       )}
     </Section>
@@ -155,11 +171,6 @@ function GarminCard({ g }: { g: Integrations['garmin'] }) {
           </>
         )}
       </div>
-
-
-      {/* The experimental path comes last: the stable reading setup first, the experiment after
-          (field report — an experimental feature above the stable one reads backwards). */}
-      <GarminBridgeCard />
 
       {/* The four steps and the field only appear when asked for: the card stays readable. */}
       <Dialog open={keyOpen} onClose={() => setKeyOpen(false)} title={t('settings.integrations.setupKey')} description={t('settings.integrations.readPitch')} size="md">
