@@ -226,7 +226,7 @@ export default {
     },
     lastError: 'Dernière erreur : {message}',
     title: 'Intégrations',
-    description: 'Garmin Connect (clé Personal API), Strava (OAuth) et météo. Connecte l’un, l’autre, les deux… ou aucun : Stride fonctionne aussi en saisie manuelle.',
+    description: 'Garmin Connect, Strava et COROS : connecte ce que tu possèdes, ou rien du tout — Stride fonctionne aussi en saisie manuelle.',
     unavailable: 'Intégrations indisponibles',
     privacy: 'Connexions propres à ton compte : ta clé Garmin, tes jetons Strava, ta clé IA et tes chaussures ne sont visibles que par toi (chiffrés côté serveur).',
     weatherOn: 'Météo des séances : {provider} (activée, sans clé)',

@@ -1,5 +1,5 @@
 import { HistoryImport } from '../../components/sync/HistoryImport'
-import { ArrowRight, Bike, CloudSun, KeyRound, Loader2, Plug, RefreshCw, ShieldAlert, Unplug, Watch } from 'lucide-react'
+import { Bike, CloudSun, KeyRound, LayoutGrid, Loader2, Plug, RefreshCw, ShieldAlert, Unplug, Watch } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useIntegrationMutations, useIntegrations } from '../../api/queries'
 import type { Integrations } from '../../api/types'
@@ -49,17 +49,13 @@ export function IntegrationsSection() {
       title={t('settings.integrations.title')}
       icon={<Plug />}
       description={t('settings.integrations.description')}
-    >
-      <Link
-        href="/integrations"
-        className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-track px-3 py-2 text-sm hover:bg-track-2"
-      >
-        <span>{t('settings.integrations.hub.subtitle')}</span>
-        <span className="flex flex-none items-center gap-1 font-medium text-accent">
+      actions={
+        <Link href="/integrations" className="btn btn-ghost h-9 px-3 text-sm">
+          <LayoutGrid className="size-4" aria-hidden="true" />
           {t('settings.integrations.hub.openHub')}
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </span>
-      </Link>
+        </Link>
+      }
+    >
       {integ.isError ? (
         <ErrorView error={integ.error} onRetry={() => void integ.refetch()} title={t('settings.integrations.unavailable')} />
       ) : !integ.data ? (
@@ -72,6 +68,8 @@ export function IntegrationsSection() {
           <div className="grid gap-3 md:grid-cols-2">
             <GarminCard g={integ.data.garmin} />
             <StravaCard s={integ.data.strava} />
+            {/* A third source, with the same head as the other two: the grid stays a grid. */}
+            <CorosCard />
           </div>
           {(integ.data.garmin.connected || integ.data.strava.connected) && <HistoryImport />}
           <p className="flex items-center gap-2 text-sm text-ink-3">
@@ -158,10 +156,6 @@ function GarminCard({ g }: { g: Integrations['garmin'] }) {
         )}
       </div>
 
-      {/* COROS acts from its own card: it is a third source, not a Garmin option. */}
-      <div className="mt-3">
-        <CorosCard />
-      </div>
 
       {/* The experimental path comes last: the stable reading setup first, the experiment after
           (field report — an experimental feature above the stable one reads backwards). */}

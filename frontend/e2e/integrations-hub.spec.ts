@@ -14,8 +14,8 @@ test('gathers the providers and syncs COROS from the hub', async ({ page }) => {
   }
 
   // Each historical provider keeps a way into its own settings section.
-  await expect(page.locator('a[href="/settings?tab=integrations"]').first()).toBeVisible()
-  await expect(page.locator('a[href="/settings?tab=mcp"]').first()).toBeVisible()
+  await expect(page.locator('a[href="/settings#integrations"]').first()).toBeVisible()
+  await expect(page.locator('a[href="/settings#mcp"]').first()).toBeVisible()
 
   // COROS is connected in the demo account: a sync reports what it imported.
   await page.getByRole('button', { name: 'Sync now' }).first().click()

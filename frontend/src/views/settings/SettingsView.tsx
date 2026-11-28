@@ -99,6 +99,16 @@ export default function SettingsView({ me }: { me: Me }) {
   const active = useActiveSection()
 
   useEffect(() => {
+    // Deep links arrive as `?tab=integrations` (hub cards, notifications, the sync hint) while the
+    // page scrolls on the hash. Convert the query once, then forget it, so a reload keeps working.
+    const params = new URLSearchParams(window.location.search)
+    const tab = params.get('tab')
+    if (tab && !window.location.hash) {
+      params.delete('tab')
+      const rest = params.toString()
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${rest ? `?${rest}` : ''}#${tab}`)
+    }
+
     const strava = consumeStravaResult()
     if (strava) {
       if (strava.status === 'connected') toast({ title: t('settings.view.stravaConnected'), description: t('settings.view.stravaConnectedHint') })

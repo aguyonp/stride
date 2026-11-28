@@ -1,7 +1,8 @@
-import { Bell, Bot, CloudUpload, Cpu, ExternalLink, Gauge } from 'lucide-react'
+import { Bell, Bot, Bike, ChevronRight, CloudUpload, Cpu, Watch } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'wouter'
 import { useIntegrations } from '../../api/queries'
+import type { Me } from '../../api/types'
 import { CorosCard } from '../../components/integrations/CorosCard'
 import { ProviderCard } from '../../components/integrations/ProviderCard'
 import { ProviderBadge } from '../../components/profile/ProviderBadge'
@@ -18,8 +19,10 @@ import { fmtWhen } from '../../lib/format'
  * A card answers three questions in one glance: is it connected, what does it bring, and where do I
  * act? The experimental or unknown ones come last, as everywhere else in the product.
  */
-export function IntegrationsHub() {
+export function IntegrationsHub({ me }: { me: Me }) {
   const integ = useIntegrations()
+  // Backups and the import settings are the administrator's; a user never sees a tab they cannot open.
+  const admin = me.role === 'admin'
 
   return (
     <div className="space-y-5">
@@ -39,7 +42,7 @@ export function IntegrationsHub() {
           ) : (
             <>
               <LinkCard
-                icon={<Gauge />}
+                icon={<Watch />}
                 title="Garmin Connect"
                 status={integ.data.garmin.status}
                 connected={integ.data.garmin.connected}
@@ -48,17 +51,17 @@ export function IntegrationsHub() {
                     ? t('settings.integrations.hub.garminOn', { when: fmtWhen(integ.data.garmin.lastSyncAt) })
                     : t('settings.integrations.hub.garminOff')
                 }
-                to="/settings?tab=integrations"
+                to="/settings#integrations"
                 action={integ.data.garmin.connected ? t('settings.integrations.hub.manage') : t('settings.integrations.hub.connect')}
               />
               <LinkCard
-                icon={<Gauge />}
+                icon={<Bike />}
                 title="Strava"
                 status={integ.data.strava.status}
                 connected={integ.data.strava.connected}
                 unavailable={!integ.data.strava.available}
                 line={t('settings.integrations.hub.stravaLine')}
-                to="/settings?tab=integrations"
+                to="/settings#integrations"
                 action={integ.data.strava.connected ? t('settings.integrations.hub.manage') : t('settings.integrations.hub.connect')}
               />
               <CorosCard compact />
@@ -76,30 +79,32 @@ export function IntegrationsHub() {
             icon={<Cpu />}
             title={t('settings.integrations.hub.mcp')}
             line={t('settings.integrations.hub.mcpLine')}
-            to="/settings?tab=mcp"
+            to="/settings#mcp"
             action={t('settings.integrations.hub.open')}
           />
           <LinkCard
             icon={<Bell />}
             title={t('settings.integrations.hub.notifications')}
             line={t('settings.integrations.hub.notificationsLine')}
-            to="/settings?tab=notifications"
+            to="/settings#notifications"
             action={t('settings.integrations.hub.open')}
           />
           <LinkCard
             icon={<Bot />}
             title={t('settings.integrations.hub.ai')}
             line={t('settings.integrations.hub.aiLine')}
-            to="/settings?tab=ia"
+            to="/settings#ia"
             action={t('settings.integrations.hub.open')}
           />
-          <LinkCard
-            icon={<CloudUpload />}
-            title={t('settings.integrations.hub.backups')}
-            line={t('settings.integrations.hub.backupsLine')}
-            to="/settings?tab=sauvegarde"
-            action={t('settings.integrations.hub.open')}
-          />
+          {admin && (
+            <LinkCard
+              icon={<CloudUpload />}
+              title={t('settings.integrations.hub.backups')}
+              line={t('settings.integrations.hub.backupsLine')}
+              to="/settings#sauvegarde"
+              action={t('settings.integrations.hub.open')}
+            />
+          )}
         </div>
       </section>
 
@@ -133,7 +138,7 @@ function LinkCard(props: {
     >
       <p className="text-sm text-ink-3">{props.line}</p>
       <Link href={props.to} className="btn btn-ghost mt-3">
-        <ExternalLink className="size-4" aria-hidden="true" />
+        <ChevronRight className="size-4" aria-hidden="true" />
         {props.action}
       </Link>
     </ProviderCard>

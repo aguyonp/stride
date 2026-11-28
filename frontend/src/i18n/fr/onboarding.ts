@@ -2,6 +2,7 @@ export default {
   view: {
     title: 'Bienvenue',
     steps: {
+      sources: { title: 'Tes sources', short: 'Sources' },
       health: { title: 'Ton état de santé', short: 'Santé' },
       garmin: { title: 'Garmin Connect', short: 'Garmin' },
       strava: { title: 'Strava', short: 'Strava' },
@@ -13,6 +14,14 @@ export default {
     next: 'Suivant',
     skip: 'Passer',
     hello: 'Bonjour {name}',
+    sourcesIntro: 'Coche ce que tu utilises : chaque source ajoute ses données, et tu peux tout brancher plus tard depuis les intégrations.',
+    sourcesLegend: 'Sources que tu possèdes',
+    connectedShort: 'Connecté',
+    garminTitle: 'Clé Personal API Garmin',
+    garminHow: 'Où trouver cette clé',
+    corosConnect: 'Connecter COROS',
+    corosConnected: 'COROS connecté ({account})',
+    corosNote: 'COROS autorise Stride sur sa propre page ; rien à installer. Non vérifié sur un compte réel à ce jour.',
     skipAll: 'Tout passer',
     stepOf: 'Étape {n} sur {total}',
     healthIntro: 'Stride adapte ses alertes et les prompts IA à ton état. Modifiable ensuite dans Santé & forme.',

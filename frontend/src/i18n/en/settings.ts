@@ -229,7 +229,7 @@ const en: Widen<typeof fr> = {
     },
     lastError: 'Last error: {message}',
     title: 'Integrations',
-    description: 'Garmin Connect (Personal API key), Strava (OAuth) and weather. Connect one, the other, both… or neither: Stride also works with manual entry.',
+    description: 'Garmin Connect, Strava and COROS: connect what you own, or nothing at all — Stride also works with manual entry.',
     unavailable: 'Integrations unavailable',
     privacy: 'Connections are specific to your account: your Garmin key, Strava tokens, AI key and shoes are visible only to you (encrypted server-side).',
     weatherOn: 'Session weather: {provider} (on, no key needed)',

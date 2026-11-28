@@ -63,15 +63,18 @@ export function UpdateBanner({ me }: { me: Me }) {
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 pt-3 sm:px-6 lg:px-8">
       {/* A region, not a live one: the banner shows on load, it is never injected mid-session. */}
-      <section aria-label={t('layout.updates.title')} className="glass flex flex-wrap items-center gap-3 border-accent/30 p-3 sm:px-4">
+      <section
+        aria-label={t('layout.updates.title')}
+        className="glass flex flex-col items-start gap-3 border-accent/30 p-3 sm:flex-row sm:items-center sm:px-4"
+      >
         <span className="grid size-8 flex-none place-items-center rounded-xl bg-accent/12 text-accent">
           <Download className="size-4" aria-hidden="true" />
         </span>
-        <p className="min-w-0 flex-1 text-sm">
+        <p className="w-full min-w-0 text-sm sm:flex-1">
           <span className="font-semibold">{t('layout.updates.title')}</span>{' '}
           <span className="text-ink-2">{t('layout.updates.body', { version: st.latest ?? '', current: st.current })}</span>
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
           <button type="button" className="btn btn-primary h-9 px-3 text-sm" onClick={open}>
             {t('layout.updates.open')}
           </button>

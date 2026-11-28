@@ -80,7 +80,7 @@ describe('integrations hub', () => {
   })
 
   it('gathers the sources and the services, with a way into each one', async () => {
-    mounted = await mountWithProviders(<IntegrationsHub />)
+    mounted = await mountWithProviders(<IntegrationsHub me={{ id: 1, displayName: 'Alex Démo', role: 'admin', createdAt: '', onboardingCompleted: true }} />)
     await waitFor(() => expect(text()).toContain('Garmin Connect'))
 
     // Sources: the two historical providers plus COROS, which acts from the card itself.
@@ -88,11 +88,38 @@ describe('integrations hub', () => {
     // Services: every other integration the settings used to hide in a tab.
     for (const label of ['Serveur MCP', 'Notifications', 'Assistant IA', 'Sauvegardes']) expect(text(), label).toContain(label)
 
+    // The links carry the hash the settings page scrolls on, never a query it ignores.
     const hrefs = [...document.querySelectorAll('a')].map((a) => a.getAttribute('href') ?? '')
-    expect(hrefs).toContain('/settings?tab=integrations')
-    expect(hrefs).toContain('/settings?tab=mcp')
-    expect(hrefs).toContain('/settings?tab=notifications')
-    expect(hrefs).toContain('/settings?tab=ia')
-    expect(hrefs).toContain('/settings?tab=sauvegarde')
+    expect(hrefs).toContain('/settings#integrations')
+    expect(hrefs).toContain('/settings#mcp')
+    expect(hrefs).toContain('/settings#notifications')
+    expect(hrefs).toContain('/settings#ia')
+    expect(hrefs).toContain('/settings#sauvegarde')
+  })
+})
+
+describe('integrations hub, as a user', () => {
+  let mounted: MountedApp | null = null
+
+  beforeEach(() => {
+    installDomPolyfills()
+    setFlags([])
+    resetDb()
+    vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => mockFetch(String(input), init)))
+  })
+
+  afterEach(async () => {
+    await mounted?.unmount()
+    mounted = null
+    vi.unstubAllGlobals()
+    resetDb()
+  })
+
+  it('hides the administrator sections', async () => {
+    mounted = await mountWithProviders(<IntegrationsHub me={{ id: 2, displayName: 'Sam', role: 'user', createdAt: '', onboardingCompleted: true }} />)
+    await waitFor(() => expect(text()).toContain('Garmin Connect'))
+    // A user has no backups tab: the hub must not send them to a page they cannot open.
+    expect(text()).not.toContain('Sauvegardes')
+    expect([...document.querySelectorAll('a')].map((a) => a.getAttribute('href'))).not.toContain('/settings#sauvegarde')
   })
 })
