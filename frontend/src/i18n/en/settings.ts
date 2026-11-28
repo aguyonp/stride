@@ -191,10 +191,9 @@ const en: Widen<typeof fr> = {
     bridgeOffAdminLink: 'Enable it in Admin › Instance',
     hub: {
       title: 'Integrations',
-      subtitle: 'Every source and every service in one place: state, scope, action.',
+      subtitle: 'Your training accounts in one place: state, scope, action.',
       sources: 'Training sources',
-      services: 'Services and automations',
-      note: 'The old settings links still work: this page gathers them.',
+      note: 'Each source can also be set up from Settings › Integrations.',
       garminOn: 'Connected · last sync {when}',
       garminOff: 'No Personal API key yet: activities are read-only.',
       stravaLine: 'Activities imported automatically, webhooks included.',

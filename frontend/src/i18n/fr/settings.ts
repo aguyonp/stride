@@ -188,10 +188,9 @@ export default {
     bridgeOffAdminLink: 'L’activer dans Admin › Instance',
     hub: {
       title: 'Intégrations',
-      subtitle: 'Toutes tes sources et tous tes services au même endroit : état, portée, action.',
+      subtitle: 'Tes comptes d’entraînement, au même endroit : état, portée, action.',
       sources: 'Sources d’entraînement',
-      services: 'Services et automatisations',
-      note: 'Les anciens liens vers les réglages continuent de fonctionner : cette page les regroupe.',
+      note: 'Chaque source se règle aussi depuis Réglages › Intégrations.',
       garminOn: 'Connecté · dernière synchro {when}',
       garminOff: 'Clé Personal API non configurée : lecture des activités seulement.',
       stravaLine: 'Activités importées automatiquement, webhook inclus.',
