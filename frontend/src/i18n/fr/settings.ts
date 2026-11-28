@@ -195,7 +195,7 @@ export default {
       subtitle: 'Tes comptes d’entraînement, au même endroit : état, portée, action.',
       experimental: 'Expérimental',
       sources: 'Sources d’entraînement',
-      note: 'Chaque source se règle aussi depuis Réglages › Intégrations.',
+      note: 'Les réglages n’affichent que ce qui est connecté.',
       garminOn: 'Connecté · dernière synchro {when}',
       garminOff: 'Clé Personal API non configurée : lecture des activités seulement.',
       stravaLine: 'Activités importées automatiquement, webhook inclus.',

@@ -198,7 +198,7 @@ const en: Widen<typeof fr> = {
       subtitle: 'Your training accounts in one place: state, scope, action.',
       experimental: 'Experimental',
       sources: 'Training sources',
-      note: 'Each source can also be set up from Settings › Integrations.',
+      note: 'The settings page only lists what is connected.',
       garminOn: 'Connected · last sync {when}',
       garminOff: 'No Personal API key yet: activities are read-only.',
       stravaLine: 'Activities imported automatically, webhooks included.',
