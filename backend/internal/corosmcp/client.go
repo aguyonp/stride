@@ -82,6 +82,15 @@ func (c *Client) Call(ctx context.Context, tokens Tokens, tool string, args map[
 	if err != nil {
 		return "", nil, normalize(err)
 	}
+	if result.IsError {
+		var reason strings.Builder
+		for _, content := range result.Content {
+			if t, ok := content.(*mcp.TextContent); ok {
+				reason.WriteString(t.Text)
+			}
+		}
+		return "", nil, fmt.Errorf("%w: %s: %s", ErrUnavailable, tool, strings.TrimSpace(reason.String()))
+	}
 	var text strings.Builder
 	for _, content := range result.Content {
 		if t, ok := content.(*mcp.TextContent); ok && t.Text != "" {

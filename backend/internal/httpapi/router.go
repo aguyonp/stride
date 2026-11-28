@@ -15,6 +15,7 @@ import (
 	"stride/internal/auth"
 	"stride/internal/buildinfo"
 	"stride/internal/cache"
+	"stride/internal/corosmcp"
 	"stride/internal/domain"
 	"stride/internal/domainapi"
 	"stride/internal/feedback"
@@ -42,8 +43,10 @@ type Deps struct {
 	Static http.Handler
 	// GarminBridge is the experimental gateway (§23); nil unmounts its routes.
 	GarminBridge *garminbridge.Service
-	SSE          *sse.Hub
-	Metrics      *observability.Metrics
+	// Coros is the COROS MCP gateway (§25); nil unmounts its routes.
+	Coros   *corosmcp.Client
+	SSE     *sse.Hub
+	Metrics *observability.Metrics
 }
 
 func New(d Deps) http.Handler {
@@ -81,6 +84,7 @@ func New(d Deps) http.Handler {
 		RequireAdmin: d.Auth.RequireAdmin,
 		Log:          d.Log,
 		Bridge:       d.GarminBridge,
+		Coros:        d.Coros,
 	})
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
 		httpx.Fail(w, http.StatusNotFound, httpx.CodeNotFound, "Route d'API inconnue.")

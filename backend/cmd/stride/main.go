@@ -30,6 +30,7 @@ import (
 	"stride/internal/backup"
 	"stride/internal/buildinfo"
 	"stride/internal/cache"
+	"stride/internal/corosmcp"
 	"stride/internal/database"
 	"stride/internal/domain"
 	"stride/internal/egress"
@@ -233,6 +234,10 @@ func run() error {
 	// setting is the switch, and it is off by default: no route call, no client use, no network.
 	garminBridge := garminbridge.New(garminbridge.Options{Store: dom.BridgeTokenStore(), Log: log})
 	dom.SetGarminBridge(garminBridge)
+	// COROS through its official MCP server (§25, issue #154). No partnership: OAuth 2.0 with
+	// dynamic client registration, done by the gateway itself.
+	corosClient := corosmcp.New(&http.Client{Timeout: 60 * time.Second})
+	dom.SetCorosGateway(corosClient)
 	backups := backup.New(backup.Options{Store: st, Sealer: sealer, DataDir: cfg.DataDir, Version: buildinfo.Version, Env: cfg,
 		Metrics: metrics, Log: log, Location: loc})
 	backups.Register(dom.Jobs())
@@ -265,6 +270,7 @@ func run() error {
 		Metrics:      metrics,
 		Feedback:     feedback.New(feedback.Deps{DB: st.DB, Auth: authSvc, Log: log}),
 		GarminBridge: garminBridge,
+		Coros:        corosClient,
 	})
 
 	sched := scheduler.New(scheduler.Options{

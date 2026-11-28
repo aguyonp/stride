@@ -16,6 +16,7 @@ import (
 
 	"stride/internal/athlete"
 	"stride/internal/auth"
+	"stride/internal/corosmcp"
 	"stride/internal/domain"
 	"stride/internal/frfmt"
 	"stride/internal/garminbridge"
@@ -31,6 +32,8 @@ type Deps struct {
 	// Bridge is set when the experimental Garmin gateway was built (§23, issue #147). Nil keeps its
 	// routes unmounted: the feature is gone, not merely disabled.
 	Bridge *garminbridge.Service
+	// Coros is the COROS MCP gateway (§25, issue #154). Nil keeps its routes unmounted.
+	Coros *corosmcp.Client
 }
 
 type api struct {
@@ -55,6 +58,10 @@ func Register(mux *http.ServeMux, d Deps) {
 	// Experimental Garmin Connect bridge (§23): the routes exist, the admin switch decides what
 	// they answer (409 when off). Removing the package and these two lines decommissions it.
 	registerGarminBridge(mux, user, a)
+	// COROS through its official MCP server (§25): mounted only when the gateway was built.
+	if d.Coros != nil {
+		registerCoros(mux, user, a)
+	}
 	user("GET /api/integrations", a.integrations)
 	user("PUT /api/integrations/garmin", a.putGarmin)
 	user("POST /api/integrations/garmin/test", a.testGarmin)
