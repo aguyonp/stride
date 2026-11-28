@@ -3,32 +3,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db, resetDb, userData } from '../../mocks/db'
 import { setFlags } from '../../mocks/flags'
 import { mockFetch } from '../../mocks/server'
-import { clickEl, installDomPolyfills, mountWithProviders, waitFor, type MountedApp } from '../../test/domHarness'
+import { installDomPolyfills, mountWithProviders, waitFor, type MountedApp } from '../../test/domHarness'
 import { setLang } from '../../i18n/lang'
 import { IntegrationsSection } from './IntegrationsSection'
 
-// These tests assert the French UI copy.
 setLang('fr', { persist: false })
-
 const text = () => document.body.textContent ?? ''
-const btn = (label: string) => [...document.querySelectorAll('button')].find((b) => b.textContent?.includes(label)) ?? null
 
 /**
- * The Garmin bridge is an independent path (§23, #147): it signs in with the user's own account, so
- * its setup must be reachable even when the Personal API key is not configured. It used to live
- * inside the « connected » branch and was invisible otherwise.
+ * The settings widget is a status line, not a console: it lists what is connected and sends every
+ * action to the integrations page (field report — three forms in a settings tab read as noise).
  */
-describe('IntegrationsSection — pont Garmin', () => {
+describe('settings — integrations widget', () => {
   let mounted: MountedApp | null = null
 
   beforeEach(() => {
     installDomPolyfills()
     setFlags([])
     resetDb()
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (input: string, init?: RequestInit) => mockFetch(String(input), init)),
-    )
+    vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => mockFetch(String(input), init)))
   })
 
   afterEach(async () => {
@@ -38,70 +31,38 @@ describe('IntegrationsSection — pont Garmin', () => {
     resetDb()
   })
 
-  it('offers the bridge setup even without a Garmin API key', async () => {
+  it('lists only the connected sources, and never a form', async () => {
     const data = userData(1)
-    Object.assign(data.integrations.garmin, { connected: false, status: 'disconnected', keyHint: null, tokenExpiresAt: null, lastError: null })
-    db().data['1'] = data
-    db().garminBridgeEnabled = true
-
-    mounted = await mountWithProviders(<IntegrationsSection me={{ id: 1, displayName: 'Alex Démo', role: 'admin', createdAt: '', onboardingCompleted: true }} />)
-    // …and the bridge is still offered, with its warning and its setup button.
-    await waitFor(() => expect(text()).toContain('Activer le pont'))
-    expect(text()).toContain('Envoi de séances (expérimental)')
-    expect(text()).toContain('non officiel, instable')
-  })
-
-  it('keeps the Personal API key steps behind a button', async () => {
-    // The four steps and the key field used to fill the whole card: the connection screen read like
-    // a manual (field report). They now live in a dialog, opened on demand.
-    const data = userData(1)
-    Object.assign(data.integrations.garmin, { connected: false, status: 'disconnected', keyHint: null, tokenExpiresAt: null, lastError: null })
+    Object.assign(data.integrations.garmin, { connected: false, status: 'disconnected', lastSyncAt: null })
+    Object.assign(data.integrations.strava, { connected: true, status: 'ok', athleteName: 'AGuyon', lastSyncAt: '2026-11-28T06:00:00Z' })
+    data.coros = { available: true, state: 'disconnected' }
     db().data['1'] = data
 
-    mounted = await mountWithProviders(<IntegrationsSection me={{ id: 1, displayName: 'Alex Démo', role: 'admin', createdAt: '', onboardingCompleted: true }} />)
-    await waitFor(() => expect(text()).toContain('Configurer la clé Personal API'))
-    // Nothing heavy before the click: no numbered guide, no key field.
-    expect(text()).not.toContain('rubrique « Personal API Key »')
-    expect(document.querySelector('input[type="password"]')).toBeNull()
+    mounted = await mountWithProviders(<IntegrationsSection />)
+    await waitFor(() => expect(text()).toContain('Strava'))
 
-    await clickEl(btn('Configurer la clé Personal API') as HTMLElement)
-    await waitFor(() => expect(text()).toContain('rubrique « Personal API Key »'))
-    expect(document.querySelector('dialog[open]')).not.toBeNull()
+    // Connected only: no Garmin row, no COROS row.
+    expect(text()).toContain('Strava')
+    expect(text()).not.toContain('Garmin Connect')
+    expect(text()).not.toContain('COROS')
+    // And none of the actions that used to fill the section.
+    expect(text()).not.toContain('Configurer la clé')
+    expect(text()).not.toContain('Se déconnecter')
+    expect(text()).not.toContain('Importer un historique')
+
+    // One way out, to the page that owns the actions.
+    const hrefs = [...document.querySelectorAll('a')].map((a) => a.getAttribute('href') ?? '')
+    expect(hrefs).toContain('/integrations')
   })
 
-  it('puts the experimental bridge after the stable reading setup', async () => {
-    // Field report: an experimental feature above the stable one reads backwards.
+  it('says so plainly when nothing is connected', async () => {
     const data = userData(1)
-    Object.assign(data.integrations.garmin, { connected: false, status: 'disconnected', keyHint: null, tokenExpiresAt: null, lastError: null })
+    Object.assign(data.integrations.garmin, { connected: false, status: 'disconnected', lastSyncAt: null })
+    Object.assign(data.integrations.strava, { connected: false, status: 'disconnected', lastSyncAt: null })
+    data.coros = { available: true, state: 'disconnected' }
     db().data['1'] = data
-    db().garminBridgeEnabled = true
 
-    mounted = await mountWithProviders(<IntegrationsSection me={{ id: 1, displayName: 'Alex Démo', role: 'admin', createdAt: '', onboardingCompleted: true }} />)
-    await waitFor(() => expect(text()).toContain('Lecture des activités'))
-    await waitFor(() => expect(text()).toContain('Envoi de séances (expérimental)'))
-    const read = text().indexOf('Lecture des activités')
-    const bridge = text().indexOf('Envoi de séances (expérimental)')
-    expect(read).toBeGreaterThan(0)
-    expect(bridge).toBeGreaterThan(read)
-  })
-
-  it('hides the bridge card when the administrator has not opened it, and says why to an admin', async () => {
-    db().garminBridgeEnabled = false
-    mounted = await mountWithProviders(<IntegrationsSection me={{ id: 1, displayName: 'Alex Démo', role: 'admin', createdAt: '', onboardingCompleted: true }} />)
-    // Let both queries answer before asserting absence: the section first renders its skeleton.
-    await waitFor(() => expect(text()).toContain('Garmin Connect'))
-    await new Promise((r) => setTimeout(r, 300))
-    // No card, no consent, no form — but the administrator is told where the switch is.
-    expect(text()).not.toContain('Activer le pont')
-    expect(text()).toContain('désactivé sur cette instance')
-    expect(text()).toContain('Admin › Instance')
-  })
-
-  it('says nothing at all about the bridge to a user', async () => {
-    db().garminBridgeEnabled = false
-    mounted = await mountWithProviders(<IntegrationsSection me={{ id: 2, displayName: 'Sam', role: 'user', createdAt: '', onboardingCompleted: true }} />)
-    await waitFor(() => expect(text()).toContain('Garmin Connect'))
-    await new Promise((r) => setTimeout(r, 300))
-    expect(text()).not.toContain('Envoi de séances')
+    mounted = await mountWithProviders(<IntegrationsSection />)
+    await waitFor(() => expect(text()).toContain('Aucune source connectée'))
   })
 })

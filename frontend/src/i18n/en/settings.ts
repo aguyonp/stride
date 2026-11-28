@@ -189,9 +189,14 @@ const en: Widen<typeof fr> = {
   integrations: {
     bridgeOffAdmin: 'Workout push (experimental) is disabled on this instance.',
     bridgeOffAdminLink: 'Enable it in Admin › Instance',
+    listDescription: 'What is connected today. Everything is managed from the integrations page.',
+    listEmpty: 'No source connected. Open “All integrations” to connect one.',
+    listConnected: 'Connected',
+    listLastSync: 'Last import {when}',
     hub: {
       title: 'Integrations',
       subtitle: 'Your training accounts in one place: state, scope, action.',
+      experimental: 'Experimental',
       sources: 'Training sources',
       note: 'Each source can also be set up from Settings › Integrations.',
       garminOn: 'Connected · last sync {when}',

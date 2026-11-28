@@ -79,8 +79,8 @@ describe('integrations hub', () => {
     resetDb()
   })
 
-  it('gathers the sources and the services, with a way into each one', async () => {
-    mounted = await mountWithProviders(<IntegrationsHub />)
+  it('gathers the third-party sources, and each one acts from its own card', async () => {
+    mounted = await mountWithProviders(<IntegrationsHub me={{ id: 1, displayName: 'Alex Démo', role: 'admin', createdAt: '', onboardingCompleted: true }} />)
     await waitFor(() => expect(text()).toContain('Garmin Connect'))
 
     // Sources: the two historical providers plus COROS, which acts from the card itself.
@@ -88,9 +88,12 @@ describe('integrations hub', () => {
     // Third-party connections only: the hub never offers a settings tab of our own.
     for (const label of ['Serveur MCP', 'Notifications', 'Assistant IA', 'Sauvegardes']) expect(text(), label).not.toContain(label)
 
-    // The links carry the hash the settings page scrolls on, never a query it ignores.
+    // The hub owns the actions now: it never sends the user back to the settings to connect.
     const hrefs = [...document.querySelectorAll('a')].map((a) => a.getAttribute('href') ?? '')
-    expect(hrefs).toContain('/settings#integrations')
-    expect(hrefs.filter((h) => h.startsWith('/settings#'))).toEqual(['/settings#integrations', '/settings#integrations'])
+    expect(hrefs.filter((h) => h.startsWith('/settings'))).toEqual([])
+    // The experimental path is announced as such, and comes after the stable sources.
+    const body = text()
+    expect(body).toContain('Expérimental')
+    expect(body.indexOf('Expérimental')).toBeGreaterThan(body.indexOf('COROS'))
   })
 })

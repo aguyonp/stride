@@ -16,7 +16,7 @@ test('connects the bridge with a code and sends the sessions of the day', async 
   await bridgeSwitch.click()
   await expect(bridgeSwitch).toHaveAttribute('aria-checked', 'true')
 
-  await page.goto('/settings?tab=integrations')
+  await page.goto('/integrations')
   // The warning is the first thing read, before any field exists.
   await expect(page.getByText('Workout push (experimental)')).toBeVisible()
   await expect(page.getByText(/unofficial, unstable/)).toBeVisible()
@@ -64,7 +64,7 @@ test('connects the bridge with a code and sends the sessions of the day', async 
   await expect(page.getByText(/Send complete|No session to send/).first()).toBeVisible()
 
   // Disconnecting puts the card back to its warning state.
-  await page.goto('/settings?tab=integrations')
+  await page.goto('/integrations')
   await card.getByRole('button', { name: 'Disconnect' }).click()
   await expect(card.getByText('Disconnected', { exact: true })).toBeVisible()
 
@@ -79,7 +79,7 @@ test('says a wrong password is wrong, in the card and not only in a toast', asyn
   await bridgeSwitch.click()
   await expect(bridgeSwitch).toHaveAttribute('aria-checked', 'true')
 
-  await page.goto('/settings?tab=integrations')
+  await page.goto('/integrations')
   const card = page.getByRole('group', { name: 'Workout push (experimental)' })
   await card.getByRole('button', { name: 'Enable the bridge' }).click()
   await card.getByLabel('Garmin e-mail').fill('antoine@example.com')
@@ -104,7 +104,7 @@ test('reconnects an expired session from the notification centre', async ({ page
   const bridgeSwitch = page.getByRole('switch', { name: 'Allow the Garmin bridge' })
   await bridgeSwitch.click()
   await expect(bridgeSwitch).toHaveAttribute('aria-checked', 'true')
-  await page.goto('/settings?tab=integrations')
+  await page.goto('/integrations')
   await page.evaluate(() => {
     const raw = window.sessionStorage.getItem('stride.mock.v2')
     if (!raw) return
@@ -115,7 +115,7 @@ test('reconnects an expired session from the notification centre', async ({ page
   })
 
   // The notification centre links to the card that can sign in again…
-  await page.goto('/settings#integrations')
+  await page.goto('/integrations')
   const card = page.getByRole('group', { name: 'Workout push (experimental)' })
   await expect(card.getByText('Expired', { exact: true })).toBeVisible()
   // …and the flow opens there, with the reason, without replaying the consent.

@@ -186,9 +186,14 @@ export default {
   integrations: {
     bridgeOffAdmin: 'Envoi de séances (expérimental) désactivé sur cette instance.',
     bridgeOffAdminLink: 'L’activer dans Admin › Instance',
+    listDescription: 'Ce qui est connecté aujourd’hui. Tout se gère depuis les intégrations.',
+    listEmpty: 'Aucune source connectée. Ouvre « Toutes les intégrations » pour en brancher une.',
+    listConnected: 'Connecté',
+    listLastSync: 'Dernier import {when}',
     hub: {
       title: 'Intégrations',
       subtitle: 'Tes comptes d’entraînement, au même endroit : état, portée, action.',
+      experimental: 'Expérimental',
       sources: 'Sources d’entraînement',
       note: 'Chaque source se règle aussi depuis Réglages › Intégrations.',
       garminOn: 'Connecté · dernière synchro {when}',

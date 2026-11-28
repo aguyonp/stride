@@ -177,7 +177,7 @@ export default function SettingsView({ me }: { me: Me }) {
             />
             <LanguageSetting />
           </Section>
-          <IntegrationsSection me={me} />
+          <IntegrationsSection />
           <LlmSection />
           <NotificationsSection />
           <ShoesSection />

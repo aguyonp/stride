@@ -15,9 +15,9 @@ test('gathers the providers and syncs COROS from the hub', async ({ page }) => {
     await expect(page.getByText(name, { exact: true }), name).toHaveCount(0)
   }
 
-  // Each historical provider keeps a way into its own settings section.
-  await expect(page.locator('a[href="/settings#integrations"]').first()).toBeVisible()
-  await expect(page.locator('a[href="/settings#mcp"]')).toHaveCount(0)
+  // The hub owns the actions: nothing sends the user back to a settings section.
+  await expect(page.locator('main a[href^="/settings"]')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Experimental' })).toBeVisible()
 
   // COROS is connected in the demo account: a sync reports what it imported.
   await page.getByRole('button', { name: 'Sync now' }).first().click()
