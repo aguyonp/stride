@@ -1,7 +1,8 @@
-import { Clock, CloudSun, Droplets, Flame, Gauge, HeartPulse, MessageSquareQuote, Mountain, Route, Thermometer, TrendingUp, Wind, Zap } from 'lucide-react'
+import { Clock, CloudSun, Droplets, Flame, Gauge, HeartPulse, Mountain, Route, Thermometer, TrendingUp, Wind, Zap } from 'lucide-react'
 import type { ActivityView } from '../../api/types'
 import { fmtDateTime, fmtDuration, fmtNumber, fmtPaceValue, isNum } from '../../lib/format'
 import { teLabel } from '../../lib/labels'
+import { BrandIcon } from '../ui/BrandIcon'
 import { Card } from '../ui/Card'
 import { NA, Stat, Value } from '../ui/Value'
 import { garminReason } from './reason'
@@ -104,7 +105,7 @@ export function StravaCard({ view, className }: { view: ActivityView; className?
   const s = view.activity.strava
   const linked = view.activity.sources.includes('strava')
   return (
-    <Card title="Strava" icon={<MessageSquareQuote className="size-4" />} subtitle={s ? t('dashboard.cards.stravaSubtitle') : undefined} className={className}>
+    <Card title="Strava" icon={<BrandIcon brand="strava" className="size-4" />} subtitle={s ? t('dashboard.cards.stravaSubtitle') : undefined} className={className}>
       {!s ? (
         <p className="text-sm text-ink-3">
           <NA /> — {linked ? t('dashboard.cards.stravaDetailNa') : t('dashboard.cards.stravaNotLinked')}

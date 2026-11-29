@@ -1,4 +1,4 @@
-import { CalendarClock, Download, ExternalLink, Loader2, Pencil, Trash2, Watch } from 'lucide-react'
+import { CalendarClock, Download, ExternalLink, Loader2, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { api, isApiError } from '../../api/client'
 import { useGarminBridge, useIntegrations, usePlanMutations, useProfile } from '../../api/queries'
@@ -9,6 +9,7 @@ import { cn } from '../../lib/cn'
 import { addDays, capitalize, fmtDateLong, todayISO } from '../../lib/format'
 import { PLAN_SPORT_LABEL } from '../../lib/labels'
 import { downloadBlob } from '../profile/download'
+import { BrandIcon } from '../ui/BrandIcon'
 import { Dialog } from '../ui/Dialog'
 import { useToast } from '../ui/Toast'
 import { GarminStatus } from './GarminStatus'
@@ -59,7 +60,7 @@ function WatchSection({ s, onGarmin }: { s: PlannedSession; onGarmin: (g: Garmin
   return (
     <section aria-labelledby="watch-title" className="rounded-2xl bg-track/50 p-4">
       <h3 id="watch-title" className="flex items-center gap-2 text-sm font-semibold text-ink">
-        <Watch className="size-4 text-accent" aria-hidden="true" /> {t('plan.drawer.watch')}
+        <BrandIcon brand="garmin" className="size-4 text-accent" /> {t('plan.drawer.watch')}
       </h3>
       {unsupported && (
         <div role="status" className="mt-3 rounded-xl border border-info/25 bg-info/[0.08] p-3 text-xs text-ink-2">
@@ -81,7 +82,7 @@ function WatchSection({ s, onGarmin }: { s: PlannedSession; onGarmin: (g: Garmin
           disabled={push.isPending || !garminOn || unsupported}
           title={unsupported ? t('plan.drawer.unsupportedShort') : !garminOn ? t('plan.drawer.connectGarmin') : undefined}
         >
-          {push.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Watch className="size-4" aria-hidden="true" />}
+          {push.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <BrandIcon brand="garmin" className="size-4" />}
           {t('plan.drawer.sendGarmin')}
         </button>
       </div>

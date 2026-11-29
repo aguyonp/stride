@@ -1,9 +1,10 @@
-import { MoreHorizontal, Pencil, Trash2, Watch } from 'lucide-react'
+import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { ActivitySummary, PlannedSession } from '../../api/types'
 import { cn } from '../../lib/cn'
 import { fmtDuration, fmtKm } from '../../lib/format'
 import { PLAN_SPORT_LABEL } from '../../lib/labels'
+import { BrandIcon } from '../ui/BrandIcon'
 import { PlanSportIcon } from '../ui/icons'
 import { MenuItem, Popover } from '../ui/Popover'
 import { MatchBadge } from './MatchBadge'
@@ -52,7 +53,7 @@ export function PlannedSessionCard({ session: s, doneActivity, compact, onEdit, 
             {(close) => (
               <>
                 {onOpen && (
-                  <MenuItem icon={<Watch />} onSelect={() => (close(), onOpen())}>
+                  <MenuItem icon={<BrandIcon brand="garmin" />} onSelect={() => (close(), onOpen())}>
                     {t('plan.card.details')}
                   </MenuItem>
                 )}

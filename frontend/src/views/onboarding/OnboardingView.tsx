@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, Bike, Check, CircleCheck, Info, Loader2, PartyPopper, Plug, UserRound, Watch, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Check, CircleCheck, Info, Loader2, PartyPopper, Plug, UserRound, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'wouter'
 import { useQuery } from '@tanstack/react-query'
@@ -10,6 +10,7 @@ import { HealthStatusForm } from '../../components/health/HealthStatusForm'
 import { draftFrom, healthSummary, toHealthInput, validateHealthDraft } from '../../components/health/healthStatus'
 import { GarminGuide, GarminKeyForm } from '../../components/profile/GarminKeyForm'
 import { clearStravaResult, readStravaResult, StravaConnectButton } from '../../components/profile/StravaConnect'
+import { BrandIcon } from '../../components/ui/BrandIcon'
 import { StrideMark } from '../../components/ui/icons'
 import { InlineError } from '../../components/ui/Misc'
 import { Skeleton } from '../../components/ui/Skeleton'
@@ -32,9 +33,9 @@ const STEP_DEFS: { key: 'health' | 'sources' | 'done'; icon: LucideIcon }[] = [
  * provider (and COROS is finally one of them).
  */
 const SOURCE_DEFS = [
-  { key: 'garmin', icon: Watch, label: 'Garmin Connect' },
-  { key: 'strava', icon: Bike, label: 'Strava' },
-  { key: 'coros', icon: Activity, label: 'COROS' },
+  { key: 'garmin', brand: 'garmin', label: 'Garmin Connect' },
+  { key: 'strava', brand: 'strava', label: 'Strava' },
+  { key: 'coros', brand: 'coros', label: 'COROS' },
 ] as const
 type SourceKey = (typeof SOURCE_DEFS)[number]['key']
 const steps = () => STEP_DEFS.map((s) => ({ ...s, title: t(`onboarding.view.steps.${s.key}.title`), short: t(`onboarding.view.steps.${s.key}.short`) }))
@@ -216,7 +217,7 @@ export default function OnboardingView({ me }: { me: Me }) {
             <p className="mb-4 text-sm text-ink-2">{t('onboarding.view.sourcesIntro')}</p>
             <fieldset className="space-y-2">
               <legend className="sr-only">{t('onboarding.view.sourcesLegend')}</legend>
-              {SOURCE_DEFS.map(({ key, icon: Icon, label }) => (
+              {SOURCE_DEFS.map(({ key, brand, label }) => (
                 <label
                   key={key}
                   className={cn(
@@ -230,7 +231,7 @@ export default function OnboardingView({ me }: { me: Me }) {
                     checked={owns[key]}
                     onChange={() => toggle(key)}
                   />
-                  <Icon className="size-4 flex-none text-ink-2" aria-hidden="true" />
+                  <BrandIcon brand={brand} className="size-4 flex-none text-ink-2" />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{label}</span>
                   {connected[key] && <span className="chip border border-ok/30 bg-ok/12 text-ok">{t('onboarding.view.connectedShort')}</span>}
                 </label>
@@ -282,7 +283,7 @@ export default function OnboardingView({ me }: { me: Me }) {
                 ) : (
                   <>
                     <button type="button" className="btn btn-ghost" onClick={connectCoros} disabled={corosBusy}>
-                      {corosBusy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Activity className="size-4" aria-hidden="true" />}
+                      {corosBusy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <BrandIcon brand="coros" className="size-4" />}
                       {t('onboarding.view.corosConnect')}
                     </button>
                     <p className="mt-2 text-xs text-ink-3">{t('onboarding.view.corosNote')}</p>

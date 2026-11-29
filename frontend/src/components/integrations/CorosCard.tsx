@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Activity, Loader2, PlugZap, RefreshCw, Unplug } from 'lucide-react'
+import { Loader2, PlugZap, RefreshCw, Unplug } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '../../api/client'
 import type { CorosStatus } from '../../api/types'
 import { t } from '../../i18n'
 import { fmtDateTime, fmtWhen } from '../../lib/format'
+import { BrandIcon } from '../ui/BrandIcon'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { KeyValue } from '../ui/Misc'
 import { useToast } from '../ui/Toast'
@@ -68,7 +69,7 @@ export function CorosCard({ compact = false }: { compact?: boolean }) {
 
   return (
     <ProviderCard
-      icon={<Activity />}
+      icon={<BrandIcon brand="coros" />}
       title="COROS"
       badge={
         !data ? (
