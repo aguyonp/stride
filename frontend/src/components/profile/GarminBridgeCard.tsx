@@ -42,7 +42,10 @@ export function GarminBridgeCard() {
   // Two unfinished actions reopen the flow by themselves: a code Garmin already asked for, and an
   // expired session reached from the notification centre (whose link targets #integrations).
   const pending = st?.state === 'mfa'
-  const expiredFromLink = st?.state === 'expired' && typeof window !== 'undefined' && window.location.hash === '#integrations'
+  const expiredFromLink =
+    st?.state === 'expired' &&
+    typeof window !== 'undefined' &&
+    (window.location.hash === '#integrations' || window.location.pathname.startsWith('/integrations'))
   useEffect(() => {
     if (pending || expiredFromLink) setOpen(true)
   }, [pending, expiredFromLink])

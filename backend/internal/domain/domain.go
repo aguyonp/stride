@@ -16,6 +16,7 @@ import (
 	"stride/internal/apimeter"
 	"stride/internal/athlete"
 	"stride/internal/cache"
+	"stride/internal/corosmcp"
 	"stride/internal/egress"
 	"stride/internal/env"
 	"stride/internal/frfmt"
@@ -57,6 +58,7 @@ type Services struct {
 	clients map[int64]*garmin.Client
 	// bridge is the experimental Garmin Connect gateway (§23); nil keeps the feature off.
 	bridge *garminbridge.Service
+	coros  *corosmcp.Client
 	// garminBreaker pauses a user after repeated bridge failures, guard: breakerMu.
 	garminBreaker map[int64]*breakerState
 	running       map[int64]bool
@@ -71,6 +73,9 @@ type Services struct {
 // SetGarminBridge installs the experimental gateway (§23). Called once at boot, with the service
 // built on BridgeTokenStore; a nil gateway keeps the bridge off.
 func (s *Services) SetGarminBridge(b *garminbridge.Service) { s.bridge = b }
+
+// SetCoros installs the COROS MCP gateway (§25); nil leaves the integration absent.
+func (s *Services) SetCorosGateway(c *corosmcp.Client) { s.coros = c }
 
 func New(d Deps) (*Services, error) {
 	if d.Store == nil || d.Cache == nil || d.Sealer == nil {

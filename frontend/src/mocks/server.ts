@@ -737,6 +737,25 @@ route('DELETE', /^\/api\/integrations\/garmin$/, ({ data }) => {
   Object.assign(data.integrations.garmin, { connected: false, status: 'disconnected', keyHint: null, tokenExpiresAt: null, lastError: null })
   return json(data.integrations)
 })
+/* --- COROS (§25): the mock completes the OAuth step at once, as a real callback would --- */
+route('GET', /^\/api\/integrations\/coros$/, ({ data }) => json(data.coros ?? { available: true, state: 'disconnected' }))
+route('GET', /^\/api\/integrations\/coros\/connect$/, ({ data }) => {
+  const c = (data.coros ??= { available: true, state: 'disconnected' })
+  // The browser would leave for COROS and come back authorised: the mock does the round trip.
+  Object.assign(c, { state: 'connected', account: 'Alex D.', lastSync: undefined, lastError: null })
+  return json({ url: 'https://mcpeu.coros.com/oauth2/authorize?client_id=demo&code_challenge=demo&code_challenge_method=S256&response_type=code&scope=openid+mcp.tools+offline_access&state=demo' })
+})
+route('POST', /^\/api\/integrations\/coros\/sync$/, ({ data }) => {
+  const c = data.coros ?? { available: true, state: 'disconnected' }
+  if (c.state !== 'connected') return err(404, 'NOT_FOUND', 'Aucun compte COROS connecté.')
+  c.lastSync = new Date().toISOString()
+  return json({ imported: 2, files: 2, message: '2 activité(s) importée(s)' })
+})
+route('DELETE', /^\/api\/integrations\/coros$/, ({ data }) => {
+  data.coros = { available: true, state: 'disconnected' }
+  return noContent()
+})
+
 route('GET', /^\/api\/integrations\/strava\/connect$/, ({ data, url }) => {
   const raw = url.searchParams.get('return') ?? '/settings'
   const ret = raw.startsWith('/') && !raw.startsWith('//') ? raw : '/settings'

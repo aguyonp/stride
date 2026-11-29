@@ -1872,3 +1872,21 @@ export interface McpJournal {
   inFlight: number
   entries: McpJournalCall[]
 }
+
+/** COROS through its official MCP server (§25): a stable state code, the account, the last sync. */
+export interface CorosStatus {
+  state: 'disconnected' | 'connected' | 'expired'
+  account?: string
+  lastSync?: string
+  expiresAt?: string
+  lastError?: string
+  available: boolean
+}
+
+/** What one synchronisation did: files seen, activities imported, and the failures by name. */
+export interface CorosSyncResult {
+  imported: number
+  files: number
+  failures?: string[]
+  message: string
+}

@@ -1,6 +1,8 @@
-import { ArrowRight, Check, CircleCheck, Info, Loader2, PartyPopper, Plug, UserRound, Watch, type LucideIcon } from 'lucide-react'
+import { Activity, ArrowRight, Bike, Check, CircleCheck, Info, Loader2, PartyPopper, Plug, UserRound, Watch, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'wouter'
+import { useQuery } from '@tanstack/react-query'
+import { api } from '../../api/client'
 import { useIntegrations, useProfile, useUpdateMe } from '../../api/queries'
 import { useHealthStatus, useSaveHealthStatus } from '../../api/queriesV41'
 import type { HealthStatusInput, Me } from '../../api/types'
@@ -14,16 +16,27 @@ import { Skeleton } from '../../components/ui/Skeleton'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { cn } from '../../lib/cn'
 import { todayISO } from '../../lib/format'
-import { t, tx } from '../../i18n'
+import { t } from '../../i18n'
 
-type Step = 0 | 1 | 2 | 3
+type Step = 0 | 1 | 2
 
-const STEP_DEFS: { key: 'health' | 'garmin' | 'strava' | 'done'; icon: LucideIcon }[] = [
+const STEP_DEFS: { key: 'health' | 'sources' | 'done'; icon: LucideIcon }[] = [
   { key: 'health', icon: UserRound },
-  { key: 'garmin', icon: Watch },
-  { key: 'strava', icon: Plug },
+  { key: 'sources', icon: Plug },
   { key: 'done', icon: PartyPopper },
 ]
+
+/**
+ * The sources offered as checkboxes — the same three as the integrations hub. Ticking one reveals
+ * its own connection right below: the user says what they own, then connects it, without a step per
+ * provider (and COROS is finally one of them).
+ */
+const SOURCE_DEFS = [
+  { key: 'garmin', icon: Watch, label: 'Garmin Connect' },
+  { key: 'strava', icon: Bike, label: 'Strava' },
+  { key: 'coros', icon: Activity, label: 'COROS' },
+] as const
+type SourceKey = (typeof SOURCE_DEFS)[number]['key']
 const steps = () => STEP_DEFS.map((s) => ({ ...s, title: t(`onboarding.view.steps.${s.key}.title`), short: t(`onboarding.view.steps.${s.key}.short`) }))
 
 function Progress({ step }: { step: Step }) {
@@ -83,6 +96,7 @@ export default function OnboardingView({ me }: { me: Me }) {
   const profile = useProfile()
   const health = useHealthStatus()
   const integ = useIntegrations()
+  const corosStatus = useQuery({ queryKey: ['coros'], queryFn: api.coros })
   const saveHealth = useSaveHealthStatus()
   const updateMe = useUpdateMe()
 
@@ -90,6 +104,10 @@ export default function OnboardingView({ me }: { me: Me }) {
   const [seeded, setSeeded] = useState(false)
   const [profileError, setProfileError] = useState<string | null>(null)
   const [finishError, setFinishError] = useState<string | null>(null)
+  // What the user says they own; a connected source is ticked from the start.
+  const [owns, setOwns] = useState<Record<SourceKey, boolean>>({ garmin: false, strava: false, coros: false })
+  const [corosBusy, setCorosBusy] = useState(false)
+  const [corosError, setCorosError] = useState<string | null>(null)
   const firstRender = useRef(true)
 
   if (!seeded && health.data) {
@@ -107,7 +125,7 @@ export default function OnboardingView({ me }: { me: Me }) {
     document.getElementById('onboarding-step-title')?.focus()
   }, [step])
 
-  const next = () => setStep((s) => Math.min(3, s + 1) as Step)
+  const next = () => setStep((s) => Math.min(2, s + 1) as Step)
 
   const finish = () => {
     setFinishError(null)
@@ -129,7 +147,23 @@ export default function OnboardingView({ me }: { me: Me }) {
 
   const g = integ.data?.garmin
   const s = integ.data?.strava
+  const c = corosStatus.data
   const meta = steps()[step]
+
+  const connected: Record<SourceKey, boolean> = { garmin: !!g?.connected, strava: !!s?.connected, coros: c?.state === 'connected' }
+  const toggle = (key: SourceKey) => setOwns((o) => ({ ...o, [key]: !o[key] }))
+
+  /** COROS authorises on its own page; the browser comes back on the settings, the hub card is
+   *  already right — here we only need the URL. */
+  const connectCoros = () => {
+    setCorosError(null)
+    setCorosBusy(true)
+    api
+      .corosConnect()
+      .then(({ url }) => window.location.assign(url))
+      .catch((e: Error) => setCorosError(e.message))
+      .finally(() => setCorosBusy(false))
+  }
 
   return (
     <div className="mx-auto max-w-2xl py-2 sm:py-6">
@@ -137,7 +171,7 @@ export default function OnboardingView({ me }: { me: Me }) {
         <div className="min-w-0">
           <h1 className="truncate text-xl font-semibold tracking-tight text-ink">{t('onboarding.view.hello', { name: me.displayName })}</h1>
         </div>
-        {step < 3 && (
+        {step < 2 && (
           <button type="button" className="flex-none text-sm font-medium text-ink-3 underline-offset-4 hover:text-ink hover:underline" onClick={finish} disabled={updateMe.isPending}>
             {t('onboarding.view.skipAll')}
           </button>
@@ -179,50 +213,90 @@ export default function OnboardingView({ me }: { me: Me }) {
 
         {step === 1 && (
           <div className="mt-5">
-            <p className="mb-4 text-sm text-ink-2">{t('onboarding.view.garminIntro')}</p>
-            {!integ.data ? (
-              <Skeleton className="h-40" />
-            ) : g?.connected ? (
-              <div className="space-y-4">
-                <Done>
-                  {tx('onboarding.view.garminConnected', { key: <span className="font-mono">{g.keyHint ?? '••••'}</span> })}
-                </Done>
-                <details className="rounded-xl border border-line px-3 py-2">
-                  <summary className="text-sm font-medium text-ink-2">{t('onboarding.view.replaceKey')}</summary>
-                  <div className="mt-3">
-                    <GarminKeyForm submitLabel={t('onboarding.view.replaceKey')} />
-                  </div>
-                </details>
-              </div>
-            ) : (
-              <div className="space-y-5">
-                <GarminGuide />
-                <GarminKeyForm />
+            <p className="mb-4 text-sm text-ink-2">{t('onboarding.view.sourcesIntro')}</p>
+            <fieldset className="space-y-2">
+              <legend className="sr-only">{t('onboarding.view.sourcesLegend')}</legend>
+              {SOURCE_DEFS.map(({ key, icon: Icon, label }) => (
+                <label
+                  key={key}
+                  className={cn(
+                    'flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors',
+                    owns[key] ? 'border-accent/50 bg-accent/8' : 'border-line bg-track/40 hover:bg-track/70',
+                  )}
+                >
+                  <input
+                    type="checkbox"
+                    className="size-4 flex-none accent-[var(--accent)]"
+                    checked={owns[key]}
+                    onChange={() => toggle(key)}
+                  />
+                  <Icon className="size-4 flex-none text-ink-2" aria-hidden="true" />
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{label}</span>
+                  {connected[key] && <span className="chip border border-ok/30 bg-ok/12 text-ok">{t('onboarding.view.connectedShort')}</span>}
+                </label>
+              ))}
+            </fieldset>
+
+            {owns.garmin && (
+              <div className="mt-4 border-t border-line pt-4">
+                <p className="mb-2 text-sm font-semibold text-ink">{t('onboarding.view.garminTitle')}</p>
+                {g?.connected ? (
+                  <Done>{t('onboarding.view.garminConnected', { key: g.keyHint ?? '••••' })}</Done>
+                ) : (
+                  <>
+                    <GarminKeyForm />
+                    <details className="mt-3 rounded-xl border border-line px-3 py-2">
+                      <summary className="text-sm font-medium text-ink-2">{t('onboarding.view.garminHow')}</summary>
+                      <div className="mt-3">
+                        <GarminGuide />
+                      </div>
+                    </details>
+                  </>
+                )}
               </div>
             )}
-            <Footer onSkip={g?.connected ? undefined : next} onNext={next} />
+
+            {owns.strava && (
+              <div className="mt-4 border-t border-line pt-4">
+                <p className="mb-2 text-sm font-semibold text-ink">Strava</p>
+                {strava?.status === 'error' && (
+                  <InlineError className="mb-2">
+                    {strava.reason ? t('onboarding.view.stravaFailedReason', { reason: strava.reason }) : t('onboarding.view.stravaFailed')}
+                  </InlineError>
+                )}
+                {s?.connected ? (
+                  <Done>{t('onboarding.view.stravaConnected', { name: s.athleteName ? ` (${s.athleteName})` : '' })}</Done>
+                ) : !integ.data ? (
+                  <Skeleton className="h-12 max-w-xs" />
+                ) : (
+                  <StravaConnectButton strava={s} returnPath="/onboarding" />
+                )}
+              </div>
+            )}
+
+            {owns.coros && (
+              <div className="mt-4 border-t border-line pt-4">
+                <p className="mb-2 text-sm font-semibold text-ink">COROS</p>
+                {c?.state === 'connected' ? (
+                  <Done>{t('onboarding.view.corosConnected', { account: c.account ?? 'COROS' })}</Done>
+                ) : (
+                  <>
+                    <button type="button" className="btn btn-ghost" onClick={connectCoros} disabled={corosBusy}>
+                      {corosBusy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Activity className="size-4" aria-hidden="true" />}
+                      {t('onboarding.view.corosConnect')}
+                    </button>
+                    <p className="mt-2 text-xs text-ink-3">{t('onboarding.view.corosNote')}</p>
+                  </>
+                )}
+                {corosError && <InlineError className="mt-2">{corosError}</InlineError>}
+              </div>
+            )}
+
+            <Footer onSkip={next} onNext={next} />
           </div>
         )}
 
         {step === 2 && (
-          <div className="mt-5">
-            <p className="mb-4 text-sm text-ink-2">{t('onboarding.view.stravaIntro')}</p>
-            {strava?.status === 'connected' && <Done>{t('onboarding.view.stravaJustConnected')}</Done>}
-            {strava?.status === 'error' && <InlineError>{strava.reason ? t('onboarding.view.stravaFailedReason', { reason: strava.reason }) : t('onboarding.view.stravaFailed')}</InlineError>}
-            <div className="mt-3">
-              {!integ.data ? (
-                <Skeleton className="h-12 max-w-xs" />
-              ) : s?.connected ? (
-                strava?.status !== 'connected' && <Done>{t('onboarding.view.stravaConnected', { name: s.athleteName ? ` (${s.athleteName})` : '' })}</Done>
-              ) : (
-                <StravaConnectButton strava={s} returnPath="/onboarding" />
-              )}
-            </div>
-            <Footer onSkip={s?.connected ? undefined : next} onNext={next} />
-          </div>
-        )}
-
-        {step === 3 && (
           <div className="mt-5">
             <p className="mb-4 text-sm text-ink-2">{t('onboarding.view.readyIntro')}</p>
             <ul className="space-y-2">
@@ -233,8 +307,13 @@ export default function OnboardingView({ me }: { me: Me }) {
                 label="Strava"
                 value={s?.connected ? t('onboarding.view.connected', { name: s.athleteName ? ` · ${s.athleteName}` : '' }) : s?.available === false ? t('onboarding.view.unavailable') : t('onboarding.view.notConnected')}
               />
+              <SummaryRow
+                ok={c?.state === 'connected'}
+                label="COROS"
+                value={c?.state === 'connected' ? t('onboarding.view.connected', { name: c.account ? ` · ${c.account}` : '' }) : t('onboarding.view.notConnected')}
+              />
             </ul>
-            {!g?.connected && !s?.connected && (
+            {!g?.connected && !s?.connected && c?.state !== 'connected' && (
               <p className="mt-4 flex items-start gap-2 rounded-xl border border-info/30 bg-info/10 px-3 py-2.5 text-sm text-ink-2">
                 <Info className="mt-0.5 size-4 flex-none text-info" aria-hidden="true" />
                 {t('onboarding.view.noSource')}
@@ -253,7 +332,7 @@ export default function OnboardingView({ me }: { me: Me }) {
           </div>
         )}
       </section>
-      {step > 0 && step < 3 && (
+      {step > 0 && step < 2 && (
         <button type="button" className="mt-3 text-sm font-medium text-ink-3 hover:text-ink" onClick={() => setStep((s) => Math.max(0, s - 1) as Step)}>
           {t('onboarding.view.previous')}
         </button>

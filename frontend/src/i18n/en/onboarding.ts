@@ -5,6 +5,7 @@ const en: Widen<typeof fr> = {
   view: {
     title: 'Welcome',
     steps: {
+      sources: { title: 'Your sources', short: 'Sources' },
       health: { title: 'Your health status', short: 'Health' },
       garmin: { title: 'Garmin Connect', short: 'Garmin' },
       strava: { title: 'Strava', short: 'Strava' },
@@ -16,6 +17,14 @@ const en: Widen<typeof fr> = {
     next: 'Next',
     skip: 'Skip',
     hello: 'Hi {name}',
+    sourcesIntro: 'Tick what you use: each source adds its own data, and you can connect everything later from the integrations.',
+    sourcesLegend: 'Sources you own',
+    connectedShort: 'Connected',
+    garminTitle: 'Garmin Personal API key',
+    garminHow: 'Where to find this key',
+    corosConnect: 'Connect COROS',
+    corosConnected: 'COROS connected ({account})',
+    corosNote: 'COROS authorises Stride on its own page; nothing to install. Not verified on a real account yet.',
     skipAll: 'Skip all',
     stepOf: 'Step {n} of {total}',
     healthIntro: 'Stride tailors its alerts and AI prompts to your condition. You can change this later in Health & fitness.',

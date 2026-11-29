@@ -1,6 +1,7 @@
 // In-memory mock database, persisted to sessionStorage and reseeded when the scenario flags or the day change.
 
 import type {
+  CorosStatus,
   HealthStatus,
   InboxEntry,
   LLMAnalysis,
@@ -69,6 +70,8 @@ export interface UserData {
   notes: Record<string, StoredNotes>
   checkins: Record<string, DailyCheckin>
   integrations: Integrations
+  /** COROS (§25): its own payload, served by `/api/integrations/coros`. */
+  coros?: CorosStatus
   v3?: V3Data
   v31?: V31Data
   v4?: unknown
@@ -221,7 +224,7 @@ function defaultProfile(): AthleteProfile {
 }
 
 export function emptyData(): UserData {
-  return { profile: defaultProfile(), goals: [], plan: [], shoes: [], notes: {}, checkins: {}, integrations: integrationsFor(false) }
+  return { profile: defaultProfile(), goals: [], plan: [], shoes: [], notes: {}, checkins: {}, integrations: integrationsFor(false), coros: { available: true, state: 'disconnected' } }
 }
 
 function richData(st: { seq: number }, today: string): UserData {
@@ -315,7 +318,18 @@ function richData(st: { seq: number }, today: string): UserData {
     [addDays(today, -3)]: { date: addDays(today, -3), trainingReadiness: 41, readinessStatus: 'Faible', note: 'Mauvaise nuit.', updatedAt: iso(3 * D) },
   }
 
-  return { profile, goals, plan, shoes, notes, checkins, integrations: integrationsFor(true), inbox }
+  return {
+    profile,
+    goals,
+    plan,
+    shoes,
+    notes,
+    checkins,
+    integrations: integrationsFor(true),
+    inbox,
+    // The demo account has a COROS watch too, so the hub shows a connected source and an empty one.
+    coros: { available: true, state: 'connected', account: 'Alex D.', lastSync: iso(4 * H) },
+  }
 }
 
 function passkey(name: string, created: number, used: number | null, backedUp = true): Passkey {

@@ -63,6 +63,8 @@ import type {
   Goal,
   GoalInput,
   IncludeKey,
+  CorosStatus,
+  CorosSyncResult,
   Integrations,
   Invitation,
   InvitationCreated,
@@ -306,6 +308,12 @@ export const api = {
   disconnectGarmin: () => json<Integrations | void>('/api/integrations/garmin', { method: 'DELETE' }),
   disconnectStrava: () => json<Integrations | void>('/api/integrations/strava', { method: 'DELETE' }),
   stravaConnectUrl: (returnPath: string) => `/api/integrations/strava/connect${qs({ return: returnPath })}`,
+  // COROS (§25): the OAuth page is a redirect, the sync is a plain POST, the tokens never reach the
+  // browser.
+  coros: () => json<CorosStatus>('/api/integrations/coros'),
+  corosConnect: () => json<{ url: string }>('/api/integrations/coros/connect'),
+  corosSync: (days?: number) => json<CorosSyncResult>('/api/integrations/coros/sync', { method: 'POST', body: { days } }),
+  disconnectCoros: () => json<void>('/api/integrations/coros', { method: 'DELETE' }),
 
   startSync: () => json<SyncStatus>('/api/sync', { method: 'POST' }),
   syncStatus: () => json<SyncStatus>('/api/sync/status'),
