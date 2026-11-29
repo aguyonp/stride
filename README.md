@@ -6,7 +6,7 @@
 [![Go](https://img.shields.io/github/go-mod/go-version/aguyonp/stride?filename=backend%2Fgo.mod)](backend/go.mod)
 [![License](https://img.shields.io/badge/license-AGPL%20v3-blue.svg)](LICENSE)
 
-Stride merges your Garmin and Strava telemetry, computes biomechanics, aerobic efficiency, cumulative impact, ACWR load and readiness, structures Macro/Méso/Micro training cycles, correlates localized musculoskeletal stress with shoe wear and terrain, and streams AI-coach analyses in real time. Plans export to `.FIT`, clinical views share via revocable read-only links, and authentication uses WebAuthn passkeys only.
+Stride merges your Garmin, Strava and COROS telemetry, computes biomechanics, aerobic efficiency, cumulative impact, ACWR load and readiness, structures Macro/Méso/Micro training cycles, correlates localized musculoskeletal stress with shoe wear and terrain, and streams AI-coach analyses in real time. A dedicated integrations hub keeps every training account in one place. Plans export to `.FIT`, clinical views share via revocable read-only links, and authentication uses WebAuthn passkeys only.
 
 ![Stride dashboard (demo data)](docs/screenshot.png)
 
@@ -26,7 +26,8 @@ open http://localhost:8080
 
 ## Highlights
 
-- **One dashboard, every session**: Garmin and Strava merged, biomechanics, aerobic efficiency, cumulative impact, ACWR load and readiness, with previous / next navigation through the whole history.
+- **One dashboard, every session**: Garmin, Strava and COROS merged, biomechanics, aerobic efficiency, cumulative impact, ACWR load and readiness, with previous / next navigation through the whole history.
+- **Integrations hub**: one account-only screen for Garmin, Strava and COROS, with real provider logos, in-place actions and optional onboarding checkboxes.
 - **Training cycles and planning**: macro / méso / micro phases with planned vs actual, structured sessions (warm-up, effort, recovery, cool-down, `repeat` blocks, pace / HR / cadence / power targets), Smart Workout Morphing.
 - **Health as a single source**: injury focus, body map, pain and symptoms recorded once, correlations computed from measured data only.
 - **AI coach, streamed**: analyses, plan generation and adaptation over SSE, coach notes from the physio injected first in every prompt.
@@ -49,12 +50,12 @@ One SemVer string, no `v`: `VERSION` file = git tag = image tag = `GET /version`
 
 | Trigger | Image `ghcr.io/aguyonp/stride` | Version |
 | --- | --- | --- |
-| push to a branch | `dev` | `4.1.0-dev` |
-| merge into `main` | `prerelease` | `4.1.0-pre` |
-| tag `4.1.0` | `latest` + `4.1.0` + GitHub release | `4.1.0` |
+| push to a branch | `dev` | `4.8.0-dev` |
+| merge into `main` | `prerelease` | `4.8.0-pre` |
+| tag `4.8.0` | `latest` + `4.8.0` + GitHub release | `4.8.0` |
 
 1. Bump `VERSION` in your PR (`make changelog` previews the notes), merge, validate `prerelease`.
-2. On an up-to-date `main`, `make release` pushes the tag with its changelog; CI builds `latest` + `4.1.0` and publishes the release (a tag ≠ `VERSION` fails).
+2. On an up-to-date `main`, `make release` pushes the tag with its changelog; CI builds `latest` + `4.8.0` and publishes the release (a tag ≠ `VERSION` fails).
 3. Deploy or roll back: `STRIDE_TAG=<tag> docker compose up -d`.
 
 ## Configuration (`.env`)

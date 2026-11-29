@@ -24,13 +24,14 @@ from pathlib import Path
 FONT = "Inter, 'Segoe UI', Helvetica, Arial, sans-serif"
 
 TEXT = {
-    "aria": "Stride 4.4.0 architecture",
-    "title": "Stride 4.4.0 — Architecture",
+    "aria": "Stride 4.8.0 architecture",
+    "title": "Stride 4.8.0 — Architecture",
     "subtitle": "compose.yml: stride (Go API + in-process jobs + embedded SPA) · valkey (TTL cache + SSE Pub/Sub) · SQLite WAL (Goose) · S3 backups",
     "pwa_title": "React 19 + TS PWA",
     "pwa": [
         "Dashboard · Cycles Gantt (/plan)",
         "Body Map (/body)",
+        "Integrations hub (/integrations)",
         "Command palette (Cmd+K)",
         "Typed client · passkeys",
     ],
@@ -73,6 +74,8 @@ TEXT = {
     "garmin": "Personal API · .FIT archives · health",
     "strava_title": "Strava API v3",
     "strava": "OAuth2 · streams · shoes · webhooks",
+    "coros_title": "COROS MCP",
+    "coros": "Official MCP · PKCE · FIT import",
     "llm_title": "LLM Streaming",
     "llm": "Gemini · Claude · OpenAI · Ollama",
     "meteo_title": "Open-Meteo",
@@ -154,9 +157,9 @@ def render() -> str:
     a("  <!-- React PWA -->")
     a(rect(40, 135, 225, 150, fill="#a5d8ff"))
     a(text(152.5, 165, TEXT["pwa_title"], 15.5, 700, fill="#1e1e1e"))
-    for y, s in zip((188, 207, 226, 245), TEXT["pwa"]):
+    for y, s in zip((184, 202, 220, 238, 256), TEXT["pwa"]):
         a(text(152.5, y, s, 12, fill="#2b2b2b"))
-    a(text(152.5, 266, TEXT["pwa_footer"], 11.5, 600, fill="#1864ab"))
+    a(text(152.5, 276, TEXT["pwa_footer"], 11.5, 600, fill="#1864ab"))
     a("")
     a("  <!-- Public Physio / Coach Share View -->")
     a(rect(40, 315, 225, 96, "#e7f5ff", sw=1.6, dash="5,3"))
@@ -196,25 +199,29 @@ def render() -> str:
     a("  <!-- External Providers -->")
     a(text(905, 108, TEXT["providers"], 12, 600, fill="#495057"))
     a("")
-    a(rect(780, 122, 255, 74, fill="#d0bfff"))
+    a(rect(780, 122, 255, 64, fill="#d0bfff"))
     a(text(907.5, 152, TEXT["garmin_title"], 15.5, 700, fill="#1e1e1e"))
     a(text(907.5, 174, TEXT["garmin"], 12, fill="#3b3b3b"))
     a("")
-    a(rect(780, 214, 255, 74, fill="#ffd8a8"))
-    a(text(907.5, 244, TEXT["strava_title"], 15.5, 700, fill="#1e1e1e"))
-    a(text(907.5, 266, TEXT["strava"], 12, fill="#3b3b3b"))
+    a(rect(780, 202, 255, 64, fill="#ffd8a8"))
+    a(text(907.5, 232, TEXT["strava_title"], 15.5, 700, fill="#1e1e1e"))
+    a(text(907.5, 254, TEXT["strava"], 12, fill="#3b3b3b"))
     a("")
-    a(rect(780, 306, 255, 74, fill="#eebefa"))
-    a(text(907.5, 336, TEXT["llm_title"], 15.5, 700, fill="#1e1e1e"))
-    a(text(907.5, 358, TEXT["llm"], 12, fill="#3b3b3b"))
+    a(rect(780, 282, 255, 64, fill="#eebefa"))
+    a(text(907.5, 312, TEXT["coros_title"], 15.5, 700, fill="#1e1e1e"))
+    a(text(907.5, 334, TEXT["coros"], 12, fill="#3b3b3b"))
     a("")
-    a(rect(780, 398, 255, 74, fill="#c5f6fa"))
-    a(text(907.5, 428, TEXT["meteo_title"], 15.5, 700, fill="#1e1e1e"))
-    a(text(907.5, 450, TEXT["meteo"], 12, fill="#3b3b3b"))
+    a(rect(780, 362, 255, 64, fill="#d3f9d8"))
+    a(text(907.5, 392, TEXT["llm_title"], 15.5, 700, fill="#1e1e1e"))
+    a(text(907.5, 414, TEXT["llm"], 12, fill="#3b3b3b"))
     a("")
-    a(rect(780, 490, 255, 74, fill="#e9ecef"))
-    a(text(907.5, 520, TEXT["webhooks_title"], 15.5, 700, fill="#1e1e1e"))
-    a(text(907.5, 542, TEXT["webhooks"], 12, fill="#3b3b3b"))
+    a(rect(780, 442, 255, 64, fill="#c5f6fa"))
+    a(text(907.5, 472, TEXT["meteo_title"], 15.5, 700, fill="#1e1e1e"))
+    a(text(907.5, 494, TEXT["meteo"], 12, fill="#3b3b3b"))
+    a("")
+    a(rect(780, 522, 255, 64, fill="#e9ecef"))
+    a(text(907.5, 552, TEXT["webhooks_title"], 15.5, 700, fill="#1e1e1e"))
+    a(text(907.5, 574, TEXT["webhooks"], 12, fill="#3b3b3b"))
     a("")
     a("  <!-- Connections: Left -> Go Core -->")
     a(path("M268,190 L361,190", 1.7, start=True))
@@ -254,11 +261,12 @@ def render() -> str:
     a("")
     a("  <!-- Connections: Go Worker -> External Providers -->")
     for d in (
-        "M667,255 C715,255 730,159 776,159",
-        "M667,270 C715,270 730,251 776,251",
-        "M667,285 C715,285 730,343 776,343",
-        "M667,300 C715,300 730,435 776,435",
-        "M667,315 C715,315 730,527 776,527",
+        "M667,255 C715,255 730,154 776,154",
+        "M667,270 C715,270 730,234 776,234",
+        "M667,285 C715,285 730,314 776,314",
+        "M667,300 C715,300 730,394 776,394",
+        "M667,315 C715,315 730,474 776,474",
+        "M667,330 C715,330 730,554 776,554",
     ):
         a(path(d, 1.6))
     a("</svg>")
