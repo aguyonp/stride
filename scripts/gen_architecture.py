@@ -32,6 +32,7 @@ TEXT = {
         "Dashboard · Cycles Gantt (/plan)",
         "Body Map (/body)",
         "Integrations hub (/integrations)",
+        "Notification centre (bell)",
         "Command palette (Cmd+K)",
         "Typed client · passkeys",
     ],
@@ -42,7 +43,7 @@ TEXT = {
         "Instructions · notes · prescriptions",
     ],
     "obs_title": "Observability",
-    "obs": "GET /version · /metrics (dedicated port)",
+    "obs": "GET /version · /metrics · release check",
     "go_title": "Go Server (HTTP + Worker)",
     "go": [
         "WebAuthn passkeys · recovery codes",
@@ -56,7 +57,7 @@ TEXT = {
     ],
     "go_footer": "Prometheus-instrumented (P50/P95/P99)",
     "jobs_title": "Async jobs + backoff retries",
-    "jobs": "Sync · FIT/GPX/TCX parsing · LLM · webhooks",
+    "jobs": "Sync · FIT/GPX/TCX · LLM · webhooks · inbox",
     "sqlite_title": "SQLite (WAL)",
     "sqlite": [
         "Embedded Goose migrations",
@@ -157,7 +158,7 @@ def render() -> str:
     a("  <!-- React PWA -->")
     a(rect(40, 135, 225, 150, fill="#a5d8ff"))
     a(text(152.5, 165, TEXT["pwa_title"], 15.5, 700, fill="#1e1e1e"))
-    for y, s in zip((184, 202, 220, 238, 256), TEXT["pwa"]):
+    for y, s in zip((178, 194, 210, 226, 242, 258), TEXT["pwa"]):
         a(text(152.5, y, s, 12, fill="#2b2b2b"))
     a(text(152.5, 276, TEXT["pwa_footer"], 11.5, 600, fill="#1864ab"))
     a("")

@@ -17,11 +17,12 @@
   <!-- React PWA -->
   <rect x="40" y="135" width="225" height="150" rx="14" fill="#a5d8ff" stroke="#1e1e1e" stroke-width="1.8"/>
   <text x="152.5" y="165" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1e1e1e" text-anchor="middle">React 19 + TS PWA</text>
-  <text x="152.5" y="184" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Dashboard · Cycles Gantt (/plan)</text>
-  <text x="152.5" y="202" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Body Map (/body)</text>
-  <text x="152.5" y="220" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Integrations hub (/integrations)</text>
-  <text x="152.5" y="238" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Command palette (Cmd+K)</text>
-  <text x="152.5" y="256" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Typed client · passkeys</text>
+  <text x="152.5" y="178" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Dashboard · Cycles Gantt (/plan)</text>
+  <text x="152.5" y="194" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Body Map (/body)</text>
+  <text x="152.5" y="210" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Integrations hub (/integrations)</text>
+  <text x="152.5" y="226" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Notification centre (bell)</text>
+  <text x="152.5" y="242" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Command palette (Cmd+K)</text>
+  <text x="152.5" y="258" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Typed client · passkeys</text>
   <text x="152.5" y="276" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1864ab" text-anchor="middle">Zero polling · realtime SSE</text>
 
   <!-- Public Physio / Coach Share View -->
@@ -33,7 +34,7 @@
   <!-- Prometheus Scraper -->
   <rect x="40" y="440" width="225" height="74" rx="14" fill="#f1f3f5" stroke="#1e1e1e" stroke-width="1.5"/>
   <text x="152.5" y="468" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#1e1e1e" text-anchor="middle">Observability</text>
-  <text x="152.5" y="489" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#3b3b3b" text-anchor="middle">GET /version · /metrics (dedicated port)</text>
+  <text x="152.5" y="489" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#3b3b3b" text-anchor="middle">GET /version · /metrics · release check</text>
 
   <!-- Go API + Worker Core -->
   <rect x="365" y="125" width="300" height="295" rx="14" fill="#b2f2bb" stroke="#1e1e1e" stroke-width="1.8"/>
@@ -49,7 +50,7 @@
   <text x="515" y="342" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#2b8a3e" text-anchor="middle">Prometheus-instrumented (P50/P95/P99)</text>
   <rect x="387" y="358" width="256" height="44" rx="9" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.2"/>
   <text x="515" y="377" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e1e1e" text-anchor="middle">Async jobs + backoff retries</text>
-  <text x="515" y="394" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#3b3b3b" text-anchor="middle">Sync · FIT/GPX/TCX parsing · LLM · webhooks</text>
+  <text x="515" y="394" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#3b3b3b" text-anchor="middle">Sync · FIT/GPX/TCX · LLM · webhooks · inbox</text>
 
   <!-- SQLite WAL -->
   <rect x="335" y="485" width="175" height="96" rx="14" fill="#ffec99" stroke="#1e1e1e" stroke-width="1.8"/>

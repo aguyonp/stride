@@ -10,6 +10,16 @@ Stride merges your Garmin, Strava and COROS telemetry, computes biomechanics, ae
 
 ![Stride dashboard (demo data)](docs/screenshot.png)
 
+The notification centre keeps biomechanical alerts and physio/coach messages; the hub groups every connected training account.
+
+**Notification centre**
+
+![Notification centre (demo data)](docs/screenshot-notifications.png)
+
+**Integrations hub**
+
+![Integrations hub (demo data)](docs/screenshot-integrations.png)
+
 ## Quick start
 
 ```bash
