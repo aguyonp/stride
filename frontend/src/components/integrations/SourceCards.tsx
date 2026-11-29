@@ -1,11 +1,12 @@
-import { Bike, KeyRound, Loader2, RefreshCw, ShieldAlert, Unplug, Watch } from 'lucide-react'
+import { KeyRound, Loader2, RefreshCw, ShieldAlert, Unplug } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useIntegrationMutations } from '../../api/queries'
 import type { Integrations } from '../../api/types'
 import { GarminGuide, GarminKeyForm, garminErrorMessage } from '../../components/profile/GarminKeyForm'
 import { ProviderBadge } from '../../components/profile/ProviderBadge'
 import { StravaConnectButton, stravaUnavailable } from '../../components/profile/StravaConnect'
-import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { BrandIcon } from '../ui/BrandIcon'
+import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { Dialog } from '../../components/ui/Dialog'
 import { KeyValue } from '../../components/ui/Misc'
 import { useToast } from '../../components/ui/Toast'
@@ -52,7 +53,7 @@ export function GarminCard({ g }: { g: Integrations['garmin'] }) {
     })
 
   return (
-    <ProviderCard icon={<Watch />} title="Garmin Connect" badge={<ProviderBadge status={g.status} connected={g.connected} />}>
+    <ProviderCard icon={<BrandIcon brand="garmin" />} title="Garmin Connect" badge={<ProviderBadge status={g.status} connected={g.connected} />}>
       <div className="mt-4 border-t border-line pt-3.5">
         <p className="text-sm font-semibold text-ink">{t('settings.integrations.readTitle')}</p>
         {g.connected ? (
@@ -146,7 +147,7 @@ export function StravaCard({ s }: { s: Integrations['strava'] }) {
   const [confirm, setConfirm] = useState(false)
   const missing = s.missingScopes ?? []
   return (
-    <ProviderCard icon={<Bike />} title="Strava" badge={s.available ? <ProviderBadge status={s.status} connected={s.connected} /> : <span className="chip border border-line bg-track text-ink-3">{t('settings.integrations.unavailableChip')}</span>}>
+    <ProviderCard icon={<BrandIcon brand="strava" />} title="Strava" badge={s.available ? <ProviderBadge status={s.status} connected={s.connected} /> : <span className="chip border border-line bg-track text-ink-3">{t('settings.integrations.unavailableChip')}</span>}>
       {!s.available ? (
         <p className="text-sm text-ink-3">{stravaUnavailable()}</p>
       ) : s.connected ? (

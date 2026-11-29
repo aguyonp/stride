@@ -5,6 +5,7 @@ import { useIntegrations, useShoeMutations, useShoes } from '../../api/queries'
 import { useMergeShoe } from '../../api/queriesV3'
 import type { Shoe, ShoeInput, ShoeType } from '../../api/types'
 import { StravaConnectButton } from '../../components/profile/StravaConnect'
+import { BrandIcon } from '../../components/ui/BrandIcon'
 import { Checkbox } from '../../components/ui/Field'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Dialog } from '../../components/ui/Dialog'
@@ -122,7 +123,7 @@ function ShoeCard({ s, dup, canMerge, onMerge, onEdit, onDelete }: { s: Shoe; du
           {retiredLabel && <span className="chip border border-line bg-track text-ink-2">{retiredLabel}</span>}
           <span className="chip border border-line bg-track text-ink-2">{SHOE_TYPE_LABEL[s.type]}</span>
           <span className="chip num border border-line bg-track text-ink-2">{t('shoes.section.drop', { value: s.dropMm === null ? ND : `${fmtNumber(s.dropMm)} mm` })}</span>
-          {s.stravaGearId && <span className="chip border border-[#cc3d00]/40 bg-[#cc3d00]/10 text-ink-2">Strava</span>}
+          {s.stravaGearId && <span className="chip border border-[#cc3d00]/40 bg-[#cc3d00]/10 text-ink-2"><BrandIcon brand="strava" className="size-3" /> Strava</span>}
           {dup && <span className="chip border border-warn/35 bg-warn/10 text-warn">{t('shoes.section.likelyDup')}</span>}
         </div>
       </div>

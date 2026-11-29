@@ -1,7 +1,8 @@
-import { Bike, LayoutGrid, Plug, Watch } from 'lucide-react'
+import { LayoutGrid, Plug } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../api/client'
 import { useIntegrations } from '../../api/queries'
+import { BrandIcon } from '../../components/ui/BrandIcon'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { fmtWhen } from '../../lib/format'
 import { Link } from 'wouter'
@@ -21,9 +22,9 @@ export function IntegrationsSection() {
   const coros = useQuery({ queryKey: ['coros'], queryFn: api.coros })
 
   const sources = [
-    { key: 'garmin', icon: <Watch />, label: 'Garmin Connect', connected: !!integ.data?.garmin.connected, lastSync: integ.data?.garmin.lastSyncAt ?? null },
-    { key: 'strava', icon: <Bike />, label: 'Strava', connected: !!integ.data?.strava.connected, lastSync: integ.data?.strava.lastSyncAt ?? null },
-    { key: 'coros', icon: <Plug />, label: 'COROS', connected: coros.data?.state === 'connected', lastSync: coros.data?.lastSync ?? null },
+    { key: 'garmin', icon: <BrandIcon brand="garmin" />, label: 'Garmin Connect', connected: !!integ.data?.garmin.connected, lastSync: integ.data?.garmin.lastSyncAt ?? null },
+    { key: 'strava', icon: <BrandIcon brand="strava" />, label: 'Strava', connected: !!integ.data?.strava.connected, lastSync: integ.data?.strava.lastSyncAt ?? null },
+    { key: 'coros', icon: <BrandIcon brand="coros" />, label: 'COROS', connected: coros.data?.state === 'connected', lastSync: coros.data?.lastSync ?? null },
   ]
   const connected = sources.filter((s) => s.connected)
   const loading = !integ.data && !integ.isError

@@ -1,6 +1,7 @@
-import { BellRing, Download, Loader2, Watch } from 'lucide-react'
+import { BellRing, Download, Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useAdminMutations, useAdminSettings } from '../../api/queries'
+import { BrandIcon } from '../../components/ui/BrandIcon'
 import { Card } from '../../components/ui/Card'
 import { Toggle } from '../../components/ui/Toggle'
 import { Field } from '../../components/ui/Field'
@@ -150,7 +151,7 @@ function BridgeCard() {
   const cur = settings.data
   const on = cur?.garminBridgeEnabled ?? false
   return (
-    <Card title={t('admin.bridge.card')} icon={<Watch className="size-4" />} subtitle={t('admin.bridge.hint')}>
+    <Card title={t('admin.bridge.card')} icon={<BrandIcon brand="garmin" className="size-4" />} subtitle={t('admin.bridge.hint')}>
       {settings.isError ? (
         <ErrorView error={settings.error} onRetry={() => void settings.refetch()} />
       ) : !cur ? (

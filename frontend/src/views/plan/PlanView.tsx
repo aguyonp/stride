@@ -17,6 +17,7 @@ import { useStoredState } from '../../hooks/useStoredState'
 import { GoalDialog } from '../../components/plan/GoalDialog'
 import { GoalRow } from '../../components/plan/GoalRow'
 import { PlannedSessionCard } from '../../components/plan/PlannedSessionCard'
+import { PlanMark } from '../../components/ui/BrandIcon'
 import { MorphTrigger } from '../../components/plan/morph/MorphActions'
 import { isMorphCandidate } from '../../components/plan/morph/morphFormat'
 import { PlannedSessionDialog } from '../../components/plan/PlannedSessionDialog'
@@ -346,7 +347,7 @@ export default function PlanView() {
               ? t('plan.view.monthSubtitle')
               : `${weekStart === currentWeek ? t('plan.view.currentWeek') : weekStart < currentWeek ? t('plan.view.pastWeek') : t('plan.view.nextWeek')}${weekPhase ? ` · ${weekPhase.name}${weekPhase.weeklyVolumeKm ? t('plan.view.targetKm', { km: fmtNumber(weekPhase.weeklyVolumeKm) }) : ''}` : ''}`
           }
-          icon={<CalendarRange className="size-4" />}
+          icon={<PlanMark className="size-4" />}
           action={
             <div className="flex flex-wrap items-center gap-1.5">
               <SegmentedControl

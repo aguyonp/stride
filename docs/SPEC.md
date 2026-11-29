@@ -1128,3 +1128,27 @@ The COROS card is the only one that acts in place: connect (a full navigation to
 - Front — `CorosCard` (connect then sync, the unverified note), the hub (the seven providers and their links); `e2e/integrations-hub.spec.ts` (the page, the services, a sync from the card).
 - Backend — `go vet`, `gofmt -l` empty, the whole suite in `-race`; no test reaches COROS.
 
+## 26. 4.8.0 — Provider logos and the strategy mark
+
+The provider cards still used generic Lucide icons (`Watch`, `Bike`, `Plug`, `Activity`) where a brand was named; the dashboard's Strava card and the onboarding source checkboxes did the same. This section replaces them with real marks wherever a provider is identified.
+
+### 26.1 Sources and licences
+
+- Garmin and Strava come from **Simple Icons**, published under **CC0 1.0**. The two SVG paths are inlined in `components/ui/BrandIcon.tsx` so the app never calls a CDN at runtime.
+- COROS is absent from Simple Icons, selfh.st/icons (CC BY 4.0) and Dashboard Icons (Apache 2.0). It is rendered as a wordmark in the app's own typography, which avoids attribution and third-party brand assets.
+- `PlanMark` is a local SVG used for the training strategy: the plan navigation item and the plan heading.
+
+### 26.2 Surfaces
+
+- Integrations hub and settings list — `SourceCards.tsx`, `CorosCard.tsx`, `IntegrationsSection.tsx`.
+- Dashboard Strava card, shoes Strava chip, Garmin bridge admin card, session drawer and planned-session menu.
+- Onboarding source checkboxes and the COROS connect button.
+- Plan navigation and heading.
+
+Every mark is decorative (`aria-hidden`); the accessible name stays the provider label next to it. No UI string was added, so the i18n lint stays at zero violations.
+
+### 26.3 Tests
+
+- `BrandIcon.test.tsx` pins the inlined Garmin/Strava paths, the COROS wordmark and the decorative plan mark.
+- `npm run lint:i18n`, `npm test`, `npm run build` and the frontend CI job must be green. Screenshots of every changed screen (FR/EN, desktop/mobile) are attached to the PR and validated before merge.
+
