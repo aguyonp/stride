@@ -67,7 +67,7 @@ function adminSettings() {
 }
 
 /** The running mock version, and the release the fake GitHub answers. */
-const MOCK_VERSION = '4.7.0'
+const MOCK_VERSION = '4.9.0'
 
 function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers } })
@@ -681,7 +681,7 @@ route('GET', /^\/api\/admin\/logs$/, ({ url }) => {
   const page = rows.slice(0, 100)
   return json({ items: page, nextBefore: rows.length > 100 ? page[page.length - 1].id : null, dropped: 0 })
 })
-route('GET', /^\/api\/version$/, () => json({ version: '4.1.0', commit: 'v41mock1', builtAt: '2026-11-07T20:00:00Z', go: 'go1.27.1', label: '4.1.0 · v41mock1 · 2026-11-07T20:00:00Z' }))
+route('GET', /^\/api\/version$/, () => json({ version: MOCK_VERSION, commit: 'mock', builtAt: '2026-11-30T10:00:00Z', go: 'go1.27.1', label: `${MOCK_VERSION} · mock · 2026-11-30T10:00:00Z` }))
 route('POST', /^\/api\/actions$/, () => new Response(null, { status: 204 }))
 route('POST', /^\/api\/admin\/cache\/flush$/, () => json({ removed: 37 + Math.floor(Math.random() * 120) }))
 route('GET', /^\/api\/admin\/connections$/, () => {

@@ -1059,9 +1059,9 @@ export function tryAsyncMockV4(c: Ctx): Response | null {
 export function registerV4(route: RouteFn, pub: PubFn) {
   pub('GET', /^\/version$/, () =>
     json({
-      version: '4.1.0',
-      commit: 'v41mock1',
-      builtAt: '2026-11-06T20:00:00Z',
+      version: '4.9.0',
+      commit: 'mock',
+      builtAt: '2026-11-30T10:00:00Z',
     }),
   )
 

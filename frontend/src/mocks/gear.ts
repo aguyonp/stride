@@ -1,6 +1,7 @@
 // Strava "My Gear" of the demo athlete (§14.5): 7 active pairs (6 on Strava + 1 kept in Stride only)
 // and 3 retired ones (two retired on Strava, one deleted there). Strava's total is the real mileage;
 // `analyzedKm` is the part of it Stride holds activities for.
+import { mockText } from './text'
 import type { Shoe, ShoeStravaState, ShoeType } from '../api/types'
 
 interface Pair {
@@ -35,7 +36,7 @@ function toShoe(p: Pair, id: number, syncedAt: string | null): Shoe {
   const linked = p.gearId !== null && p.stravaKm !== null
   return {
     id,
-    name: p.name,
+    name: p.name === 'Souple du quotidien' ? mockText('Souple du quotidien', 'Everyday soft') : p.name,
     brand: p.brand,
     model: p.model,
     dropMm: p.dropMm,
@@ -49,7 +50,7 @@ function toShoe(p: Pair, id: number, syncedAt: string | null): Shoe {
     stravaPrimary: !!p.primary,
     stravaState: p.state,
     stravaSyncedAt: linked ? syncedAt : null,
-    note: p.note ?? '',
+    note: p.note === 'Footings et run/walk' ? mockText('Footings et run/walk', 'Easy runs and run/walk') : (p.note ?? ''),
   }
 }
 

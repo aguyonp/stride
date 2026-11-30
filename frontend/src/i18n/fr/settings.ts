@@ -3,6 +3,9 @@ export default {
     title: 'Réglages',
     subtitle: 'Profil, intégrations, IA, notifications, équipement, sécurité et données.',
     sectionsNav: 'Sections des réglages',
+    groups: { account: 'Compte & profil', integrations: 'Intégrations & données', security: 'Sécurité', automations: 'Automatisations' },
+    showAll: 'Tout voir',
+    sectionsTitle: 'Toutes les sections',
     sections: {
       profil: 'Profil & seuils',
       apparence: 'Apparence & langue',

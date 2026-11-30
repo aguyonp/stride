@@ -5,6 +5,7 @@
 // default: unsupported) · importerr (import/parse errors) · notiferr (notification test fails) · ready-green /
 // ready-orange / ready-red (force the readiness banner) · noeff (efficiency not eligible)
 
+import { mockText } from './text'
 import type {
   ActivityEfficiency,
   ActivityImpact,
@@ -117,8 +118,8 @@ export function readinessFor(date: string, d: UserData, items: CatalogItem[]): R
   if (forced === 'orange' && reasons.length === 0) reasons.push('FC repos +5 bpm vs moyenne 7 j.')
 
   const level: ReadinessBanner['level'] = forced ?? ((hrvLow || below >= 3) && ratio !== null && ratio > 1.3 ? 'red' : reasons.length ? 'orange' : 'green')
-  if (level === 'green') reasons.splice(0, reasons.length, 'VFC, sommeil, FC repos et charge dans tes repères.')
-  const title = level === 'red' ? 'Récupération insuffisante : repos ou très léger' : level === 'orange' ? 'Vigilance : garde l’intensité basse' : 'Feu vert pour la séance prévue'
+  if (level === 'green') reasons.splice(0, reasons.length, mockText('VFC, sommeil, FC repos et charge dans tes repères.', 'HRV, sleep, resting HR and load within your usual range.'))
+  const title = level === 'red' ? mockText('Récupération insuffisante : repos ou très léger', 'Insufficient recovery: rest or very light') : level === 'orange' ? mockText('Vigilance : garde l’intensité basse', 'Caution: keep intensity low') : mockText('Feu vert pour la séance prévue', 'Green light for the planned session')
   return { level, title, reasons, ...base }
 }
 

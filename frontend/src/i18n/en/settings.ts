@@ -6,6 +6,9 @@ const en: Widen<typeof fr> = {
     title: 'Settings',
     subtitle: 'Profile, integrations, AI, notifications, gear, security and data.',
     sectionsNav: 'Settings sections',
+    groups: { account: 'Account & profile', integrations: 'Integrations & data', security: 'Security', automations: 'Automations' },
+    showAll: 'View all',
+    sectionsTitle: 'All sections',
     sections: {
       profil: 'Profile & thresholds',
       apparence: 'Appearance & language',

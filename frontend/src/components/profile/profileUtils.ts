@@ -1,7 +1,7 @@
 import type { FocusArea, FocusPreset, PaceTarget, Thresholds } from '../../api/types'
 import { fmtPaceValue, parsePace } from '../../lib/format'
 import { FOCUS_FALLBACK } from '../../lib/labels'
-import { t } from '../../i18n'
+import { getLang, t } from '../../i18n'
 
 export interface ThresholdField {
   key: keyof Thresholds
@@ -81,7 +81,11 @@ export function draftToPaces(d: PaceDraft[]): { value: PaceTarget[] | null; erro
 
 export const presetFor = (presets: FocusPreset[] | undefined, area: FocusArea) => presets?.find((p) => p.focusArea === area) ?? null
 
-export const focusTitle = (presets: FocusPreset[] | undefined, area: FocusArea) => presetFor(presets, area)?.label ?? FOCUS_FALLBACK[area]
+export const focusTitle = (presets: FocusPreset[] | undefined, area: FocusArea) => {
+  const preset = presetFor(presets, area)
+  const localized = getLang() === 'en' ? (preset as (FocusPreset & { labelEn?: string }) | null)?.labelEn : undefined
+  return localized ?? preset?.label ?? FOCUS_FALLBACK[area]
+}
 
 
 export function isValidTimezone(tz: string): boolean {

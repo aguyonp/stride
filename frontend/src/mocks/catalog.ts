@@ -1,5 +1,6 @@
 // Synthetic activity catalogue relative to today (generic places, synthetic ids).
 
+import { mockText } from './text'
 import type { Sport } from '../api/types'
 import { addDays, diffDays, todayISO } from '../lib/format'
 import { elevGainLoss, hashStr, isRunKind, mean, rng, round, simulate, type Phase, type RunSpec, type Simulation } from './sim'
@@ -102,9 +103,9 @@ function runDefs(): RunDef[] {
       daysAgo: 1,
       time: '18:30:12',
       name: 'Run/Walk 4×10′',
-      location: 'Parc des berges',
+      location: mockText('Parc des berges', 'Riverside Park'),
       spec: { ...baseSpec, structured: true, phases: runWalk(4, 600, 60, 346, 550), cadence: 177.5, elev: { base: 182, amp: 14, cycles: 2, trend: -3 }, downhillCadenceLoss: 2.4 },
-      strava: { title: 'Run/Walk 4×10′ – reprise', description: 'Blocs réguliers, métronome à 176.', privateNote: 'Gêne légère côté gauche dans la descente du pont.', rpe: 5, relativeEffort: 54 },
+      strava: { title: mockText('Run/Walk 4×10′ – reprise', 'Run/Walk 4×10′ – return'), description: mockText('Blocs réguliers, métronome à 176.', 'Regular blocks, metronome at 176.'), privateNote: mockText('Gêne légère côté gauche dans la descente du pont.', 'Mild left-side discomfort on the bridge descent.'), rpe: 5, relativeEffort: 54 },
     },
     {
       daysAgo: 3,

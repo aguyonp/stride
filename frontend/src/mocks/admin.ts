@@ -2,6 +2,7 @@
 // on-demand sync and database maintenance. Flags: `dbcorrupt` (integrity check reports problems),
 // `adminbusy` (more running / failed jobs).
 
+import { mockText } from './text'
 import type { AdminJob, AdminOverview, AdminShareLink, AdminUser, ErrorCode, FeedbackItem, FeedbackStatus, JobGroup, JobGroupStats, JobState, JobStatus, McpQuota, McpTokenUsage, McpUsage, MeterSnapshot, ShareLink } from '../api/types'
 
 type JobKind = JobStatus['kind']
@@ -57,16 +58,16 @@ function st(): AdminMockState {
     seq: 1,
     sessions: Object.fromEntries(db().users.map((u) => [u.id, u.status === 'active' ? u.passkeys.length : 0])),
     jobs: [
-      job({ id: 'job_adm_hist', userId: 2, kind: 'sync.history', state: 'running', label: 'Import de l’historique complet', progressPct: 38, processed: 6, total: 16, maxAttempts: 5, createdAt: ago(4 * MIN), updatedAt: ago(10_000) }),
-      job({ id: 'job_adm_llmq', userId: 1, kind: 'llm.analyze', state: 'queued', label: 'Analyse coach IA (activity)', createdAt: ago(20_000), updatedAt: ago(20_000) }),
+      job({ id: 'job_adm_hist', userId: 2, kind: 'sync.history', state: 'running', label: mockText('Import de l’historique complet', 'Full history import'), progressPct: 38, processed: 6, total: 16, maxAttempts: 5, createdAt: ago(4 * MIN), updatedAt: ago(10_000) }),
+      job({ id: 'job_adm_llmq', userId: 1, kind: 'llm.analyze', state: 'queued', label: mockText('Analyse coach IA (activity)', 'AI coach analysis (activity)'), createdAt: ago(20_000), updatedAt: ago(20_000) }),
       job({ id: 'job_adm_syncfail', userId: 2, kind: 'sync.provider', state: 'failed', label: 'Synchronisation des activités', error: 'Garmin indisponible (503) : réessaie dans quelques minutes.', createdAt: ago(3 * H), updatedAt: ago(3 * H) }),
       job({ id: 'job_adm_llmfail', userId: 1, kind: 'llm.analyze', state: 'failed', label: 'Analyse coach IA (day)', error: 'Le fournisseur IA a refusé la clé : vérifie-la dans Réglages › IA.', createdAt: ago(7 * H), updatedAt: ago(7 * H) }),
-      job({ id: 'job_adm_hook', userId: 2, kind: 'webhook.deliver', state: 'retrying', label: 'Envoi de notification externe', attempts: 2, maxAttempts: 4, error: 'Destinataire injoignable, nouvel essai programmé.', createdAt: ago(9 * MIN), updatedAt: ago(MIN) }),
+      job({ id: 'job_adm_hook', userId: 2, kind: 'webhook.deliver', state: 'retrying', label: mockText('Envoi de notification externe', 'External notification delivery'), attempts: 2, maxAttempts: 4, error: mockText('Destinataire injoignable, nouvel essai programmé.', 'Destination unreachable, retry scheduled.'), createdAt: ago(9 * MIN), updatedAt: ago(MIN) }),
       job({ id: 'job_adm_done', userId: 1, kind: 'sync.provider', state: 'completed', label: 'Synchronisation des activités', progressPct: 100, createdAt: ago(26 * H), updatedAt: ago(26 * H) }),
       ...(busy
         ? [
             job({ id: 'job_adm_imp', userId: 1, kind: 'import.activity', state: 'running', label: 'Import de fichier d’activité', progressPct: 72, createdAt: ago(MIN), updatedAt: ago(5000) }),
-            job({ id: 'job_adm_hist2', userId: 2, kind: 'sync.history', state: 'failed', label: 'Import de l’historique complet', maxAttempts: 5, attempts: 5, error: 'Limite Garmin atteinte (429) : reprise impossible après 5 essais.', createdAt: ago(12 * H), updatedAt: ago(11 * H) }),
+            job({ id: 'job_adm_hist2', userId: 2, kind: 'sync.history', state: 'failed', label: mockText('Import de l’historique complet', 'Full history import'), maxAttempts: 5, attempts: 5, error: 'Limite Garmin atteinte (429) : reprise impossible après 5 essais.', createdAt: ago(12 * H), updatedAt: ago(11 * H) }),
           ]
         : []),
     ],
@@ -213,7 +214,7 @@ export function registerAdmin(route: RouteFn, meter: () => MeterSnapshot) {
     const m = meter()
     const ov: AdminOverview = {
       generatedAt: new Date().toISOString(),
-      build: { version: '4.1.0', commit: 'v41mock1', builtAt: '2026-11-07T20:00:00Z', go: 'go1.27.1', label: '4.1.0 · v41mock1 · 2026-11-07T20:00:00Z' },
+      build: { version: '4.9.0', commit: 'mock', builtAt: '2026-11-30T10:00:00Z', go: 'go1.27.1', label: '4.9.0 · mock · 2026-11-30T10:00:00Z' },
       startedAt,
       uptimeS: Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000),
       registrationMode: s.registrationMode,

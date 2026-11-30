@@ -463,6 +463,7 @@ export default {
     pageSubtitle: 'Planifie jusqu’à ton objectif, adapte-toi aux imprévus, compare le prévu au réalisé.',
     event: 'Imprévu',
     generate: 'Générer',
+    assistantPlanning: 'Assistant planning',
     pushToday: 'Envoyer les séances du jour',
     pushTodayTitle: 'Envoyer les séances du jour',
     pushTodayBody: 'Les séances de {date} qui ont des étapes et ne sont pas encore envoyées partiront vers Garmin Connect, l’une après l’autre.',

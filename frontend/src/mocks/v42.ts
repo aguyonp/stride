@@ -2,6 +2,7 @@
 // Smart Workout Morphing. Synthetic, deterministic data only.
 // Flags: nos3 (no S3 target configured) · s3err (S3 test / upload refused) · calm (no morphing constraint)
 
+import { mockText } from './text'
 import type {
   BackupItem,
   BackupList,
@@ -265,8 +266,8 @@ function constraintsFor(data: UserData, userId: number, p: PlanEntry): MorphCons
   if (has('calm') || p.sport === 'rest' || (p.date !== today && p.date !== addDays(today, 1))) return []
   const out: MorphConstraint[] = []
   for (const d of activeDirectives(data, userId)) {
-    const who = d.authorRole === 'coach' ? 'coach' : 'kiné'
-    out.push({ kind: 'directive', label: `Consigne ${who}`, detail: restrictionsText(d.restrictions) || d.body.slice(0, 120), severity: 2 })
+    const who = d.authorRole === 'coach' ? 'coach' : mockText('kiné', 'physio')
+    out.push({ kind: 'directive', label: `${mockText('Consigne', 'Instruction from')} ${who}`, detail: restrictionsText(d.restrictions) || d.body.slice(0, 120), severity: 2 })
   }
   const since = addDays(today, -2)
   const pains = v4Of(data, userId).bodyEntries.filter((e) => e.date >= since && Math.max(e.painScore, e.coldNextDayScore ?? 0) >= 3)
@@ -275,15 +276,15 @@ function constraintsFor(data: UserData, userId: number, p: PlanEntry): MorphCons
     const score = Math.max(worst.painScore, worst.coldNextDayScore ?? 0)
     out.push({
       kind: 'pain',
-      label: `Douleur ${fmtNumber(score, 1, { trim: true })}/10`,
+      label: `${mockText('Douleur', 'Pain')} ${fmtNumber(score, 1, { trim: true })}/10`,
       detail: `${worst.zoneLabel}, ${BODY_SIDE_LABEL[worst.side].toLowerCase()} · ${worst.date === today ? 'aujourd’hui' : worst.date === addDays(today, -1) ? 'hier' : 'avant-hier'}`,
       severity: score >= 6 ? 3 : score >= 4 ? 2 : 1,
     })
   }
   const lr = loadRatio(visibleItems(data, today), today, sourceMode(data))
   if (lr?.ratio && lr.ratio > 1.3) out.push({ kind: 'load', label: `Charge ACWR ${fmtNumber(lr.ratio, 2)}`, detail: 'Charge des 7 derniers jours nettement au-dessus de la moyenne sur 28 jours.', severity: lr.ratio > 1.5 ? 3 : 2 })
-  if (p.sport === 'run' && p.date === today) out.push({ kind: 'heat', label: 'Chaleur 24 °C', detail: 'Prévision Open-Meteo au créneau de 18 h.', severity: 1 })
-  if (p.sport === 'run' && p.date === addDays(today, 1)) out.push({ kind: 'wind', label: 'Vent 34 km/h', detail: 'Rafales prévues au créneau habituel.', severity: 1 })
+  if (p.sport === 'run' && p.date === today) out.push({ kind: 'heat', label: mockText('Chaleur 24 °C', 'Heat 24 °C'), detail: mockText('Prévision Open-Meteo au créneau de 18 h.', 'Open-Meteo forecast for the 18:00 slot.'), severity: 1 })
+  if (p.sport === 'run' && p.date === addDays(today, 1)) out.push({ kind: 'wind', label: mockText('Vent 34 km/h', 'Wind 34 km/h'), detail: mockText('Rafales prévues au créneau habituel.', 'Gusts expected in the usual slot.'), severity: 1 })
   return out
 }
 

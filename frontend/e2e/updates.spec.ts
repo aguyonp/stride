@@ -28,15 +28,15 @@ test('announces a newer release and opens the release page', async ({ page }) =>
   const errors = trackConsoleErrors(page)
   await recordWindowOpen(page)
 
-  await page.goto('/')
+  await page.goto('/?mock=update')
   await expect(banner(page)).toBeVisible()
-  await expect(banner(page).getByText('Stride 4.8.0 is published (you run 4.7.0).')).toBeVisible()
+  await expect(banner(page).getByText('Stride 4.10.0 is published (you run 4.9.0).')).toBeVisible()
 
   // The notice exists in the centre (the badge caught up), and opening the release reads it.
   await expect.poll(() => unreadCount(page)).toBe(3)
   await banner(page).getByRole('button', { name: 'See on GitHub' }).click()
   expect(await page.evaluate(() => (window as unknown as { __opened?: string }).__opened)).toBe(
-    'https://github.com/aguyonp/stride/releases/tag/4.8.0',
+    'https://github.com/aguyonp/stride/releases/tag/4.10.0',
   )
   await expect.poll(() => unreadCount(page)).toBe(2)
   // Read means hidden, and it stays hidden after a reload.
@@ -50,7 +50,7 @@ test('announces a newer release and opens the release page', async ({ page }) =>
 test('« Later » postpones the banner without reading the notice', async ({ page }) => {
   const errors = trackConsoleErrors(page)
 
-  await page.goto('/')
+  await page.goto('/?mock=update')
   await expect(banner(page)).toBeVisible()
   await expect.poll(() => unreadCount(page)).toBe(3)
 

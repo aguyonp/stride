@@ -146,7 +146,7 @@ describe('Stride 4.0.0 architecture invariants, SSE controller & v4 mocks', () =
     expect(db().users.length).toBeGreaterThan(0)
 
     const ver = await (await mockCall('GET', '/version')).json()
-    expect(ver.version).toBe('4.1.0')
+    expect(ver.version).toBe('4.9.0')
 
     // Cycles
     const cycles = await (await mockCall('GET', '/api/cycles')).json()

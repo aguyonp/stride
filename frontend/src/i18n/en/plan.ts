@@ -466,6 +466,7 @@ const en: Widen<typeof fr> = {
     pageSubtitle: 'Plan up to your goal, adapt to disruptions, compare planned vs actual.',
     event: 'Disruption',
     generate: 'Generate',
+    assistantPlanning: 'Planning assistant',
     pushToday: 'Send today’s sessions',
     pushTodayTitle: 'Send today’s sessions',
     pushTodayBody: 'The sessions of {date} that have steps and are not sent yet go to Garmin Connect, one after the other.',
