@@ -13,6 +13,7 @@ const en: Widen<typeof fr> = {
     subtitle: 'Stride server control center: health, accounts, jobs, shares, feedback, maintenance and backups.',
     sections: 'Administration sections',
     groups: { pilotage: 'Operations', shares: 'Shares & feedback', server: 'Server' },
+    shortGroups: { pilotage: 'Ops', shares: 'Shares', server: 'Server' },
     incident: 'incident',
     watch: 'needs attention',
     llm: 'AI (LLM)',

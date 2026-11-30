@@ -10,6 +10,7 @@ export default {
     subtitle: 'Centre de contrôle du serveur Stride : santé, comptes, tâches, partages, avis, maintenance et sauvegardes.',
     sections: 'Sections d’administration',
     groups: { pilotage: 'Pilotage', shares: 'Partages & retours', server: 'Serveur' },
+    shortGroups: { pilotage: 'Pilotage', shares: 'Partages', server: 'Serveur' },
     incident: 'incident',
     watch: 'à surveiller',
     llm: 'IA (LLM)',

@@ -1165,7 +1165,7 @@ The five top-level destinations (Dashboard, Planning, Health & fitness, AI Coach
 ### 27.2 Grouped secondary navigation
 
 - `SettingsView.tsx` groups its 12 sections into four labelled groups: Account & profile, Integrations & data, Security, Automations. Desktop shows group headers in the sticky sidebar; mobile keeps the horizontal chips but separates groups and adds a **View all** sheet listing every section. All `/settings#…` deep links remain valid.
-- `AdminView.tsx` uses three compact group buttons — Operations, Shares & feedback, Server — and shows only the active group's tabs. This replaces the long single horizontal row and avoids overlapping chips. Switching group selects its first tab; all 12 tabs stay reachable in two clicks and every `?tab=` deep link remains valid.
+- `AdminView.tsx` uses a two-level sidebar: group names are non-clickable uppercase labels and every destination is an indented item with an active marker. On mobile, three compact group buttons reveal the active group's chips. This follows the navigation-drawer pattern recommended for more than one hierarchy level and removes the overlapping horizontal row. All 12 tabs stay reachable in at most two interactions and every `?tab=` deep link remains valid.
 - `CommandPalette.tsx` adds navigation entries for all Settings sections and, for admins, all Admin tabs. Search matches the localized section label and the existing navigation keywords.
 - `PlanView.tsx` groups **Generate** and **Disruption** under an explicit **Planning assistant** menu. **Plan a session** stays the primary action, and both generative functions remain visible as labelled menu items.
 
@@ -1177,7 +1177,11 @@ The regrouping is purely presentational. Every section and every button remains 
 
 Mock-owned text now uses `mockText(fr, en)` so an English demo no longer mixes French seed strings into the interface. The update banner is opt-in through `?mock=update`, and the mock `/version`, admin overview and banner all report the same version.
 
-### 27.5 Tests
+### 27.5 Design basis
+
+The final hierarchy follows established patterns: Material Design 3 recommends a navigation drawer for more than one level of hierarchy, Apple HIG groups sidebar hierarchy when content is dense, and NN/G warns that deeper hierarchies hurt discoverability. Group labels are non-interactive; destinations are explicit, indented and always visible on desktop.
+
+### 27.6 Tests
 
 - Vitest covers the grouped settings/admin definitions and the command-palette navigation entries.
 - Playwright covers grouped menus, the mobile **View all** sheet, the admin scroll affordance, the planning assistant menu, and the existing navigation flows without regression.

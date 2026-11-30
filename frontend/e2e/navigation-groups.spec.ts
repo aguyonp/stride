@@ -32,25 +32,32 @@ test('Mobile View all sheet lists the same sections', async ({ page }) => {
   await expect(page).toHaveURL(/#passkeys$/)
 })
 
-test('Admin groups tabs without lengthening the tab row', async ({ page }) => {
+test('Admin uses a hierarchical sidebar on desktop', async ({ page }) => {
   await page.goto('/admin?tab=overview')
   const nav = page.getByRole('navigation', { name: 'Administration sections' })
-  const groups: Record<string, string[]> = {
-    Operations: ['Overview', 'Users', 'Jobs', 'Invitations'],
-    'Shares & feedback': ['Shares', 'Feedback'],
-    Server: ['Providers', 'MCP', 'Instance', 'Logs', 'Maintenance', 'Backups & S3'],
+  for (const group of ['Operations', 'Shares & feedback', 'Server']) {
+    await expect(nav.getByRole('paragraph').filter({ hasText: group })).toBeVisible()
   }
-  for (const [group, labels] of Object.entries(groups)) {
-    await nav.getByRole('button', { name: group, exact: true }).click()
-    for (const label of labels) {
-      await expect(nav.locator('ul').last().locator('button').filter({ hasText: label })).toBeVisible()
-    }
-    const boxes = await nav.locator('ul').last().locator('button').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))
-    for (let i = 1; i < boxes.length; i++) {
-      expect(boxes[i].left).toBeGreaterThanOrEqual(boxes[i - 1].right - 1)
-    }
+  const tabs = ['Overview', 'Users', 'Jobs', 'Invitations', 'Shares', 'Feedback', 'Providers', 'MCP', 'Instance', 'Logs', 'Maintenance', 'Backups & S3']
+  for (const label of tabs) {
+    await expect(nav.getByRole('button').filter({ hasText: label })).toBeVisible()
   }
-  await expect(nav.getByRole('button', { name: 'Operations', exact: true })).toHaveAttribute('aria-pressed', 'false')
+  const boxes = await nav.getByRole('button').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))
+  for (let i = 1; i < boxes.length; i++) {
+    expect(boxes[i].top).toBeGreaterThanOrEqual(boxes[i - 1].bottom - 1)
+  }
+  await expect(nav.getByRole('paragraph').filter({ hasText: 'Server' })).toHaveJSProperty('tagName', 'P')
+})
+
+test('Admin group selector keeps mobile navigation compact', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/admin?tab=overview')
+  const nav = page.getByRole('navigation', { name: 'Administration sections' })
+  for (const group of ['Ops', 'Shares', 'Server']) {
+    await expect(nav.getByRole('button', { name: group, exact: true })).toBeVisible()
+  }
+  await nav.getByRole('button', { name: 'Server', exact: true }).click()
+  await expect(nav.getByRole('button').filter({ hasText: 'Backups & S3' })).toBeVisible()
 })
 
 test('Command palette navigates directly to grouped destinations', async ({ page }) => {
