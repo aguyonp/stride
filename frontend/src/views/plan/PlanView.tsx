@@ -118,11 +118,11 @@ function DayBlock({ day, today, layout, events, goal, onAdd, onEdit, onDelete, o
       aria-label={`${longLabel}${isToday ? t('plan.view.todaySuffix') : ''}`}
       className={cn('min-w-0 rounded-2xl border border-line bg-white/[0.02] p-3', isToday && 'border-accent/50 ring-1 ring-accent/40', past && !isToday && 'opacity-90', layout === 'row' && 'sm:p-4')}
     >
-      <header className="mb-2.5 flex items-center justify-between gap-2">
+      <header className="mb-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
         <div className="flex min-w-0 items-baseline gap-1.5">
           <span className={cn('text-xs font-semibold uppercase', isToday ? 'text-accent' : 'text-ink-3')}>{fmtWeekdayShort(day.date).replace('.', '')}</span>
           <span className={cn('num text-lg leading-none font-semibold', isToday ? 'text-ink' : 'text-ink-2')}>{p?.d}</span>
-          {isToday && <span className={cn('chip h-5 bg-accent/15 px-2 text-[10px] text-accent', layout === 'column' && 'max-2xl:sr-only')}>{t('plan.view.today')}</span>}
+          {isToday && <span className="chip h-5 w-fit bg-accent/15 px-2 text-[10px] text-accent">{t('plan.view.today')}</span>}
         </div>
         <span className="flex flex-none items-center">
           <button type="button" className="icon-btn size-8" onClick={() => onAdd(day.date)} aria-label={t('plan.view.planOn', { date: fmtDateLong(day.date) })}>
