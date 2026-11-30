@@ -112,7 +112,7 @@ export default function AdminView({ me }: { me: Me }) {
         onClick={() => setTab(tb.value)}
         className={compact
           ? cn('chip relative h-9 border px-3 transition-colors', on ? 'border-accent/50 bg-accent/15 text-ink' : 'border-line bg-track/60 text-ink-2 hover:text-ink')
-          : cn('flex w-full items-center gap-2.5 rounded-xl border-l-2 px-2.5 py-2 text-left text-sm font-medium transition-colors', on ? 'border-accent bg-accent/15 text-ink' : 'border-transparent text-ink-2 hover:bg-track hover:text-ink')}
+          : cn('flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors', on ? 'bg-accent/15 text-ink' : 'text-ink-2 hover:bg-track hover:text-ink')}
       >
         <tb.icon className={cn(compact ? 'size-3.5' : 'size-4 flex-none', on ? 'text-accent' : 'text-ink-3')} aria-hidden="true" />
         <span className={compact ? undefined : 'truncate'}>{tb.label}</span>
@@ -164,10 +164,10 @@ export default function AdminView({ me }: { me: Me }) {
               ))}
             </div>
           </div>
-          <ul className="glass hidden space-y-4 p-2 lg:block">
+          <ul className="glass hidden space-y-0.5 p-2 lg:block">
             {GROUPS.map((g) => (
               <li key={g.id}>
-                <p className="label-caps px-3 pt-2 pb-1">{g.label}</p>
+                <p className="label-caps px-3 pt-3 pb-1">{g.label}</p>
                 <ul className="space-y-0.5">
                   {TABS.filter((tb) => tb.group === g.id).map((tb) => (
                     <li key={tb.value}>{tabButton(tb, false)}</li>
