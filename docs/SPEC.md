@@ -1152,3 +1152,34 @@ Every mark is decorative (`aria-hidden`); the accessible name stays the provider
 - `BrandIcon.test.tsx` pins the inlined Garmin/Strava paths, the COROS wordmark and the decorative plan mark.
 - `npm run lint:i18n`, `npm test`, `npm run build` and the frontend CI job must be green. Screenshots of every changed screen (FR/EN, desktop/mobile) are attached to the PR and validated before merge.
 
+---
+
+## 27. 4.9.0 — Navigation architecture and grouped secondary menus (issue #160)
+
+The app gained many functions without changing its information architecture: Settings has 12 sections, Admin has 12 tabs, and the command palette only offered quick actions. This section reorganizes the **secondary** navigation without removing, disabling or deprioritizing any feature.
+
+### 27.1 Primary navigation stays visible
+
+The five top-level destinations (Dashboard, Planning, Health & fitness, AI Coach, Settings) and the four-item mobile dock stay unchanged. Hidden navigation was not introduced: the primary shell remains predictable and discoverable.
+
+### 27.2 Grouped secondary navigation
+
+- `SettingsView.tsx` groups its 12 sections into four labelled groups: Account & profile, Integrations & data, Security, Automations. Desktop shows group headers in the sticky sidebar; mobile keeps the horizontal chips but separates groups and adds a **View all** sheet listing every section. All `/settings#…` deep links remain valid.
+- `AdminView.tsx` groups its 12 tabs into Operations, Shares & feedback, and Server. Group labels are visual separators, not clickable destinations; a right-edge scroll affordance reveals the tabs that were previously cut off. All `?tab=` deep links remain valid.
+- `CommandPalette.tsx` adds navigation entries for all Settings sections and, for admins, all Admin tabs. Search matches the localized section label and the existing navigation keywords.
+- `PlanView.tsx` groups **Generate** and **Disruption** under an explicit **Planning assistant** menu. **Plan a session** stays the primary action, and both generative functions remain visible as labelled menu items.
+
+### 27.3 No regression contract
+
+The regrouping is purely presentational. Every section and every button remains reachable in at most two interactions, no action is removed or disabled, experimental features stay last, and the historical navigation paths are covered by the existing Playwright suite plus new assertions for grouped menus.
+
+### 27.4 Demo data and version consistency
+
+Mock-owned text now uses `mockText(fr, en)` so an English demo no longer mixes French seed strings into the interface. The update banner is opt-in through `?mock=update`, and the mock `/version`, admin overview and banner all report the same version.
+
+### 27.5 Tests
+
+- Vitest covers the grouped settings/admin definitions and the command-palette navigation entries.
+- Playwright covers grouped menus, the mobile **View all** sheet, the admin scroll affordance, the planning assistant menu, and the existing navigation flows without regression.
+- `gen_architecture.py --check`, `lint:i18n` (0 violations), `npm test`, `npm run build`, `npm run test:e2e`, backend `go vet` and race tests must be green. Screenshots FR/EN desktop/mobile are attached to the PR and validated by Antoine before merge.
+

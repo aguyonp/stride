@@ -24,7 +24,7 @@ describe('UpdateBanner (nouvelle version)', () => {
     opened = []
     calls = []
     installDomPolyfills()
-    setFlags([])
+    setFlags(['update'])
     resetDb()
     sessionStorage.clear()
     vi.stubGlobal('open', vi.fn((u: string) => { opened.push(String(u)); return null }))
@@ -49,10 +49,10 @@ describe('UpdateBanner (nouvelle version)', () => {
   it('announces the release to an administrator and opens GitHub', async () => {
     mounted = await mountWithProviders(<UpdateBanner me={admin} />)
     await waitFor(() => expect(banner()).toContain('Nouvelle version disponible'))
-    expect(banner()).toContain('Stride 4.8.0 est publiée (tu es en 4.7.0)')
+    expect(banner()).toContain('Stride 4.10.0 est publiée (tu es en 4.9.0)')
 
     await clickEl([...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Voir sur GitHub')) ?? null)
-    expect(opened).toEqual(['https://github.com/aguyonp/stride/releases/tag/4.8.0'])
+    expect(opened).toEqual(['https://github.com/aguyonp/stride/releases/tag/4.10.0'])
     // Opening the release reads the notice: the entry stays in the history, marked read.
     await waitFor(() => expect(calls.some((c) => c.startsWith('POST /api/inbox/read'))).toBe(true))
     await waitFor(() => expect(userData(1).inbox?.every((e) => e.kind !== 'update' || e.readAt)).toBe(true))
@@ -63,7 +63,7 @@ describe('UpdateBanner (nouvelle version)', () => {
     await waitFor(() => expect(banner()).toContain('Nouvelle version disponible'))
     await clickEl([...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Plus tard')) ?? null)
     await waitFor(() => expect(banner()).not.toContain('Nouvelle version disponible'))
-    expect(sessionStorage.getItem('stride.update.later')).toBe('4.8.0')
+    expect(sessionStorage.getItem('stride.update.later')).toBe('4.10.0')
     // The notice is still unread in the centre.
     expect(userData(1).inbox?.filter((e) => e.kind === 'update' && !e.readAt).length).toBe(1)
     expect(calls.some((c) => c.startsWith('POST /api/inbox/read'))).toBe(false)
@@ -99,13 +99,13 @@ describe('UpdateBanner (nouvelle version)', () => {
     await waitFor(() => expect(banner()).toContain('Nouvelle version disponible'))
     // The notice the route wrote is the same one the panel shows, worded from its code.
     await clickEl(document.querySelector('button[aria-label^="Notifications"]'))
-    await waitFor(() => expect(document.body.textContent).toContain('La version 4.8.0 est publiée sur GitHub.'))
+    await waitFor(() => expect(document.body.textContent).toContain('La version 4.10.0 est publiée sur GitHub.'))
     expect(document.body.textContent).toContain('Nouvelle version disponible')
 
     // Reading it from the centre hides the banner at once (§22): the two share the same cache, so
     // no new /api/updates call is needed.
     await clickEl([...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Tout marquer comme lu')) ?? null)
-    await waitFor(() => expect(banner()).not.toContain('Stride 4.8.0 est publiée'))
+    await waitFor(() => expect(banner()).not.toContain('Stride 4.10.0 est publiée'))
     expect(calls.filter((c) => c === 'GET /api/updates').length).toBe(1)
   })
 

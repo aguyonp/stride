@@ -296,12 +296,24 @@ export default function PlanView() {
         actions={
           <>
             <PushTodayButton date={today} />
-            <button type="button" className="btn btn-ghost" onClick={() => setEventDlg({ date: today, event: null })}>
-              <TriangleAlert className="size-4 text-warn" aria-hidden="true" /> {t('plan.view.event')}
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => setGenOpen({})}>
-              <Sparkles className="size-4 text-accent" aria-hidden="true" /> {t('plan.view.generate')}
-            </button>
+            <Popover
+              trigger={(p) => (
+                <button type="button" className="btn btn-ghost" {...p}>
+                  <Sparkles className="size-4 text-accent" aria-hidden="true" /> {t('plan.view.assistantPlanning')}
+                </button>
+              )}
+            >
+              {(close) => (
+                <>
+                  <MenuItem icon={<Sparkles className="text-accent" />} onSelect={() => { close(); setGenOpen({}) }}>
+                    {t('plan.view.generate')}
+                  </MenuItem>
+                  <MenuItem icon={<TriangleAlert className="text-warn" />} onSelect={() => { close(); setEventDlg({ date: today, event: null }) }}>
+                    {t('plan.view.event')}
+                  </MenuItem>
+                </>
+              )}
+            </Popover>
             <button type="button" className="btn btn-primary" onClick={() => addSession(defaultAddDate)}>
               <CalendarPlus className="size-4" aria-hidden="true" /> {t('plan.view.planSession')}
             </button>

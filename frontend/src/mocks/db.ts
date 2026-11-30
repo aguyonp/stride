@@ -1,5 +1,6 @@
 // In-memory mock database, persisted to sessionStorage and reseeded when the scenario flags or the day change.
 
+import { mockText } from './text'
 import type {
   CorosStatus,
   HealthStatus,
@@ -134,10 +135,12 @@ const BASE: Thresholds = {
   downhillCadenceDropSpm: 5,
 }
 
-export const PRESETS: FocusPreset[] = [
+type MockFocusPreset = FocusPreset & { labelEn?: string }
+
+export const PRESETS: MockFocusPreset[] = [
   {
     focusArea: 'none',
-    label: '100 % Performance – Aucune blessure',
+    label: '100 % Performance – Aucune blessure', labelEn: '100% performance – No injury',
     thresholds: { ...BASE, descentMaxM: 150, floorsPrevDayMax: 40, downhillCadenceDropSpm: 8 },
     painLabels: { during: 'Douleur pendant l’effort', cold: 'Douleur à froid (+2 h)', nextMorning: 'Douleur le lendemain matin' },
     painEnabled: false,
@@ -145,7 +148,7 @@ export const PRESETS: FocusPreset[] = [
   },
   {
     focusArea: 'knee_pfps',
-    label: 'Genou / Fémoro-patellaire',
+    label: 'Genou / Fémoro-patellaire', labelEn: 'Knee / Patellofemoral',
     thresholds: { ...BASE },
     painLabels: { during: 'Gêne genou pendant l’effort', cold: 'Gêne genou à froid (+2 h)', nextMorning: 'Gêne genou au réveil (lendemain)' },
     painEnabled: true,
@@ -153,7 +156,7 @@ export const PRESETS: FocusPreset[] = [
   },
   {
     focusArea: 'achilles',
-    label: 'Tendon d’Achille',
+    label: 'Tendon d’Achille', labelEn: 'Achilles tendon',
     thresholds: { ...BASE, gctDriftMaxPct: 4, descentMaxM: 60, floorsPrevDayMax: 25 },
     painLabels: { during: 'Tendon pendant l’effort', cold: 'Tendon à froid (+2 h)', nextMorning: 'Raideur du tendon au réveil' },
     painEnabled: true,
@@ -161,7 +164,7 @@ export const PRESETS: FocusPreset[] = [
   },
   {
     focusArea: 'shin_splints',
-    label: 'Périostite tibiale',
+    label: 'Périostite tibiale', labelEn: 'Shin splints',
     thresholds: { ...BASE, loadRatioMax: 1.2, descentMaxM: 60 },
     painLabels: { during: 'Tibia pendant l’effort', cold: 'Tibia à froid (+2 h)', nextMorning: 'Tibia au réveil (lendemain)' },
     painEnabled: true,
@@ -169,7 +172,7 @@ export const PRESETS: FocusPreset[] = [
   },
   {
     focusArea: 'other',
-    label: 'Autre',
+    label: 'Autre', labelEn: 'Other',
     thresholds: { ...BASE },
     painLabels: { during: 'Douleur pendant l’effort', cold: 'Douleur à froid (+2 h)', nextMorning: 'Douleur au réveil (lendemain)' },
     painEnabled: true,
@@ -220,7 +223,7 @@ function integrationsFor(rich: boolean): Integrations {
 
 function defaultProfile(): AthleteProfile {
   const p = presetFor('none')
-  return { focusArea: 'none', focusLabel: p.label, injuredSide: null, timezone: 'Europe/Paris', thresholds: { ...p.thresholds }, paceTargets: [], language: null }
+  return { focusArea: 'none', focusLabel: mockText(p.label, p.labelEn ?? p.label), injuredSide: null, timezone: 'Europe/Paris', thresholds: { ...p.thresholds }, paceTargets: [], language: null }
 }
 
 export function emptyData(): UserData {
@@ -232,7 +235,7 @@ function richData(st: { seq: number }, today: string): UserData {
   const knee = presetFor('knee_pfps')
   const profile: AthleteProfile = {
     focusArea: 'knee_pfps',
-    focusLabel: knee.label,
+    focusLabel: mockText(knee.label, knee.labelEn ?? knee.label),
     injuredSide: 'left',
     timezone: 'Europe/Paris',
     thresholds: { ...knee.thresholds, cadenceTargetMin: 172, cadenceTargetMax: 178 },
@@ -269,9 +272,9 @@ function richData(st: { seq: number }, today: string): UserData {
       detail: '169 spm sur 20 min, sous ton seuil de 172 spm.', activityId: run(1)?.id, date: addDays(today, -1),
       createdAt: new Date(Date.now() - 40 * 60_000).toISOString() },
     { id: next(), kind: 'share', level: 'info', title: 'Physio/coach instruction updated', code: 'directive',
-      detail: 'Kiné Martin', createdAt: new Date(Date.now() - 3 * 3600_000).toISOString() },
+      detail: mockText('Kiné Martin', 'Physio Martin'), createdAt: new Date(Date.now() - 3 * 3600_000).toISOString() },
     { id: next(), kind: 'share', level: 'info', title: 'New remark on a session', code: 'remark',
-      detail: 'Kiné Martin', activityId: run(3)?.id, date: addDays(today, -3),
+      detail: mockText('Kiné Martin', 'Physio Martin'), activityId: run(3)?.id, date: addDays(today, -3),
       createdAt: new Date(Date.now() - 26 * 3600_000).toISOString(),
       readAt: new Date(Date.now() - 25 * 3600_000).toISOString() },
   ]
@@ -301,7 +304,7 @@ function richData(st: { seq: number }, today: string): UserData {
     { type: 'repeat', repeat: 4, steps: [{ type: 'run', durationS: 600, target: pace(355, 365) }, { type: 'recovery', durationS: 60, note: 'Marche active' }] },
     { type: 'cooldown', durationS: 180 },
   ])
-  add(0, runP('38 min continu', 38, 7.1, 315, 325, 170, 'Continu @ 5:20/km, arrêt si gêne > 3/10.'))
+  add(0, runP(mockText('38 min continu', '38 min continuous'), 38, 7.1, 315, 325, 170, mockText('Continu @ 5:20/km, arrêt si gêne > 3/10.', 'Continuous @ 5:20/km, stop if pain > 3/10.')))
   add(1, { sport: 'rest', title: 'Repos', ...none, instructions: '' })
   add(2, runP('Fractionné court 6×1′', 40, 7, 290, 300, 178, '6×1′ vite / 1′30 trot, plat.'), [
     { type: 'warmup', durationS: 900, target: pace(330, 360) },
@@ -314,8 +317,8 @@ function richData(st: { seq: number }, today: string): UserData {
   add(9, { sport: 'bike', title: 'Vélo souple 45′', ...none, targetDurationS: 2700, instructions: 'Récupération active.' })
 
   const checkins: Record<string, DailyCheckin> = {
-    [today]: { date: today, trainingReadiness: 62, readinessStatus: 'Modérée', note: 'Jambes un peu lourdes.', updatedAt: iso(2 * H) },
-    [addDays(today, -3)]: { date: addDays(today, -3), trainingReadiness: 41, readinessStatus: 'Faible', note: 'Mauvaise nuit.', updatedAt: iso(3 * D) },
+    [today]: { date: today, trainingReadiness: 62, readinessStatus: mockText('Modérée', 'Moderate'), note: mockText('Jambes un peu lourdes.', 'Legs a little heavy.'), updatedAt: iso(2 * H) },
+    [addDays(today, -3)]: { date: addDays(today, -3), trainingReadiness: 41, readinessStatus: mockText('Faible', 'Low'), note: 'Mauvaise nuit.', updatedAt: iso(3 * D) },
   }
 
   return {
@@ -370,9 +373,8 @@ function seed(): MockState {
     updateCheckEnabled: true,
     // Off by default, like the product: the demo enables it from Admin › Instance.
     garminBridgeEnabled: false,
-    // The demo runs 4.7.0 with 4.8.0 published: the banner, the notice and « Plus tard » are
-    // reachable in the mock build like in a real instance one release behind.
-    mockRelease: { latest: '4.8.0', publishedAt: '2026-11-25T10:00:00Z' },
+    // Clean demo by default; `?mock=update` simulates one newer release for the banner/notice flows.
+    mockRelease: has('update') ? { latest: '4.10.0', publishedAt: '2026-11-30T10:00:00Z' } : null,
     invitations,
     data,
     sync: {

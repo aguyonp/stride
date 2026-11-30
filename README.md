@@ -50,12 +50,12 @@ One SemVer string, no `v`: `VERSION` file = git tag = image tag = `GET /version`
 
 | Trigger | Image `ghcr.io/aguyonp/stride` | Version |
 | --- | --- | --- |
-| push to a branch | `dev` | `4.8.0-dev` |
-| merge into `main` | `prerelease` | `4.8.0-pre` |
-| tag `4.8.0` | `latest` + `4.8.0` + GitHub release | `4.8.0` |
+| push to a branch | `dev` | `4.9.0-dev` |
+| merge into `main` | `prerelease` | `4.9.0-pre` |
+| tag `4.9.0` | `latest` + `4.9.0` + GitHub release | `4.9.0` |
 
 1. Bump `VERSION` in your PR (`make changelog` previews the notes), merge, validate `prerelease`.
-2. On an up-to-date `main`, `make release` pushes the tag with its changelog; CI builds `latest` + `4.8.0` and publishes the release (a tag ≠ `VERSION` fails).
+2. On an up-to-date `main`, `make release` pushes the tag with its changelog; CI builds `latest` + `4.9.0` and publishes the release (a tag ≠ `VERSION` fails).
 3. Deploy or roll back: `STRIDE_TAG=<tag> docker compose up -d`.
 
 ## Configuration (`.env`)

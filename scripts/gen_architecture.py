@@ -24,8 +24,8 @@ from pathlib import Path
 FONT = "Inter, 'Segoe UI', Helvetica, Arial, sans-serif"
 
 TEXT = {
-    "aria": "Stride 4.8.0 architecture",
-    "title": "Stride 4.8.0 — Architecture",
+    "aria": "Stride 4.9.0 architecture",
+    "title": "Stride 4.9.0 — Architecture",
     "subtitle": "compose.yml: stride (Go API + in-process jobs + embedded SPA) · valkey (TTL cache + SSE Pub/Sub) · SQLite WAL (Goose) · S3 backups",
     "pwa_title": "React 19 + TS PWA",
     "pwa": [

@@ -1,7 +1,8 @@
 import { Bell, Bot, CircleUser, DatabaseBackup, FileUp, Footprints, KeyRound, Monitor, Moon, Palette, Plug, ShieldCheck, Sun, UserRound, Webhook, type LucideIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import type { Me } from '../../api/types'
 import { consumeStravaResult } from '../../components/profile/StravaConnect'
+import { Dialog } from '../../components/ui/Dialog'
 import { PageHeader } from '../../components/ui/Misc'
 import { SegmentedControl } from '../../components/ui/SegmentedControl'
 import { useToast } from '../../components/ui/Toast'
@@ -25,28 +26,35 @@ import { t } from '../../i18n'
 import { useLanguageSwitch, type LanguagePref } from '../../i18n/useLanguage'
 
 type SectionId = 'profil' | 'apparence' | 'integrations' | 'ia' | 'notifications' | 'chaussures' | 'passkeys' | 'recovery' | 'mcp' | 'sauvegarde' | 'import' | 'compte'
-const SECTIONS: { id: SectionId; icon: LucideIcon; readonly label: string }[] = (
+type SectionGroup = 'account' | 'integrations' | 'security' | 'automations'
+
+const SECTIONS: { id: SectionId; group: SectionGroup; icon: LucideIcon; readonly label: string }[] = (
   [
-    ['profil', UserRound],
-    ['apparence', Palette],
-    ['integrations', Plug],
-    ['ia', Bot],
-    ['notifications', Bell],
-    ['chaussures', Footprints],
-    ['passkeys', KeyRound],
-    ['recovery', ShieldCheck],
-    ['mcp', Webhook],
-    ['sauvegarde', DatabaseBackup],
-    ['import', FileUp],
-    ['compte', CircleUser],
+    ['profil', 'account', UserRound],
+    ['apparence', 'account', Palette],
+    ['compte', 'account', CircleUser],
+    ['integrations', 'integrations', Plug],
+    ['chaussures', 'integrations', Footprints],
+    ['mcp', 'integrations', Webhook],
+    ['sauvegarde', 'integrations', DatabaseBackup],
+    ['import', 'integrations', FileUp],
+    ['passkeys', 'security', KeyRound],
+    ['recovery', 'security', ShieldCheck],
+    ['notifications', 'automations', Bell],
+    ['ia', 'automations', Bot],
   ] as const
-).map(([id, icon]) => ({
+).map(([id, group, icon]) => ({
   id,
+  group,
   icon,
   get label() {
     return t(`settings.view.sections.${id}`)
   },
 }))
+
+const GROUPS: { id: SectionGroup; readonly label: string }[] = (
+  ['account', 'integrations', 'security', 'automations'] as const
+).map((id) => ({ id, get label() { return t(`settings.view.groups.${id}`) } }))
 
 function LanguageSetting() {
   const { pref, choose } = useLanguageSwitch()
@@ -97,6 +105,7 @@ export default function SettingsView({ me }: { me: Me }) {
   const { toast } = useToast()
   const { pref, setPref } = useTheme()
   const active = useActiveSection()
+  const [allOpen, setAllOpen] = useState(false)
 
   useEffect(() => {
     // Deep links arrive as `?tab=integrations` (hub cards, notifications, the sync hint) while the
@@ -133,35 +142,53 @@ export default function SettingsView({ me }: { me: Me }) {
     <div>
       <PageHeader title={t('settings.view.title')} subtitle={t('settings.view.subtitle')} />
       <nav aria-label={t('settings.view.sectionsNav')} className="scroll-thin -mx-4 mb-4 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:hidden">
-        <ul className="flex w-max gap-2">
-          {SECTIONS.map((s) => (
-            <li key={s.id}>
-              <a href={`#${s.id}`} aria-current={active === s.id ? 'location' : undefined} className={cn('chip h-9 border px-3', active === s.id ? 'border-accent/50 bg-accent/15 text-ink' : 'border-line bg-track/60 text-ink-2')}>
-                <s.icon className="size-3.5" aria-hidden="true" />
-                {s.label}
-              </a>
-            </li>
+        <ul className="flex w-max items-center gap-2">
+          {GROUPS.map((group, gi) => (
+            <Fragment key={group.id}>
+              {gi > 0 && <li aria-hidden="true" className="h-6 w-px bg-line" />}
+              {SECTIONS.filter((s) => s.group === group.id).map((s) => (
+                <li key={s.id}>
+                  <a href={`#${s.id}`} aria-current={active === s.id ? 'location' : undefined} className={cn('chip h-9 border px-3', active === s.id ? 'border-accent/50 bg-accent/15 text-ink' : 'border-line bg-track/60 text-ink-2')}>
+                    <s.icon className="size-3.5" aria-hidden="true" />
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </Fragment>
           ))}
+          <li>
+            <button type="button" className="chip h-9 border border-accent/40 bg-accent/10 px-3 text-ink" onClick={() => setAllOpen(true)}>
+              {t('settings.view.showAll')}
+            </button>
+          </li>
         </ul>
       </nav>
       <div className="grid gap-6 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
         <nav aria-label={t('settings.view.sectionsNav')} className="hidden self-start lg:sticky lg:top-24 lg:block">
           <ul className="glass space-y-0.5 p-2">
-            {SECTIONS.map((s) => (
-              <li key={s.id}>
-                <a
-                  href={`#${s.id}`}
-                  aria-current={active === s.id ? 'location' : undefined}
-                  className={cn('flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors', active === s.id ? 'bg-accent/15 text-ink' : 'text-ink-2 hover:bg-track hover:text-ink')}
-                >
-                  <s.icon className={cn('size-4 flex-none', active === s.id ? 'text-accent' : 'text-ink-3')} aria-hidden="true" />
-                  {s.label}
-                </a>
+            {GROUPS.map((group) => (
+              <li key={group.id}>
+                <p className="label-caps px-3 pt-3 pb-1">{group.label}</p>
+                <ul className="space-y-0.5">
+                  {SECTIONS.filter((s) => s.group === group.id).map((s) => (
+                    <li key={s.id}>
+                      <a
+                        href={`#${s.id}`}
+                        aria-current={active === s.id ? 'location' : undefined}
+                        className={cn('flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors', active === s.id ? 'bg-accent/15 text-ink' : 'text-ink-2 hover:bg-track hover:text-ink')}
+                      >
+                        <s.icon className={cn('size-4 flex-none', active === s.id ? 'text-accent' : 'text-ink-3')} aria-hidden="true" />
+                        {s.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ul>
         </nav>
         <div className="min-w-0 space-y-5">
+          <p className="label-caps pt-1">{t('settings.view.groups.account')}</p>
           <ProfileSection me={me} />
           <Section id="apparence" title={t('settings.view.sections.apparence')} icon={<Palette />} description={t('settings.view.appearanceHint')}>
             <SegmentedControl<ThemePref>
@@ -177,19 +204,46 @@ export default function SettingsView({ me }: { me: Me }) {
             />
             <LanguageSetting />
           </Section>
+          <AccountSection me={me} />
+
+          <p className="label-caps pt-4">{t('settings.view.groups.integrations')}</p>
           <IntegrationsSection />
-          <LlmSection />
-          <NotificationsSection />
           <ShoesSection />
-          <PasskeysSection />
-          <RecoverySection />
           <McpSection />
           <BackupSection />
           <ImportSection />
-          <AccountSection me={me} />
+
+          <p className="label-caps pt-4">{t('settings.view.groups.security')}</p>
+          <PasskeysSection />
+          <RecoverySection />
+
+          <p className="label-caps pt-4">{t('settings.view.groups.automations')}</p>
+          <NotificationsSection />
+          <LlmSection />
+
           <VersionFooter />
         </div>
       </div>
+
+      <Dialog open={allOpen} onClose={() => setAllOpen(false)} title={t('settings.view.sectionsTitle')} size="lg">
+        <div className="space-y-4">
+          {GROUPS.map((group) => (
+            <section key={group.id}>
+              <p className="label-caps mb-2">{group.label}</p>
+              <ul className="grid gap-1 sm:grid-cols-2">
+                {SECTIONS.filter((s) => s.group === group.id).map((s) => (
+                  <li key={s.id}>
+                    <a href={`#${s.id}`} onClick={() => setAllOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-ink-2 hover:bg-track hover:text-ink">
+                      <s.icon className="size-4 flex-none text-ink-3" aria-hidden="true" />
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </Dialog>
     </div>
   )
 }

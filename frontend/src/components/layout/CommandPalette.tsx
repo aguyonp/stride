@@ -289,6 +289,21 @@ export function CommandPalette({ me }: { me: Me }) {
       },
     ]
 
+    const settingsSections = ['profil', 'apparence', 'compte', 'integrations', 'chaussures', 'mcp', 'sauvegarde', 'import', 'passkeys', 'recovery', 'notifications', 'ia'] as const
+    for (const id of settingsSections) {
+      const label = t(`settings.view.sections.${id}`)
+      navItems.push({
+        id: `nav-settings-${id}`,
+        group: 'nav',
+        label,
+        subtitle: t('layout.command.navSettings.goTo'),
+        keywords: `${label} ${t('layout.command.navSettings.keywords')}`,
+        icon: Settings,
+        meta: `/settings#${id}`,
+        onSelect: () => navigate(`/settings#${id}`),
+      })
+    }
+
     if (me.role === 'admin') {
       navItems.push({
         id: 'nav-admin',
@@ -300,6 +315,20 @@ export function CommandPalette({ me }: { me: Me }) {
         meta: '/admin',
         onSelect: () => navigate('/admin'),
       })
+      const adminTabs = ['overview', 'users', 'jobs', 'invitations', 'shares', 'feedback', 'providers', 'mcp', 'system', 'logs', 'maintenance', 'backups'] as const
+      for (const id of adminTabs) {
+        const label = t(`admin.common.tabs.${id}`)
+        navItems.push({
+          id: `nav-admin-${id}`,
+          group: 'nav',
+          label,
+          subtitle: t('layout.command.navAdmin.goTo'),
+          keywords: `${label} ${t('layout.command.navAdmin.keywords')}`,
+          icon: ShieldCheck,
+          meta: `/admin?tab=${id}`,
+          onSelect: () => navigate(`/admin?tab=${id}`),
+        })
+      }
     }
 
     return [...actions, ...navItems]

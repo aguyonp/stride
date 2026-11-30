@@ -1,5 +1,6 @@
 // ActivityView / DayView builders from the simulated catalogue and the mock user data.
 
+import { mockText } from './text'
 import type {
   ActivitySummary,
   ActivityView,
@@ -441,9 +442,9 @@ function recoveryAlerts(rec: RecoveryWithReadiness | null, p: AthleteProfile): A
 function painAlerts(n: ActivityView['notes'], p: AthleteProfile, labels: { during: string; nextMorning: string }): Alert[] {
   const out: Alert[] = []
   if (p.focusArea === 'none') return out
-  if (n.painDuring !== null && n.painDuring >= 3) out.push({ level: n.painDuring >= 5 ? 'danger' : 'warn', code: 'PAIN_HIGH', title: 'Douleur pendant l’effort', message: `${labels.during} : ${fmtNumber(n.painDuring, 1, { trim: true })}/10 (seuil 3/10) : réduire volume et intensité.` })
+  if (n.painDuring !== null && n.painDuring >= 3) out.push({ level: n.painDuring >= 5 ? 'danger' : 'warn', code: 'PAIN_HIGH', title: mockText('Douleur pendant l’effort', 'Pain during effort'), message: `${labels.during} : ${fmtNumber(n.painDuring, 1, { trim: true })}/10 (seuil 3/10) : réduire volume et intensité.` })
   if (n.painNextMorning !== null && n.painDuring !== null && n.painNextMorning > n.painDuring)
-    out.push({ level: 'warn', code: 'PAIN_NEXT_MORNING', title: 'Douleur en hausse le lendemain', message: `${labels.nextMorning} ${fmtNumber(n.painNextMorning, 1, { trim: true })}/10 > pendant l’effort ${fmtNumber(n.painDuring, 1, { trim: true })}/10 : la charge n’a pas été tolérée.` })
+    out.push({ level: 'warn', code: 'PAIN_NEXT_MORNING', title: mockText('Douleur en hausse le lendemain', 'Next-morning pain increased'), message: `${labels.nextMorning} ${fmtNumber(n.painNextMorning, 1, { trim: true })}/10 > pendant l’effort ${fmtNumber(n.painDuring, 1, { trim: true })}/10 : la charge n’a pas été tolérée.` })
   return out
 }
 
@@ -458,7 +459,7 @@ function activityAlerts(it: CatalogItem, v: Omit<ActivityView, 'alerts'>, p: Ath
       else if (b.cadenceAvgSpm < t.cadenceTargetMin) out.push({ level: 'warn', code: 'CADENCE_LOW', title: 'Cadence sous la cible', message: `Cadence ${b.cadenceAvgSpm} spm sous la cible ${t.cadenceTargetMin}–${t.cadenceTargetMax} : raccourcir légèrement la foulée.` })
     }
     const drop = b.slope?.downhillCadenceDropSpm
-    if (injury && drop != null && drop > t.downhillCadenceDropSpm) out.push({ level: 'warn', code: 'DOWNHILL_CADENCE_DROP', title: 'Cadence qui chute en descente', message: `−${drop} spm en descente vs plat (seuil ${t.downhillCadenceDropSpm}) : foulée allongée et freinage marqué.` })
+    if (injury && drop != null && drop > t.downhillCadenceDropSpm) out.push({ level: 'warn', code: 'DOWNHILL_CADENCE_DROP', title: mockText('Cadence qui chute en descente', 'Cadence drops on descents'), message: `−${drop} spm downhill vs flat (threshold ${t.downhillCadenceDropSpm}): longer stride and marked braking.` })
     const fd = b.fatigueDrift
     if (fd?.gctDeltaPct != null && fd.gctDeltaPct > t.gctDriftMaxPct)
       out.push({ level: fd.gctDeltaPct > t.gctDriftMaxPct * 2 ? 'danger' : 'warn', code: 'GCT_DRIFT', title: 'Dérive du temps de contact', message: `GCT +${fmtNumber(fd.gctDeltaPct, 1)} % entre le début et la fin (seuil ${t.gctDriftMaxPct} %) : fatigue neuromusculaire.` })
@@ -469,9 +470,9 @@ function activityAlerts(it: CatalogItem, v: Omit<ActivityView, 'alerts'>, p: Ath
     else if (gb.alert === 'warn' || gb.alert === 'danger') out.push({ level: gb.alert, code: 'GCT_BALANCE', title: 'Asymétrie d’appui', message: `Écart G/D ${fmtNumber(gb.gapPct, 1)} pt (> ${fmtNumber(t.gctBalanceGapPct, 1)}) : contact plus court à ${gb.weakerSide === 'left' ? 'gauche' : 'droite'}.` })
   }
   const loss = v.load.elevLossM
-  if (injury && it.isRunning && loss !== null && loss > t.descentMaxM) out.push({ level: loss > t.descentMaxM * 2 ? 'danger' : 'warn', code: 'DESCENT_HIGH', title: 'Descente importante', message: `D− de ${loss} m > ${t.descentMaxM} m : charge excentrique accrue.` })
+  if (injury && it.isRunning && loss !== null && loss > t.descentMaxM) out.push({ level: loss > t.descentMaxM * 2 ? 'danger' : 'warn', code: 'DESCENT_HIGH', title: mockText('Descente importante', 'Significant descent'), message: `D− of ${loss} m > ${t.descentMaxM} m: increased eccentric load.` })
   const fl = v.crossLoad.floors.prevDayUp
-  if (injury && fl !== null && fl > t.floorsPrevDayMax) out.push({ level: 'warn', code: 'FLOORS_HIGH', title: 'Beaucoup d’étages la veille', message: `${fl} étages montés à J-1 (> ${t.floorsPrevDayMax}) : charge cumulée avant la séance.` })
+  if (injury && fl !== null && fl > t.floorsPrevDayMax) out.push({ level: 'warn', code: 'FLOORS_HIGH', title: mockText('Beaucoup d’étages la veille', 'Many floors climbed the day before'), message: `${fl} floors climbed the day before (> ${t.floorsPrevDayMax}): cumulative load before the session.` })
   const lr = v.load.loadRatio
   if (lr?.ratio != null && lr.ratio > t.loadRatioMax) out.push({ level: lr.ratio > 1.5 ? 'danger' : 'warn', code: 'LOAD_RATIO', title: 'Charge en hausse rapide', message: `Ratio aigu/chronique ${fmtNumber(lr.ratio, 2)} > ${fmtNumber(t.loadRatioMax, 1)} : montée de charge rapide.` })
   if (v.plan?.status === 'partial') out.push({ level: 'warn', code: 'PLAN_DEVIATION', title: 'Écart avec la séance prévue', message: v.plan.summary })
