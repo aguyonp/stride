@@ -1,5 +1,4 @@
 import {
-  ChevronRight,
   DatabaseBackup,
   Gauge,
   LayoutDashboard,
@@ -8,13 +7,14 @@ import {
   MailPlus,
   MessageSquareText,
   ScrollText,
+  Server,
   SlidersHorizontal,
   type LucideIcon,
   Users,
   Webhook,
   Wrench,
 } from 'lucide-react'
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAdminOverview } from '../../api/queries'
 import type { AdminOverview, Me } from '../../api/types'
 import { PageHeader } from '../../components/ui/Misc'
@@ -81,11 +81,14 @@ function tabCount(tab: AdminTab, ov: AdminOverview | undefined): { n: number; to
 
 const COUNT_TONE = { accent: 'bg-accent text-on-accent', warn: 'bg-warn/20 text-warn', muted: 'bg-track text-ink-3' }
 const DOT_TONE = { ok: 'bg-ok', info: 'bg-ok', warn: 'bg-warn', danger: 'bg-danger' }
+const GROUP_ICONS: Record<AdminGroup, LucideIcon> = { pilotage: LayoutDashboard, shares: Link2, server: Server }
+const groupForTab = (value: AdminTab): AdminGroup => TABS.find((tb) => tb.value === value)?.group ?? 'pilotage'
 
 export default function AdminView({ me }: { me: Me }) {
   useDocumentTitle(t('admin.common.title'))
   const overview = useAdminOverview()
   const [tab, setTabState] = useState<AdminTab>(initialTab)
+  const [group, setGroup] = useState<AdminGroup>(() => groupForTab(initialTab()))
   const navRef = useRef<HTMLElement>(null)
   const setTab = (t: AdminTab) => {
     setTabState(t)
@@ -93,6 +96,7 @@ export default function AdminView({ me }: { me: Me }) {
     sp.set('tab', t)
     window.history.replaceState(window.history.state, '', `${window.location.pathname}?${sp.toString()}`)
   }
+  useEffect(() => setGroup(groupForTab(tab)), [tab])
   // Keep the current tab visible in the scrollable row (again once counts widen the chips).
   const loaded = overview.isSuccess
   useEffect(() => {
@@ -103,53 +107,59 @@ export default function AdminView({ me }: { me: Me }) {
   return (
     <div>
       <PageHeader title={t('admin.common.title')} subtitle={t('admin.common.subtitle')} />
-      <div className="relative mb-5">
-        <nav ref={navRef} aria-label={t('admin.common.sections')} className="scroll-thin -mx-4 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6">
-          <ul className="flex w-max items-center gap-2">
-            {GROUPS.map((group, gi) => (
-              <Fragment key={group.id}>
-                <li aria-hidden="true" className={cn('label-caps whitespace-nowrap px-1 text-ink-3', gi === 0 && 'pl-0')}>{group.label}</li>
-                {TABS.filter((tb) => tb.group === group.id).map((tb) => {
-                  const on = tab === tb.value
-                  const count = tabCount(tb.value, overview.data)
-                  return (
-                    <li key={tb.value}>
-                      <button
-                        type="button"
-                        aria-current={on ? 'page' : undefined}
-                        onClick={() => setTab(tb.value)}
-                        className={cn('chip relative h-9 border px-3 transition-colors', on ? 'border-accent/50 bg-accent/15 text-ink' : 'border-line bg-track/60 text-ink-2 hover:text-ink')}
-                      >
-                        <tb.icon className={cn('size-3.5', on ? 'text-accent' : 'text-ink-3')} aria-hidden="true" />
-                        {tb.label}
-                        {tb.value === 'overview' && level && level !== 'ok' && level !== 'info' && (
-                          <span className={cn('size-2 rounded-full', DOT_TONE[level])} role="img" aria-label={level === 'danger' ? t('admin.common.incident') : t('admin.common.watch')} />
-                        )}
-                        {count && (
-                          <span className={cn('num grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-semibold', COUNT_TONE[count.tone])}>
-                            {count.n}
-                            <span className="sr-only"> {count.label}</span>
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  )
-                })}
-              </Fragment>
-            ))}
-          </ul>
-        </nav>
-        <button
-          type="button"
-          aria-label={t('admin.common.moreTabs')}
-          title={t('admin.common.moreTabs')}
-          onClick={() => navRef.current?.scrollTo({ left: navRef.current.scrollWidth, behavior: 'smooth' })}
-          style={{ right: 24 }}
-          className="absolute top-0 grid h-9 w-9 place-items-center rounded-xl border border-line bg-card/95 text-ink-2 shadow-sm hover:text-ink"
-        >
-          <ChevronRight className="size-4" aria-hidden="true" />
-        </button>
-      </div>
+      <nav ref={navRef} aria-label={t('admin.common.sections')} className="-mx-4 mb-5 px-4 sm:-mx-6 sm:px-6">
+        <ul className="flex flex-wrap items-center gap-2">
+          {GROUPS.map((g) => {
+            const Icon = GROUP_ICONS[g.id]
+            const active = group === g.id
+            return (
+              <li key={g.id}>
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setGroup(g.id)
+                    const first = TABS.find((tb) => tb.group === g.id)
+                    if (first && first.value !== tab) setTab(first.value)
+                  }}
+                  className={cn('chip h-9 border px-3 transition-colors', active ? 'border-accent/50 bg-accent/15 text-ink' : 'border-line bg-track/60 text-ink-2 hover:text-ink')}
+                >
+                  <Icon className={cn('size-3.5', active ? 'text-accent' : 'text-ink-3')} aria-hidden="true" />
+                  {g.label}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        <ul className="scroll-thin mt-2 flex w-max max-w-full gap-2 overflow-x-auto pb-1">
+          {TABS.filter((tb) => tb.group === group).map((tb) => {
+            const on = tab === tb.value
+            const count = tabCount(tb.value, overview.data)
+            return (
+              <li key={tb.value}>
+                <button
+                  type="button"
+                  aria-current={on ? 'page' : undefined}
+                  onClick={() => setTab(tb.value)}
+                  className={cn('chip relative h-9 border px-3 transition-colors', on ? 'border-accent/50 bg-accent/15 text-ink' : 'border-line bg-track/60 text-ink-2 hover:text-ink')}
+                >
+                  <tb.icon className={cn('size-3.5', on ? 'text-accent' : 'text-ink-3')} aria-hidden="true" />
+                  {tb.label}
+                  {tb.value === 'overview' && level && level !== 'ok' && level !== 'info' && (
+                    <span className={cn('size-2 rounded-full', DOT_TONE[level])} role="img" aria-label={level === 'danger' ? t('admin.common.incident') : t('admin.common.watch')} />
+                  )}
+                  {count && (
+                    <span className={cn('num grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-semibold', COUNT_TONE[count.tone])}>
+                      {count.n}
+                      <span className="sr-only"> {count.label}</span>
+                    </span>
+                  )}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
       <div className="min-w-0">
         {tab === 'overview' && <OverviewPanel query={overview} onNavigate={setTab} />}
         {tab === 'users' && <UsersPanel me={me} />}

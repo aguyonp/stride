@@ -1165,7 +1165,7 @@ The five top-level destinations (Dashboard, Planning, Health & fitness, AI Coach
 ### 27.2 Grouped secondary navigation
 
 - `SettingsView.tsx` groups its 12 sections into four labelled groups: Account & profile, Integrations & data, Security, Automations. Desktop shows group headers in the sticky sidebar; mobile keeps the horizontal chips but separates groups and adds a **View all** sheet listing every section. All `/settings#…` deep links remain valid.
-- `AdminView.tsx` groups its 12 tabs into Operations, Shares & feedback, and Server. Group labels are visual separators, not clickable destinations; a right-edge scroll affordance reveals the tabs that were previously cut off. All `?tab=` deep links remain valid.
+- `AdminView.tsx` uses three compact group buttons — Operations, Shares & feedback, Server — and shows only the active group's tabs. This replaces the long single horizontal row and avoids overlapping chips. Switching group selects its first tab; all 12 tabs stay reachable in two clicks and every `?tab=` deep link remains valid.
 - `CommandPalette.tsx` adds navigation entries for all Settings sections and, for admins, all Admin tabs. Search matches the localized section label and the existing navigation keywords.
 - `PlanView.tsx` groups **Generate** and **Disruption** under an explicit **Planning assistant** menu. **Plan a session** stays the primary action, and both generative functions remain visible as labelled menu items.
 

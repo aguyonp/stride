@@ -32,17 +32,25 @@ test('Mobile View all sheet lists the same sections', async ({ page }) => {
   await expect(page).toHaveURL(/#passkeys$/)
 })
 
-test('Admin groups tabs and reveals the overflow', async ({ page }) => {
+test('Admin groups tabs without lengthening the tab row', async ({ page }) => {
   await page.goto('/admin?tab=overview')
   const nav = page.getByRole('navigation', { name: 'Administration sections' })
-  for (const group of ['Operations', 'Shares & feedback', 'Server']) {
-    await expect(nav.getByText(group, { exact: true })).toBeVisible()
+  const groups: Record<string, string[]> = {
+    Operations: ['Overview', 'Users', 'Jobs', 'Invitations'],
+    'Shares & feedback': ['Shares', 'Feedback'],
+    Server: ['Providers', 'MCP', 'Instance', 'Logs', 'Maintenance', 'Backups & S3'],
   }
-  for (const label of ['Overview', 'Users', 'Jobs', 'Shares', 'Feedback', 'Invitations', 'Providers', 'MCP', 'Instance', 'Logs', 'Maintenance', 'Backups & S3']) {
-    await expect(nav.locator('button').filter({ hasText: label })).toBeVisible()
+  for (const [group, labels] of Object.entries(groups)) {
+    await nav.getByRole('button', { name: group, exact: true }).click()
+    for (const label of labels) {
+      await expect(nav.locator('ul').last().locator('button').filter({ hasText: label })).toBeVisible()
+    }
+    const boxes = await nav.locator('ul').last().locator('button').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i].left).toBeGreaterThanOrEqual(boxes[i - 1].right - 1)
+    }
   }
-  await page.getByRole('button', { name: 'See more administration sections' }).click()
-  await expect(nav.locator('button').filter({ hasText: 'Backups & S3' })).toBeInViewport()
+  await expect(nav.getByRole('button', { name: 'Operations', exact: true })).toHaveAttribute('aria-pressed', 'false')
 })
 
 test('Command palette navigates directly to grouped destinations', async ({ page }) => {
