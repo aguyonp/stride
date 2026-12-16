@@ -662,6 +662,7 @@ export interface ActivityNotes {
   shoe: Shoe | null
   tags: string[]
   note: string
+  feedbackStatus?: string
   updatedAt: string | null
   shoeAuto?: boolean
 }
@@ -785,12 +786,20 @@ export interface DailyCheckin {
   trainingReadiness: number | null
   readinessStatus: string | null
   note: string
+  moment?: string
+  fatigue?: number | null
+  sleepQuality?: number | null
+  hiddenLoad?: string[]
   updatedAt: string
 }
 export interface DailyCheckinInput {
   trainingReadiness?: number | null
   readinessStatus?: string | null
   note?: string
+  moment?: string
+  fatigue?: number | null
+  sleepQuality?: number | null
+  hiddenLoad?: string[]
 }
 export interface DayView {
   date: string

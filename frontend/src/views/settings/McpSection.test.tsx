@@ -100,7 +100,7 @@ describe('McpSection', () => {
     })
   })
 
-  it('lists the 14 functions and offers a paste-ready setup message with the real endpoint', async () => {
+  it('lists the 26 functions and offers a paste-ready setup message with the real endpoint', async () => {
     const state: McpState = {
       status: { enabled: true, hasToken: false, tokenPrefix: '', createdAt: null, lastUsedAt: null, quota: { tokenLimit: 100, tokenWindow: 10, ipLimit: 200, ipWindow: 10 } },
       calls: [],
@@ -116,10 +116,10 @@ describe('McpSection', () => {
       expect(toolsBtn?.getAttribute('aria-expanded')).toBe('true')
       expect(mounted!.container.querySelector('#mcp-tools')?.hasAttribute('hidden')).toBe(false)
       expect(mounted!.container.textContent).toContain('Fonctions disponibles')
-      expect(mounted!.container.textContent).toContain('Lecture (7)')
-      expect(mounted!.container.textContent).toContain('Écriture (6)')
+      expect(mounted!.container.textContent).toContain('Lecture (14)')
+      expect(mounted!.container.textContent).toContain('Écriture (11)')
       expect(mounted!.container.textContent).toContain('Synchronisation (1)')
-      for (const name of ['planning', 'day', 'activities', 'activity', 'health', 'cycles', 'profile', 'platform_sync', 'plan_create', 'plan_update', 'plan_delete', 'event_create', 'event_update', 'event_delete']) {
+      for (const name of ['planning', 'day', 'activities', 'activity', 'health', 'cycles', 'profile', 'rehab_status', 'equipment_list', 'session_review', 'trend', 'changes_since', 'weekly_review', 'plan_adjust_preview', 'platform_sync', 'plan_create', 'plan_update', 'plan_delete', 'event_create', 'event_update', 'event_delete', 'checkin_log', 'session_feedback', 'constraint_log', 'activity_equipment_set', 'plan_adjust_apply']) {
         expect(mounted!.container.textContent).toContain(name)
       }
     })

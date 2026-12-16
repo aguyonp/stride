@@ -407,6 +407,10 @@ func TestMCPProtocol(t *testing.T) {
 		"cycles": true, "profile": true, "platform_sync": true,
 		"plan_create": true, "plan_update": true, "plan_delete": true,
 		"event_create": true, "event_update": true, "event_delete": true,
+		"rehab_status": true, "equipment_list": true, "session_review": true, "trend": true,
+		"changes_since": true, "weekly_review": true, "checkin_log": true, "session_feedback": true,
+		"constraint_log": true, "activity_equipment_set": true,
+		"plan_adjust_preview": true, "plan_adjust_apply": true,
 	}
 	if len(tools.Tools) != len(want) {
 		t.Fatalf("tool count: %d", len(tools.Tools))

@@ -15,19 +15,25 @@ import { Toggle } from '../../components/ui/Toggle'
 import { ErrorView } from '../StateViews'
 import { Section } from './Section'
 
-const READ_TOOLS = ['planning', 'day', 'activities', 'activity', 'health', 'cycles', 'profile'] as const
-const WRITE_TOOLS = ['plan_create', 'plan_update', 'plan_delete', 'event_create', 'event_update', 'event_delete'] as const
+const READ_TOOLS = [
+  'planning', 'day', 'activities', 'activity', 'health', 'cycles', 'profile',
+  'rehab_status', 'equipment_list', 'session_review', 'trend', 'changes_since', 'weekly_review', 'plan_adjust_preview',
+] as const
+const WRITE_TOOLS = [
+  'plan_create', 'plan_update', 'plan_delete', 'event_create', 'event_update', 'event_delete',
+  'checkin_log', 'session_feedback', 'constraint_log', 'activity_equipment_set', 'plan_adjust_apply',
+] as const
 const SYNC_TOOLS = ['platform_sync'] as const
 
-/** The 14 MCP tools (7 read / 6 write / 1 sync) as a compact inline reference list, expanded in place. */
+/** The 26 MCP tools (14 read / 11 write / 1 sync) as a compact inline reference list, expanded in place. */
 function ToolsList({ hidden }: { hidden: boolean }) {
   const group = (titleKey: 'settings.mcp.toolsRead' | 'settings.mcp.toolsWrite' | 'settings.mcp.toolsSync', prefix: 'read' | 'write' | 'sync', names: readonly string[]) => (
     <div>
       <p className="mb-1.5 text-xs font-semibold tracking-wide text-ink-3 uppercase">{t(titleKey, { count: names.length })}</p>
       <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
         {names.map((n) => (
-          <li key={n} className="flex items-baseline gap-2 text-xs">
-            <code className="num w-28 flex-none text-ink">{n}</code>
+          <li key={n} className="flex flex-col gap-0.5 text-xs sm:flex-row sm:items-baseline sm:gap-2">
+            <code className="num w-auto flex-none text-ink sm:w-44">{n}</code>
             <span className="min-w-0 text-ink-2">{tDyn(`settings.mcp.tools.${prefix}.${n}`)}</span>
           </li>
         ))}
