@@ -130,6 +130,7 @@ Rules: the very first registered user needs no invitation and becomes `admin`. A
 | `GET /api/activities/{id}/report?include=…` | → `text/markdown; charset=utf-8` (§6) |
 | `PUT /api/activities/{id}/notes` | `ActivityNotesInput` → `ActivityNotes` |
 | `GET /api/days/{date}` | `date` or `today` → `DayView` |
+| `GET /api/days/{date}/rehab` | `date` or `today` → `RehabStatus` (same service as the MCP `rehab_status` tool, §31) |
 | `GET /api/days/{date}/report?include=…` | → markdown (§6.3) |
 | `PUT /api/days/{date}/checkin` | `{trainingReadiness?: number\|null, readinessStatus?: string\|null, note?: string}` → `DailyCheckin` |
 | `GET /api/profile` · `PUT /api/profile` | `AthleteProfile` |
@@ -1277,3 +1278,31 @@ The MCP server now exposes the existing daily-assistance capabilities through th
 ### 30.4 Rollback
 
 The schema change is additive. To roll back safely: redeploy the previous image (`4.10.1`, tag `latest` or `4.10.1`), confirm `/version`; keep migration `00018` applied (old code ignores the extra columns). If a full schema rollback is required, take a backup/snapshot first, stop the service, run the down migration (`00018_assist_tools.down.sql`) and restart. The new MCP tools disappear with the old image while all existing tools (`platform_sync`, `day`, `planning`, …) keep their previous behavior.
+
+
+## 31. 4.12.0 — Today rehab summary
+
+The Today card now shows a compact read-only **Rééducation / Rehab** block for athletes with a tracked focus area (or structured rehab data): structured check-in (moment, fatigue, sleep quality, hidden load), today’s tracked pain and the day’s session feedback.
+
+### 31.1 Reuse and minimal extension
+
+- `GET /api/days/{date}/rehab` is a thin HTTP adapter over the existing `Services.RehabStatus` aggregation (§30); there is no new calculation, storage or model.
+- The block reuses existing `DailyCheckin`, `BodyStressEntry`, `PlannedSession` feedback, `ActivityNotes`, `MatchBadge`, body-zone labels and i18n conventions.
+- No new table, migration, screen or route: only `TodayCard` and the new `RehabSummary` component; the REST API, MCP tool and UI read the same domain data.
+
+### 31.2 Behaviour
+
+- The block appears when `health.focusArea` is not `none`, or when the day has a structured check-in, tracked pain or session feedback; otherwise it stays hidden.
+- Check-in values are read from the existing daily check-in; pain is the highest-scoring tracked-zone entry dated the selected day; session feedback uses the matched activity notes or the planned-session feedback, with the existing `done/partial/missed/extra` labels.
+- Mobile stacks the three columns; desktop keeps them side by side in the Today card.
+
+### 31.3 Tests
+
+- `RehabSummary.test.tsx`: structured check-in, pain and session feedback rendering, planned-only feedback and hidden-when-empty behaviour.
+- `today-rehab.spec.ts`: browser smoke on the Today card (expanded week section), asserting the three rehab columns and feedback labels.
+- Domain API test covers `GET /api/days/today/rehab` and invalid dates; existing suites remain green.
+- `lint:i18n` covers the new French and English strings; architecture diagram unchanged.
+
+### 31.4 Rollback
+
+Revert the UI component/endpoint release (`4.11.0` image) — no schema or data migration was added by this feature. The existing MCP `rehab_status` tool and all previous Today content remain unchanged.

@@ -531,6 +531,13 @@ func TestDomainEndToEnd(t *testing.T) {
 	if code, md := e.do(1, "GET", "/api/days/"+e.fx.day(-1)+"/report", nil, nil); code != 200 || !strings.Contains(md, "BILAN SANTÉ & CHARGE QUOTIDIENNE") {
 		t.Errorf("day report: %d %s", code, md)
 	}
+	var rehab m
+	if code, body := e.do(1, "GET", "/api/days/today/rehab", nil, &rehab); code != 200 || rehab["checkin"] == nil || rehab["health"] == nil || rehab["date"] != e.fx.day(0) {
+		t.Errorf("day rehab: %d %s", code, body)
+	}
+	if code, _ := e.do(1, "GET", "/api/days/not-a-date/rehab", nil, nil); code != 400 {
+		t.Errorf("invalid day rehab date: %d", code)
+	}
 	// §15.2: Accept-Language picks the report language unless the profile sets one.
 	e.acceptLanguage = "en-GB,en;q=0.9"
 	if code, md := e.do(1, "GET", "/api/days/"+e.fx.day(-1)+"/report", nil, nil); code != 200 || !strings.HasPrefix(md, "> **SYSTEM DIRECTIVE FOR THE AI:**") ||

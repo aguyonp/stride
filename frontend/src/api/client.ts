@@ -58,6 +58,7 @@ import type {
   DailyCheckin,
   DailyCheckinInput,
   DayView,
+  RehabStatus,
   ErrorCode,
   FocusPreset,
   Goal,
@@ -324,6 +325,7 @@ export const api = {
   saveNotes: (id: number, body: ActivityNotesInput) => json<ActivityNotes>(`/api/activities/${id}/notes`, { method: 'PUT', body }),
 
   day: (date: string) => json<DayView>(`/api/days/${date}`),
+  dayRehab: (date: string) => json<RehabStatus>(`/api/days/${date}/rehab`),
   dayReport: (date: string, include: IncludeKey[]) => text(`/api/days/${date}/report${qs({ include: includeParam(include) })}`),
   saveCheckin: (date: string, body: DailyCheckinInput) => json<DailyCheckin>(`/api/days/${date}/checkin`, { method: 'PUT', body }),
 

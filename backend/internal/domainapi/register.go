@@ -80,6 +80,7 @@ func Register(mux *http.ServeMux, d Deps) {
 	user("GET /api/activities/{id}/report", a.activityReport)
 	user("PUT /api/activities/{id}/notes", a.putNotes)
 	user("GET /api/days/{date}", a.day)
+	user("GET /api/days/{date}/rehab", a.dayRehab)
 	user("GET /api/days/{date}/report", a.dayReport)
 	user("PUT /api/days/{date}/checkin", a.putCheckin)
 
@@ -441,6 +442,15 @@ func (a *api) day(w http.ResponseWriter, r *http.Request) {
 	a.withUser(w, r, func(uid int64) {
 		if d, ok := a.date(w, r, uid); ok {
 			v, err := a.s.DayView(r.Context(), uid, d)
+			a.reply(w, r, v, err)
+		}
+	})
+}
+
+func (a *api) dayRehab(w http.ResponseWriter, r *http.Request) {
+	a.withUser(w, r, func(uid int64) {
+		if d, ok := a.date(w, r, uid); ok {
+			v, err := a.s.RehabStatus(r.Context(), uid, d)
 			a.reply(w, r, v, err)
 		}
 	})
