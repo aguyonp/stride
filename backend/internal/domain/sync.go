@@ -193,7 +193,7 @@ func (s *Services) runSyncWithProgress(ctx context.Context, uid int64, morning b
 			if morning {
 				wellFrom = analysis.DateAdd(today, -6)
 			}
-			wr := s.wellness(ctx, uid, p, wellFrom, today, []string{analysis.DateAdd(today, -1), today}, &fresh{})
+			wr := s.wellness(ctx, uid, p, wellFrom, today, []string{analysis.DateAdd(today, -1), today}, &fresh{}, true)
 			for _, w := range wr.warnings {
 				s.log.Warn("⚠️ "+w, "user", uid)
 			}

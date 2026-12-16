@@ -284,7 +284,7 @@ func (s *Services) MultiExport(ctx context.Context, uid int64, ids []int64, week
 		return m.Alerts[i].Alert.Code < m.Alerts[j].Alert.Code
 	})
 
-	wr := s.wellness(ctx, uid, p, from, to, nil, fr)
+	wr := s.wellness(ctx, uid, p, from, to, nil, fr, false)
 	for ws := weekStart(from); ws <= to; ws = analysis.DateAdd(ws, 7) {
 		we := analysis.DateAdd(ws, 6)
 		if we > to {
