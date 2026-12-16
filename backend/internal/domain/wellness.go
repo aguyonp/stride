@@ -33,7 +33,9 @@ type wellnessResult struct {
 
 // wellness loads per-day Garmin wellness for [from, to] (range kinds) plus the user summary of
 // userDays. Final days come from SQLite, recent days from the cache (10 min), the rest is fetched.
-func (s *Services) wellness(ctx context.Context, uid int64, p athlete.Profile, from, to string, userDays []string, fr *fresh) *wellnessResult {
+// refresh bypasses the recent-day cache (used by the platform sync so its timestamp proves the
+// sync) while keeping the cached payload as a fallback if the provider call fails.
+func (s *Services) wellness(ctx context.Context, uid int64, p athlete.Profile, from, to string, userDays []string, fr *fresh, refresh bool) *wellnessResult {
 	res := &wellnessResult{w: analysis.NewWellness(to)}
 	today := s.today(p)
 	if to > today {
@@ -52,7 +54,7 @@ func (s *Services) wellness(ctx context.Context, uid int64, p athlete.Profile, f
 	payloads := map[string]map[string][]byte{}
 	for _, kind := range []string{"sleep", "hrv", "daily_summary"} {
 		days := analysis.DateRange(from, to)
-		got, err := s.wellnessKind(ctx, uid, g, kind, days, today, fr)
+		got, err := s.wellnessKind(ctx, uid, g, kind, days, today, fr, refresh)
 		if err != nil {
 			res.warnings = append(res.warnings, fmt.Sprintf("%s indisponible (%s)", wellnessLabels[kind], errText(err)))
 		}
@@ -65,7 +67,7 @@ func (s *Services) wellness(ctx context.Context, uid int64, p athlete.Profile, f
 		}
 	}
 	if len(ud) > 0 {
-		got, err := s.wellnessKind(ctx, uid, g, "user_summary", ud, today, fr)
+		got, err := s.wellnessKind(ctx, uid, g, "user_summary", ud, today, fr, refresh)
 		if err != nil {
 			res.warnings = append(res.warnings, fmt.Sprintf("%s indisponible (%s)", wellnessLabels["user_summary"], errText(err)))
 		}
@@ -114,7 +116,7 @@ func isFinalDay(d, today string, hasData bool) bool {
 	return d < analysis.DateAdd(today, -1) && (hasData || d < analysis.DateAdd(today, -7))
 }
 
-func (s *Services) wellnessKind(ctx context.Context, uid int64, g *garmin.Client, kind string, days []string, today string, fr *fresh) (map[string][]byte, error) {
+func (s *Services) wellnessKind(ctx context.Context, uid int64, g *garmin.Client, kind string, days []string, today string, fr *fresh, refresh bool) (map[string][]byte, error) {
 	out := map[string][]byte{}
 	if len(days) == 0 {
 		return out, nil
@@ -139,6 +141,8 @@ func (s *Services) wellnessKind(ctx context.Context, uid int64, g *garmin.Client
 	}
 	rows.Close()
 	var missing []string
+	fallback := map[string][]byte{}
+	fallbackAt := map[string]int64{}
 	for _, d := range days {
 		if _, ok := out[d]; ok {
 			continue
@@ -147,12 +151,16 @@ func (s *Services) wellnessKind(ctx context.Context, uid int64, g *garmin.Client
 			var env wellEnvelope
 			if json.Unmarshal(raw, &env) == nil {
 				if len(env.D) > 0 && string(env.D) != "null" {
-					out[d] = env.D
+					fallback[d] = env.D
 				} else {
-					out[d] = nil
+					fallback[d] = nil
 				}
-				fr.mark(lvCache, time.Unix(env.T, 0))
-				continue
+				fallbackAt[d] = env.T
+				if !refresh {
+					out[d] = fallback[d]
+					fr.mark(lvCache, time.Unix(env.T, 0))
+					continue
+				}
 			}
 		}
 		missing = append(missing, d)
@@ -162,6 +170,13 @@ func (s *Services) wellnessKind(ctx context.Context, uid int64, g *garmin.Client
 	}
 	fetched, err := s.fetchWellness(ctx, g, kind, missing)
 	if err != nil {
+		// Keep the previous cache when a forced refresh cannot reach the provider.
+		for _, d := range missing {
+			if raw, ok := fallback[d]; ok || fallbackAt[d] > 0 {
+				out[d] = raw
+				fr.mark(lvCache, time.Unix(fallbackAt[d], 0))
+			}
+		}
 		return out, providerErr(pGarmin, err)
 	}
 	fr.mark(lvLive, s.now())

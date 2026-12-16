@@ -365,7 +365,7 @@ func (s *Services) ActivityView(ctx context.Context, uid, id int64) (*view.Activ
 		return nil, err
 	}
 	loads, loadByDay := loadsOf(rows)
-	wr := s.wellness(ctx, uid, p, analysis.DateAdd(date, -6), date, []string{analysis.DateAdd(date, -1), date}, fr)
+	wr := s.wellness(ctx, uid, p, analysis.DateAdd(date, -6), date, []string{analysis.DateAdd(date, -1), date}, fr, false)
 	wr.w.Loads = loadByDay
 	checkin, err := r.Checkin(ctx, uid, date)
 	if err != nil {
@@ -489,7 +489,7 @@ func (s *Services) DayView(ctx context.Context, uid int64, date string) (*view.D
 		fr.mark(lvDB, time.Unix(x.UpdatedAt, 0))
 	}
 	loads, loadByDay := loadsOf(rows)
-	wr := s.wellness(ctx, uid, p, analysis.DateAdd(date, -6), date, []string{analysis.DateAdd(date, -1), date}, fr)
+	wr := s.wellness(ctx, uid, p, analysis.DateAdd(date, -6), date, []string{analysis.DateAdd(date, -1), date}, fr, false)
 	wr.w.Loads = loadByDay
 	checkin, err := r.Checkin(ctx, uid, date)
 	if err != nil {

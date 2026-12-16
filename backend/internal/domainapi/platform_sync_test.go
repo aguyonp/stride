@@ -24,8 +24,11 @@ func TestPlatformSyncFullLifecycle(t *testing.T) {
 	}
 	e.svc.Wait()
 
-	// Make the last platform sync older than the 15-minute freshness window.
-	stale := time.Now().Add(-20 * time.Minute).Unix()
+	// Move the clock forward so the refreshed cache timestamp is provably newer than the
+	// initial sync, then make the last platform sync older than the 15-minute window.
+	clock := time.Now().Add(time.Minute)
+	e.svc.Now = func() time.Time { return clock }
+	stale := clock.Add(-20 * time.Minute).Unix()
 	if _, err := e.st.DB.Exec(`UPDATE provider_connections SET last_sync_at = ? WHERE user_id = 1 AND provider = 'garmin'`, stale); err != nil {
 		t.Fatal(err)
 	}
@@ -37,7 +40,7 @@ func TestPlatformSyncFullLifecycle(t *testing.T) {
 	if res.Status != "synced" {
 		t.Fatalf("status = %q, want synced: %+v", res.Status, res)
 	}
-	today := time.Now().In(paris).Format("2006-01-02")
+	today := clock.In(paris).Format("2006-01-02")
 	if res.RecoveryDate != today {
 		t.Fatalf("recoveryDate = %q, want %q", res.RecoveryDate, today)
 	}
@@ -86,6 +89,16 @@ func TestPlatformSyncFullLifecycle(t *testing.T) {
 	}
 	if day.Date != res.RecoveryDate {
 		t.Fatalf("day view date = %q, want %q", day.Date, res.RecoveryDate)
+	}
+	// The global sync must also refresh the day's cached wellness so day.freshness.updatedAt
+	// follows the sync instead of staying on the previous cache entry.
+	syncAt, _ := time.Parse(time.RFC3339, res.Freshness.UpdatedAt)
+	dayAt, err := time.Parse(time.RFC3339, day.Freshness.UpdatedAt)
+	if err != nil {
+		t.Fatalf("day freshness timestamp %q: %v", day.Freshness.UpdatedAt, err)
+	}
+	if !dayAt.Equal(syncAt) {
+		t.Fatalf("day freshness = %s (%s), want sync time %s", day.Freshness.UpdatedAt, day.Freshness.Source, res.Freshness.UpdatedAt)
 	}
 }
 

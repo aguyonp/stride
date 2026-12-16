@@ -1218,3 +1218,24 @@ The MCP server could read Stride's cache, but a morning check had no way to trig
 - `internal/domainapi` (real SQLite store, fixture Garmin/Strava): stale cache → `synced` with advanced `updatedAt` and today's `recoveryDate`, second call → `already_fresh` and no new `sync.provider` job, `force` within 5 min → `rate_limited`, `day` returns the same day; a failing Garmin source → `error` with unchanged freshness; Garmin success + Strava failure → `partial` with explicit per-source statuses.
 - Frontend: `McpSection.test.tsx` lists the 14 functions including the Sync group; `lint:i18n` stays at 0 violations.
 
+---
+
+## 29. 4.10.1 — Day freshness follows the platform sync
+
+A morning check reported that after a successful `platform_sync` at 12:08:36, `day.freshness.updatedAt` stayed on the previous cache timestamp (12:03:26) on rereads until 12:09:43. The sync itself worked (provider `last_sync_at` advanced, no errors), but the day view kept serving the 10-minute wellness cache and reporting its creation time.
+
+### 29.1 Cause
+
+`runSyncWithProgress` called `wellness()` without bypassing the recent-day cache. When the last wellness fetch was under 10 minutes old, the sync did no Garmin wellness call, so the cache envelope timestamp (`wellnessKind` → `wellEnv.T`) remained the old one; `DayView` correctly reported that input timestamp. The platform sync result advanced while the day view did not.
+
+### 29.2 Fix
+
+- `wellness(..., refresh bool)` / `wellnessKind(..., refresh bool)`: the global sync passes `refresh: true`, so it ignores the recent-day cache while still reading it as a fallback. On a successful fetch, cache/DB timestamps are written with the sync time; if the provider call fails, the previous cache is restored and the error is reported as a wellness warning.
+- `DayView`, `ActivityView` and exports keep the cached fast path (`refresh: false`). No endpoint, schema or UI label changes; no new provider call is introduced on read paths.
+- Regression test: after an initial sync and a forward clock, a real `PlatformSync` must leave `day.freshness.updatedAt` equal to the sync freshness, not the initial cache time.
+
+### 29.3 Tests
+
+- `internal/domainapi`: `TestPlatformSyncFullLifecycle` now asserts the day freshness timestamp follows the sync.
+- Backend `go test -race -count=1 ./...`, `go vet ./...`, `gofmt -l .`, `gen_architecture.py --check` must be green; the release is deployed after the tag images are published.
+
