@@ -32,8 +32,8 @@ function ToolsList({ hidden }: { hidden: boolean }) {
       <p className="mb-1.5 text-xs font-semibold tracking-wide text-ink-3 uppercase">{t(titleKey, { count: names.length })}</p>
       <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
         {names.map((n) => (
-          <li key={n} className="flex items-baseline gap-2 text-xs">
-            <code className="num w-28 flex-none text-ink">{n}</code>
+          <li key={n} className="flex flex-col gap-0.5 text-xs sm:flex-row sm:items-baseline sm:gap-2">
+            <code className="num w-auto flex-none text-ink sm:w-44">{n}</code>
             <span className="min-w-0 text-ink-2">{tDyn(`settings.mcp.tools.${prefix}.${n}`)}</span>
           </li>
         ))}
