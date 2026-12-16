@@ -119,13 +119,14 @@ type CalendarEvent struct {
 	EndDate   string `json:"endDate"`
 	Severity  int    `json:"severity"`
 	Note      string `json:"note"`
+	Context   string `json:"context,omitempty"`
 	// PrescribedBy names the share link that created the event (physio/coach portal).
 	PrescribedBy *Prescriber `json:"prescribedBy"`
 }
 
 var (
 	EventKinds    = []string{"fatigue", "pain", "illness", "unavailable", "forced_rest"}
-	EventFields   = []string{"kind", "startDate", "endDate", "severity", "note"}
+	EventFields   = []string{"kind", "startDate", "endDate", "severity", "note", "context"}
 	EventReadOnly = []string{"id", "prescribedBy"}
 )
 
@@ -143,6 +144,7 @@ func (e CalendarEvent) Covers(date string) bool { return date >= e.StartDate && 
 
 func (e *CalendarEvent) Normalize() error {
 	e.Note = strings.TrimSpace(e.Note)
+	e.Context = strings.TrimSpace(e.Context)
 	if e.EndDate == "" {
 		e.EndDate = e.StartDate
 	}
@@ -161,17 +163,20 @@ func (e *CalendarEvent) Normalize() error {
 	if e.Severity < 1 || e.Severity > 3 {
 		errs = append(errs, errors.New("severity attendue entre 1 et 3"))
 	}
+	if e.Context != "" && !oneOf(e.Context, ConstraintContexts) {
+		errs = append(errs, fmt.Errorf("context invalide (%s)", strings.Join(ConstraintContexts, ", ")))
+	}
 	errs = append(errs, maxLen(e.Note, 1000, "note"))
 	return errors.Join(errs...)
 }
 
-const eventCols = `id, kind, start_date, end_date, severity, note, share_link_id, prescribed_label, prescribed_author`
+const eventCols = `id, kind, start_date, end_date, severity, note, context, share_link_id, prescribed_label, prescribed_author`
 
 func scanEvent(sc interface{ Scan(...any) error }) (CalendarEvent, error) {
 	var e CalendarEvent
 	var link sql.NullInt64
 	var label, author sql.NullString
-	err := sc.Scan(&e.ID, &e.Kind, &e.StartDate, &e.EndDate, &e.Severity, &e.Note, &link, &label, &author)
+	err := sc.Scan(&e.ID, &e.Kind, &e.StartDate, &e.EndDate, &e.Severity, &e.Note, &e.Context, &link, &label, &author)
 	e.PrescribedBy = prescriber(link, label, author)
 	return e, err
 }
@@ -212,9 +217,9 @@ func (r Repo) Event(ctx context.Context, uid, id int64) (CalendarEvent, error) {
 func (r Repo) CreateEvent(ctx context.Context, uid int64, e *CalendarEvent) error {
 	now := r.ts()
 	link, label, author := prescriberArgs(e.PrescribedBy)
-	res, err := r.DB.ExecContext(ctx, `INSERT INTO calendar_events (user_id, kind, start_date, end_date, severity, note, share_link_id,
+	res, err := r.DB.ExecContext(ctx, `INSERT INTO calendar_events (user_id, kind, start_date, end_date, severity, note, context, share_link_id,
 		prescribed_label, prescribed_author, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, uid, e.Kind, e.StartDate, e.EndDate, e.Severity, e.Note, link, label, author, now, now)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, uid, e.Kind, e.StartDate, e.EndDate, e.Severity, e.Note, e.Context, link, label, author, now, now)
 	if err != nil {
 		return err
 	}
@@ -223,8 +228,8 @@ func (r Repo) CreateEvent(ctx context.Context, uid int64, e *CalendarEvent) erro
 }
 
 func (r Repo) UpdateEvent(ctx context.Context, uid int64, e *CalendarEvent) error {
-	return affected(r.DB.ExecContext(ctx, `UPDATE calendar_events SET kind = ?, start_date = ?, end_date = ?, severity = ?, note = ?, updated_at = ?
-		WHERE user_id = ? AND id = ?`, e.Kind, e.StartDate, e.EndDate, e.Severity, e.Note, r.ts(), uid, e.ID))
+	return affected(r.DB.ExecContext(ctx, `UPDATE calendar_events SET kind = ?, start_date = ?, end_date = ?, severity = ?, note = ?, context = ?, updated_at = ?
+		WHERE user_id = ? AND id = ?`, e.Kind, e.StartDate, e.EndDate, e.Severity, e.Note, e.Context, r.ts(), uid, e.ID))
 }
 
 func (r Repo) DeleteEvent(ctx context.Context, uid, id int64) error {

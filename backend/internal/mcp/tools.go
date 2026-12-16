@@ -110,6 +110,7 @@ You can only act on the data of the token owner.`),
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "event_delete",
 		Description: t.l(`Supprime un événement.`,
 			`Delete an event.`)}, t.eventDelete)
+	t.registerAssist(srv)
 	return srv
 }
 
@@ -341,6 +342,7 @@ type eventCreateIn struct {
 	StartDate string  `json:"startDate" jsonschema:"start date, YYYY-MM-DD"`
 	EndDate   *string `json:"endDate,omitempty" jsonschema:"end date, YYYY-MM-DD (default: startDate)"`
 	Severity  *int    `json:"severity,omitempty" jsonschema:"severity 1 to 3 (default 2)"`
+	Context   *string `json:"context,omitempty" jsonschema:"optional constraint context: work, travel, home_office, physically_heavy_day, unavailable, other"`
 	Note      *string `json:"note,omitempty" jsonschema:"free note, up to 1000 characters"`
 }
 
@@ -351,6 +353,7 @@ type eventUpdateIn struct {
 	StartDate *string `json:"startDate,omitempty" jsonschema:"start date, YYYY-MM-DD"`
 	EndDate   *string `json:"endDate,omitempty" jsonschema:"end date, YYYY-MM-DD"`
 	Severity  *int    `json:"severity,omitempty" jsonschema:"severity 1 to 3"`
+	Context   *string `json:"context,omitempty" jsonschema:"optional constraint context: work, travel, home_office, physically_heavy_day, unavailable, other"`
 	Note      *string `json:"note,omitempty" jsonschema:"free note, up to 1000 characters"`
 }
 
@@ -360,12 +363,13 @@ type eventUpdateBody struct {
 	StartDate *string `json:"startDate,omitempty"`
 	EndDate   *string `json:"endDate,omitempty"`
 	Severity  *int    `json:"severity,omitempty"`
+	Context   *string `json:"context,omitempty"`
 	Note      *string `json:"note,omitempty"`
 }
 
 func (in eventUpdateIn) body() eventUpdateBody {
 	return eventUpdateBody{Kind: in.Kind, StartDate: in.StartDate, EndDate: in.EndDate,
-		Severity: in.Severity, Note: in.Note}
+		Severity: in.Severity, Context: in.Context, Note: in.Note}
 }
 
 // eventDeleteIn carries the event to delete.

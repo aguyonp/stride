@@ -15,11 +15,17 @@ import { Toggle } from '../../components/ui/Toggle'
 import { ErrorView } from '../StateViews'
 import { Section } from './Section'
 
-const READ_TOOLS = ['planning', 'day', 'activities', 'activity', 'health', 'cycles', 'profile'] as const
-const WRITE_TOOLS = ['plan_create', 'plan_update', 'plan_delete', 'event_create', 'event_update', 'event_delete'] as const
+const READ_TOOLS = [
+  'planning', 'day', 'activities', 'activity', 'health', 'cycles', 'profile',
+  'rehab_status', 'equipment_list', 'session_review', 'trend', 'changes_since', 'weekly_review', 'plan_adjust_preview',
+] as const
+const WRITE_TOOLS = [
+  'plan_create', 'plan_update', 'plan_delete', 'event_create', 'event_update', 'event_delete',
+  'checkin_log', 'session_feedback', 'constraint_log', 'activity_equipment_set', 'plan_adjust_apply',
+] as const
 const SYNC_TOOLS = ['platform_sync'] as const
 
-/** The 14 MCP tools (7 read / 6 write / 1 sync) as a compact inline reference list, expanded in place. */
+/** The 26 MCP tools (14 read / 11 write / 1 sync) as a compact inline reference list, expanded in place. */
 function ToolsList({ hidden }: { hidden: boolean }) {
   const group = (titleKey: 'settings.mcp.toolsRead' | 'settings.mcp.toolsWrite' | 'settings.mcp.toolsSync', prefix: 'read' | 'write' | 'sync', names: readonly string[]) => (
     <div>

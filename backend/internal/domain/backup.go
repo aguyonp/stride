@@ -58,6 +58,10 @@ type backupCheckin struct {
 	TrainingReadiness *float64 `json:"trainingReadiness"`
 	ReadinessStatus   *string  `json:"readinessStatus"`
 	Note              string   `json:"note"`
+	Moment            string   `json:"moment,omitempty"`
+	Fatigue           *float64 `json:"fatigue,omitempty"`
+	SleepQuality      *float64 `json:"sleepQuality,omitempty"`
+	HiddenLoad        []string `json:"hiddenLoad,omitempty"`
 }
 
 type backupNotes struct {
@@ -131,7 +135,8 @@ func (s *Services) Backup(ctx context.Context, uid int64) (*Backup, error) {
 	}
 	for _, d := range sortedCheckinDates(cks) {
 		c := cks[d]
-		b.Checkins = append(b.Checkins, backupCheckin{c.Date, c.TrainingReadiness, c.ReadinessStatus, c.Note})
+		b.Checkins = append(b.Checkins, backupCheckin{Date: c.Date, TrainingReadiness: c.TrainingReadiness, ReadinessStatus: c.ReadinessStatus,
+			Note: c.Note, Moment: c.Moment, Fatigue: c.Fatigue, SleepQuality: c.SleepQuality, HiddenLoad: c.HiddenLoad})
 	}
 	rows, err := s.rdb().QueryContext(ctx, `SELECT a.id, a.garmin_id, a.strava_id, a.start_utc FROM activity_notes n
 		JOIN activities a ON a.id = n.activity_id WHERE n.user_id = ? AND a.user_id = ? ORDER BY a.start_utc`, uid, uid)
@@ -294,7 +299,8 @@ func (s *Services) Restore(ctx context.Context, uid int64, body []byte, mode str
 			counts.Shoes++
 		}
 		for _, bc := range b.Checkins {
-			c := athlete.DailyCheckin{Date: bc.Date, TrainingReadiness: bc.TrainingReadiness, ReadinessStatus: bc.ReadinessStatus, Note: bc.Note}
+			c := athlete.DailyCheckin{Date: bc.Date, TrainingReadiness: bc.TrainingReadiness, ReadinessStatus: bc.ReadinessStatus, Note: bc.Note,
+				Moment: bc.Moment, Fatigue: bc.Fatigue, SleepQuality: bc.SleepQuality, HiddenLoad: bc.HiddenLoad}
 			if !athlete.ValidDate(c.Date) {
 				return badRequest("Check-in avec une date invalide.")
 			}

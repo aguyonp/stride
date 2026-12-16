@@ -53,6 +53,9 @@ type PlannedSession struct {
 	PrescribedBy *Prescriber `json:"prescribedBy"`
 	// Morph keeps the planned trace of a session adapted by Smart Workout Morphing.
 	Morph *PlanMorph `json:"morph"`
+	// FeedbackStatus and FeedbackNote hold the MCP feedback of a planned session with no activity.
+	FeedbackStatus string `json:"feedbackStatus,omitempty"`
+	FeedbackNote   string `json:"feedbackNote,omitempty"`
 }
 
 // GarminPush is the state of the Garmin Connect workout push of a planned session.
@@ -99,15 +102,16 @@ type ActivityNotes struct {
 	ShoeID          *int64   `json:"shoeId"`
 	Shoe            *Shoe    `json:"shoe"`
 	// ShoeAuto is true when the shoe was assigned from the Strava gear, not by the athlete.
-	ShoeAuto  bool     `json:"shoeAuto"`
-	Tags      []string `json:"tags"`
-	Note      string   `json:"note"`
-	UpdatedAt *string  `json:"updatedAt"`
+	ShoeAuto       bool     `json:"shoeAuto"`
+	Tags           []string `json:"tags"`
+	Note           string   `json:"note"`
+	FeedbackStatus string   `json:"feedbackStatus,omitempty"`
+	UpdatedAt      *string  `json:"updatedAt"`
 }
 
 func (n ActivityNotes) IsEmpty() bool {
 	return n.PainDuring == nil && n.PainCold == nil && n.PainNextMorning == nil && n.RPE == nil &&
-		(n.ShoeID == nil || n.ShoeAuto) && len(n.Tags) == 0 && strings.TrimSpace(n.Note) == ""
+		(n.ShoeID == nil || n.ShoeAuto) && len(n.Tags) == 0 && strings.TrimSpace(n.Note) == "" && n.FeedbackStatus == ""
 }
 
 type DailyCheckin struct {
@@ -115,8 +119,21 @@ type DailyCheckin struct {
 	TrainingReadiness *float64 `json:"trainingReadiness"`
 	ReadinessStatus   *string  `json:"readinessStatus"`
 	Note              string   `json:"note"`
+	Moment            string   `json:"moment,omitempty"`
+	Fatigue           *float64 `json:"fatigue"`
+	SleepQuality      *float64 `json:"sleepQuality"`
+	HiddenLoad        []string `json:"hiddenLoad"`
 	UpdatedAt         string   `json:"updatedAt"`
 }
+
+var (
+	// HiddenLoadContexts are the non-running load contexts of a daily check-in.
+	HiddenLoadContexts = []string{"unrecorded_bike", "manual_work", "squatting", "prolonged_sitting", "heavy_walking", "other"}
+	// ConstraintContexts qualify a calendar event used as a training constraint.
+	ConstraintContexts = []string{"work", "travel", "home_office", "physically_heavy_day", "unavailable", "other"}
+	// FeedbackStatuses reuse the existing plan-match vocabulary (done, partial, missed, extra).
+	FeedbackStatuses = []string{"done", "partial", "missed", "extra"}
+)
 
 var (
 	GoalKinds    = []string{"macro", "race", "cadence", "weekly_volume", "other"}
@@ -241,6 +258,12 @@ func (ps *PlannedSession) Normalize() error {
 	if ps.TargetCadenceSpm != nil && !between(*ps.TargetCadenceSpm, 100, 250) {
 		errs = append(errs, errors.New("targetCadenceSpm hors limites [100, 250]"))
 	}
+	ps.FeedbackStatus = strings.TrimSpace(ps.FeedbackStatus)
+	ps.FeedbackNote = strings.TrimSpace(ps.FeedbackNote)
+	if ps.FeedbackStatus != "" && !oneOf(ps.FeedbackStatus, FeedbackStatuses) {
+		errs = append(errs, fmt.Errorf("feedbackStatus invalide (%s)", strings.Join(FeedbackStatuses, ", ")))
+	}
+	errs = append(errs, maxLen(ps.FeedbackNote, 2000, "feedbackNote"))
 	return errors.Join(errs...)
 }
 
@@ -296,6 +319,10 @@ func (n *ActivityNotes) Normalize() error {
 	if len(tags) > 20 {
 		errs = append(errs, errors.New("20 tags maximum"))
 	}
+	n.FeedbackStatus = strings.TrimSpace(n.FeedbackStatus)
+	if n.FeedbackStatus != "" && !oneOf(n.FeedbackStatus, FeedbackStatuses) {
+		errs = append(errs, fmt.Errorf("feedbackStatus invalide (%s)", strings.Join(FeedbackStatuses, ", ")))
+	}
 	errs = append(errs, halfStep(n.PainDuring, "painDuring", 0, 10), halfStep(n.PainCold, "painCold", 0, 10),
 		halfStep(n.PainNextMorning, "painNextMorning", 0, 10), halfStep(n.RPE, "rpe", 1, 10), maxLen(n.Note, 4000, "note"))
 	return errors.Join(errs...)
@@ -303,6 +330,7 @@ func (n *ActivityNotes) Normalize() error {
 
 func (c *DailyCheckin) Normalize() error {
 	c.Note = strings.TrimSpace(c.Note)
+	c.Moment = strings.TrimSpace(c.Moment)
 	c.ReadinessStatus = trimPtr(c.ReadinessStatus)
 	var errs []error
 	if c.TrainingReadiness != nil && !between(*c.TrainingReadiness, 0, 100) {
@@ -311,6 +339,30 @@ func (c *DailyCheckin) Normalize() error {
 	if c.ReadinessStatus != nil {
 		errs = append(errs, maxLen(*c.ReadinessStatus, 40, "readinessStatus"))
 	}
+	if c.Moment != "" && c.Moment != "morning" && c.Moment != "evening" {
+		if _, err := time.Parse(time.RFC3339, c.Moment); err != nil {
+			errs = append(errs, errors.New("moment attendu: morning, evening ou un horodatage RFC3339"))
+		}
+	}
+	errs = append(errs, halfStep(c.Fatigue, "fatigue", 0, 10), halfStep(c.SleepQuality, "sleepQuality", 0, 10))
+	seen := map[string]bool{}
+	load := make([]string, 0, len(c.HiddenLoad))
+	for _, h := range c.HiddenLoad {
+		h = strings.TrimSpace(h)
+		if h == "" || seen[h] {
+			continue
+		}
+		if !oneOf(h, HiddenLoadContexts) {
+			errs = append(errs, fmt.Errorf("hiddenLoad inconnu (%s)", strings.Join(HiddenLoadContexts, ", ")))
+			continue
+		}
+		seen[h] = true
+		load = append(load, h)
+	}
+	if len(load) > 10 {
+		errs = append(errs, errors.New("10 contextes de charge cachée maximum"))
+	}
+	c.HiddenLoad = load
 	errs = append(errs, maxLen(c.Note, 2000, "note"))
 	return errors.Join(errs...)
 }
@@ -367,10 +419,10 @@ var (
 	GoalFields      = []string{"title", "kind", "targetValue", "targetUnit", "targetDate", "status", "note"}
 	PlanFields      = []string{"date", "sport", "title", "targetDurationS", "targetDistanceM", "targetPaceMinSecPerKm", "targetPaceMaxSecPerKm", "targetCadenceSpm", "instructions", "steps", "source"}
 	ShoeFields      = []string{"name", "brand", "model", "dropMm", "type", "stravaGearId", "retired", "note"}
-	NotesFields     = []string{"painDuring", "painCold", "painNextMorning", "rpe", "shoeId", "tags", "note"}
-	CheckinFields   = []string{"trainingReadiness", "readinessStatus", "note"}
+	NotesFields     = []string{"painDuring", "painCold", "painNextMorning", "rpe", "shoeId", "tags", "note", "feedbackStatus"}
+	CheckinFields   = []string{"trainingReadiness", "readinessStatus", "note", "moment", "fatigue", "sleepQuality", "hiddenLoad"}
 	GoalReadOnly    = []string{"id"}
-	PlanReadOnly    = []string{"id", "match", "garmin", "prescribedBy", "morph"}
+	PlanReadOnly    = []string{"id", "match", "garmin", "prescribedBy", "morph", "feedbackStatus", "feedbackNote"}
 	ShoeReadOnly    = []string{"id", "distanceKm", "analyzedKm", "distanceSource", "stravaDistanceKm", "stravaPrimary", "stravaState", "stravaSyncedAt"}
 	NotesReadOnly   = []string{"shoe", "shoeAuto", "updatedAt"}
 	CheckinReadOnly = []string{"date", "updatedAt"}

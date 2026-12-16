@@ -179,7 +179,8 @@ func (r Repo) DeleteGoal(ctx context.Context, uid, id int64) error {
 // ---------- plan ----------
 
 const planCols = `id, date, sport, title, target_duration_s, target_distance_m, target_pace_min, target_pace_max, target_cadence, instructions,
-	steps, source, garmin_status, garmin_workout_id, garmin_pushed_at, garmin_error, share_link_id, prescribed_label, prescribed_author, morph_json`
+	steps, source, garmin_status, garmin_workout_id, garmin_pushed_at, garmin_error, share_link_id, prescribed_label, prescribed_author, morph_json,
+	feedback_status, feedback_note`
 
 func scanPlanned(sc interface{ Scan(...any) error }) (PlannedSession, error) {
 	var p PlannedSession
@@ -189,7 +190,7 @@ func scanPlanned(sc interface{ Scan(...any) error }) (PlannedSession, error) {
 	var gerr, label, author, morph sql.NullString
 	var link sql.NullInt64
 	err := sc.Scan(&p.ID, &p.Date, &p.Sport, &p.Title, &d, &dist, &pmin, &pmax, &cad, &p.Instructions,
-		&steps, &p.Source, &p.Garmin.Status, &wid, &pushed, &gerr, &link, &label, &author, &morph)
+		&steps, &p.Source, &p.Garmin.Status, &wid, &pushed, &gerr, &link, &label, &author, &morph, &p.FeedbackStatus, &p.FeedbackNote)
 	p.PrescribedBy, p.Morph = prescriber(link, label, author), morphOf(morph)
 	p.TargetDurationS, p.TargetDistanceM, p.TargetPaceMinSecPerKm, p.TargetPaceMaxSecPerKm, p.TargetCadenceSpm = nf(d), nf(dist), nf(pmin), nf(pmax), nf(cad)
 	_ = json.Unmarshal([]byte(steps), &p.Steps)
@@ -273,6 +274,12 @@ func (r Repo) UpdatePlanned(ctx context.Context, uid int64, p *PlannedSession) e
 		target_pace_min = ?, target_pace_max = ?, target_cadence = ?, instructions = ?, steps = ?, source = ?, updated_at = ? WHERE user_id = ? AND id = ?`,
 		p.Date, p.Sport, p.Title, p.TargetDurationS, p.TargetDistanceM, p.TargetPaceMinSecPerKm, p.TargetPaceMaxSecPerKm,
 		p.TargetCadenceSpm, p.Instructions, stepsJSON(p.Steps), p.Source, r.ts(), uid, p.ID))
+}
+
+// SetPlannedFeedback stores the feedback of a planned session with no realized activity.
+func (r Repo) SetPlannedFeedback(ctx context.Context, uid, id int64, status, note string) error {
+	return affected(r.DB.ExecContext(ctx, `UPDATE planned_sessions SET feedback_status = ?, feedback_note = ?, updated_at = ? WHERE user_id = ? AND id = ?`,
+		status, note, r.ts(), uid, id))
 }
 
 func stepsJSON(steps []workout.Step) string {
@@ -421,7 +428,7 @@ func (r Repo) Notes(ctx context.Context, uid int64, aids []int64) (map[int64]Act
 		COALESCE((SELECT MAX(e.pain_score) FROM body_stress_entries e WHERE e.user_id = n.user_id AND e.activity_id = n.activity_id), n.pain_during),
 		n.pain_cold,
 		COALESCE((SELECT MAX(e.cold_next_day_score) FROM body_stress_entries e WHERE e.user_id = n.user_id AND e.activity_id = n.activity_id), n.pain_next_morning),
-		n.rpe, n.shoe_id, n.tags, n.note, n.updated_at, n.shoe_auto
+		n.rpe, n.shoe_id, n.tags, n.note, n.updated_at, n.shoe_auto, n.feedback_status
 		FROM activity_notes n WHERE n.user_id = ? AND n.activity_id IN (`+ph+`)`, args...)
 	if err != nil {
 		return nil, err
@@ -432,13 +439,13 @@ func (r Repo) Notes(ctx context.Context, uid int64, aids []int64) (map[int64]Act
 		var aid, upd int64
 		var pd, pc, pn, rpe sql.NullFloat64
 		var shoe sql.NullInt64
-		var tags string
+		var tags, fstatus string
 		var auto int
 		n := ActivityNotes{}
-		if err := rows.Scan(&aid, &pd, &pc, &pn, &rpe, &shoe, &tags, &n.Note, &upd, &auto); err != nil {
+		if err := rows.Scan(&aid, &pd, &pc, &pn, &rpe, &shoe, &tags, &n.Note, &upd, &auto, &fstatus); err != nil {
 			return nil, err
 		}
-		n.PainDuring, n.PainCold, n.PainNextMorning, n.RPE = nf(pd), nf(pc), nf(pn), nf(rpe)
+		n.PainDuring, n.PainCold, n.PainNextMorning, n.RPE, n.FeedbackStatus = nf(pd), nf(pc), nf(pn), nf(rpe), fstatus
 		if shoe.Valid {
 			id := shoe.Int64
 			n.ShoeID = &id
@@ -502,20 +509,20 @@ func (r Repo) PutNotes(ctx context.Context, uid, aid int64, n *ActivityNotes) er
 		}
 	}
 	tags, _ := json.Marshal(n.Tags)
-	_, err := r.DB.ExecContext(ctx, `INSERT INTO activity_notes (activity_id, user_id, pain_during, pain_cold, pain_next_morning, rpe, shoe_id, tags, note, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	_, err := r.DB.ExecContext(ctx, `INSERT INTO activity_notes (activity_id, user_id, pain_during, pain_cold, pain_next_morning, rpe, shoe_id, tags, note, updated_at, feedback_status)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (activity_id) DO UPDATE SET pain_during = excluded.pain_during, pain_cold = excluded.pain_cold,
 		pain_next_morning = excluded.pain_next_morning, rpe = excluded.rpe,
 		shoe_auto = CASE WHEN excluded.shoe_id IS activity_notes.shoe_id THEN activity_notes.shoe_auto ELSE 0 END, shoe_id = excluded.shoe_id, tags = excluded.tags,
-		note = excluded.note, updated_at = excluded.updated_at WHERE activity_notes.user_id = excluded.user_id`,
-		aid, uid, n.PainDuring, n.PainCold, n.PainNextMorning, n.RPE, n.ShoeID, string(tags), n.Note, r.ts())
+		note = excluded.note, feedback_status = excluded.feedback_status, updated_at = excluded.updated_at WHERE activity_notes.user_id = excluded.user_id`,
+		aid, uid, n.PainDuring, n.PainCold, n.PainNextMorning, n.RPE, n.ShoeID, string(tags), n.Note, r.ts(), n.FeedbackStatus)
 	return err
 }
 
 // ---------- check-ins ----------
 
 func (r Repo) Checkins(ctx context.Context, uid int64, from, to string) (map[string]DailyCheckin, error) {
-	rows, err := r.DB.QueryContext(ctx, `SELECT date, training_readiness, readiness_status, note, updated_at FROM daily_checkins
+	rows, err := r.DB.QueryContext(ctx, `SELECT date, training_readiness, readiness_status, note, moment, fatigue, sleep_quality, hidden_load, updated_at FROM daily_checkins
 		WHERE user_id = ? AND date >= ? AND date <= ? ORDER BY date`, uid, from, to)
 	if err != nil {
 		return nil, err
@@ -524,13 +531,20 @@ func (r Repo) Checkins(ctx context.Context, uid int64, from, to string) (map[str
 	out := map[string]DailyCheckin{}
 	for rows.Next() {
 		var c DailyCheckin
-		var tr sql.NullFloat64
-		var st sql.NullString
+		var tr, fat, sleep sql.NullFloat64
+		var st, hidden sql.NullString
 		var upd int64
-		if err := rows.Scan(&c.Date, &tr, &st, &c.Note, &upd); err != nil {
+		if err := rows.Scan(&c.Date, &tr, &st, &c.Note, &c.Moment, &fat, &sleep, &hidden, &upd); err != nil {
 			return nil, err
 		}
-		c.TrainingReadiness, c.ReadinessStatus, c.UpdatedAt = nf(tr), ns(st), rfc(upd)
+		c.TrainingReadiness, c.ReadinessStatus, c.Fatigue, c.SleepQuality, c.UpdatedAt = nf(tr), ns(st), nf(fat), nf(sleep), rfc(upd)
+		c.HiddenLoad = []string{}
+		if hidden.Valid && hidden.String != "" {
+			_ = json.Unmarshal([]byte(hidden.String), &c.HiddenLoad)
+		}
+		if c.HiddenLoad == nil {
+			c.HiddenLoad = []string{}
+		}
 		out[c.Date] = c
 	}
 	return out, rows.Err()
@@ -553,10 +567,12 @@ func (r Repo) PutCheckin(ctx context.Context, uid int64, c *DailyCheckin) error 
 	}
 	now := r.ts()
 	c.UpdatedAt = rfc(now)
-	_, err := r.DB.ExecContext(ctx, `INSERT INTO daily_checkins (user_id, date, training_readiness, readiness_status, note, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (user_id, date) DO UPDATE SET training_readiness = excluded.training_readiness,
-		readiness_status = excluded.readiness_status, note = excluded.note, updated_at = excluded.updated_at`,
-		uid, c.Date, c.TrainingReadiness, c.ReadinessStatus, c.Note, now)
+	hidden, _ := json.Marshal(c.HiddenLoad)
+	_, err := r.DB.ExecContext(ctx, `INSERT INTO daily_checkins (user_id, date, training_readiness, readiness_status, note, moment, fatigue, sleep_quality, hidden_load, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (user_id, date) DO UPDATE SET training_readiness = excluded.training_readiness,
+		readiness_status = excluded.readiness_status, note = excluded.note, moment = excluded.moment, fatigue = excluded.fatigue,
+		sleep_quality = excluded.sleep_quality, hidden_load = excluded.hidden_load, updated_at = excluded.updated_at`,
+		uid, c.Date, c.TrainingReadiness, c.ReadinessStatus, c.Note, c.Moment, c.Fatigue, c.SleepQuality, string(hidden), now)
 	return err
 }
 

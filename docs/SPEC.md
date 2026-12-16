@@ -803,7 +803,7 @@ Each user can expose their own data to AI assistants (Claude and others) through
 - **Effective quota in the status (4.5.0, issue #136)**: `GET /api/mcp` also returns `quota` — the effective public-route quota of §16.4 (defaults when the row is unreadable), read on every request. The account card's footnote quotes the real limits instead of a hardcoded sentence (« limités à {tokenLimit} requêtes par {tokenWindow} minutes », singular/plural on the minutes, `fmtNumber` grouping for large values), so a quota change in the admin panel is picked up on the next fetch. The card subtitle typo « Exposes tes données » → « Expose tes données » is fixed in the same pass.
 - Audit: public action `mcp.request` (actor `mcp:<prefix>`, no user id — the token is the actor) and session actions `mcp.toggle`, `mcp.token_generate`, `mcp.token_revoke`. Logs redact the token to its prefix.
 
-### 16.3 Tools (v1, 13)
+### 16.3 Tools (26)
 - Read: `planning` (week plan + totals), `day` (day view), `activities` (list; `limit` default 30, `from`/`to`, `sport`; response `{items, hasMore}`), `activity` (full detail; unknown id = in-band tool error), `health` (health status + zones), `cycles` (plans → phases → weeks, planned vs actual), `profile` (athlete profile, thresholds, pace targets).
 - Write: `plan_create`, `plan_update`, `plan_delete`; `event_create`, `event_update`, `event_delete` (kinds `fatigue`, `pain`, `illness`, `unavailable`, `forced_rest`). Same domain services and validation as the REST routes, including `Normalize()` (`endDate` ← `startDate`, `severity` ← 2). `plan_create` / `plan_update` also take `steps` (§19.1).
 - Input schema: the write tools of planned sessions use an explicit schema (`internal/mcp/steps.go`) instead of the inferred one, because the recursive `workout.Step` cannot be inferred; the `steps` property is an array of `$defs/step` and the definition documents every step field (type, duration, distance, repeat, sub-steps, target, note) with its allowed values. Every other property is still inferred from the handler struct, and a test pins that the two never drift.
@@ -812,6 +812,7 @@ Each user can expose their own data to AI assistants (Claude and others) through
 - Output schema: tools whose view embeds planned sessions (`planning`, `day`, `activities`, `activity`, `cycles`, `plan_create`, `plan_update`) declare no JSON output schema — the recursive `workout.Step` type is rejected by jsonschema generation; the SDK then omits the schema while still returning `structuredContent` plus the text fallback. The other tools keep their typed output.
 - Isolation: every tool is scoped to the resolved user; another user's data is unreachable (covered by tests).
 - **4.10.0**: `platform_sync` joins the tool set (SPEC §28), bringing the count to 14 (7 read / 6 write / 1 sync).
+- **4.11.0**: daily-assistance tools join the set (SPEC §30), bringing the count to 26 (14 read / 11 write / 1 sync).
 
 ### 16.4 Usage & admin quota (4.3.0)
 - Migration `00014_mcp_quota`: one row (`id = 1`) holding the public route's quota — `token_limit`/`token_window` and `ip_limit`/`ip_window`, **windows in minutes** (same unit in DB, JSON and UI). Defaults: 100 / 10 and 200 / 10 (the original constants).
@@ -1239,3 +1240,40 @@ A morning check reported that after a successful `platform_sync` at 12:08:36, `d
 - `internal/domainapi`: `TestPlatformSyncFullLifecycle` now asserts the day freshness timestamp follows the sync.
 - Backend `go test -race -count=1 ./...`, `go vet ./...`, `gofmt -l .`, `gen_architecture.py --check` must be green; the release is deployed after the tag images are published.
 
+---
+
+## 30. 4.11.0 — Daily-assistance MCP tools
+
+The MCP server now exposes the existing daily-assistance capabilities through thin adapters over Stride's domain services. No second training, pain, feedback or event system was introduced.
+
+### 30.1 Tool → existing Stride function mapping
+
+| MCP tool | Existing Stride function/model reused | Notes |
+|---|---|---|
+| `checkin_log` | `Services.PutCheckin` (`daily_checkins`), `CreateBodyStressEntry` / `PatchBodyStressEntry` (`body_stress_entries`, tracked zones) | Idempotent by check-in date and by date+zone for pain. `moment`, `fatigue`, `sleepQuality`, `hiddenLoad` are the minimal check-in columns added by migration `00018_assist_tools`. |
+| `session_feedback` | `PutNotes` + `putActivityPains` (`activity_notes`, tracked-zone pain), `plannedWithMatch` / `Plan` match, `SetPlannedFeedback` | Uses the existing `done/partial/missed/extra` vocabulary; `completed/terminee`→`done`, `modified`→`done`, `shortened/stopped`→`partial`, `not_done/non_realisee`→`missed`. Adds only `activity_notes.feedback_status` and `planned_sessions.feedback_status/feedback_note`. |
+| `rehab_status` | `HealthStatus`, `DayView`, `BodyMap`, `activitiesBetween`, `upcoming`, `loadRatio` | Pure aggregation; no new score or medical algorithm. |
+| `plan_adjust_preview` / `plan_adjust_apply` | `athlete.PlannedSession.Normalize`, `PatchPlanned` field rules, `scaleSteps`, `UpdatePlanned`/`DeletePlanned`, existing repo transaction | Preview is read-only and sealed with the existing `secret.Sealer`; apply checks base snapshots (`updated_at` + session hash) before a transaction. Optional idempotency cache key. |
+| `equipment_list` | `Services.Shoes` | Returns the existing shoe model (distance, analyzed distance, retired state). |
+| `activity_equipment_set` | `Services.PutNotes` / `Repo.PutNotes` | Reuses shoe ownership validation and `shoe_auto`/mileage behavior; removing sets `shoeId: null`. |
+| `session_review` | `ActivityView` (metrics, biomechanics, load), `plannedWithMatch` / `Plan`, `PlanMatch`, `Notes`, body stress entries | Compares existing values only; null planned targets and missing actual values are explicit; no new quality score. |
+| `trend` | `wellness` + `analysis.BuildRecovery`, `activitiesBetween`, `bodyStressSince` | Existing series and trivial aggregations (mean/min/max/first/last/change); gaps are listed, never interpolated. |
+| `changes_since` | Existing timestamps on `activities`, `planned_sessions`, `daily_checkins`, `activity_notes`, `calendar_events`, `body_stress_entries`, `inbox_entries`, `provider_connections` | Opaque base64url cursor `(at, kind, id)`; default window 7 days. Limits documented: deletions are not reconstructible, provider sync shows the latest success/error per provider, and history is bounded by the tables above (no new event log). |
+| `weekly_review` | `WeekPlan`, seven `DayView`s, `Events`, `bodyStressSince`, `loadRatio` | Uses the existing week plan/matching and recovery computations; no new report algorithm. |
+| `constraint_log` | `Events`, `CreateEvent`, `PatchEvent` (`calendar_events`) | Extends events with an optional `context` (work, travel, home_office, physically_heavy_day, unavailable, other); exact duplicates are returned instead of recreated. `event_create`/`event_update` accept the same field. |
+
+### 30.2 Minimal extensions
+
+- Migration `00018_assist_tools` (additive, reverted by `00018_assist_tools.down.sql`): check-in structured fields, feedback status/note columns and event context.
+- No new table, no new queue, no new HTTP screen, no changes to existing calculations or read paths.
+- Planned-session feedback columns are used only when a planned session has no realized activity; realized feedback stays in `activity_notes` and tracked-zone body entries.
+
+### 30.3 Tests
+
+- MCP end-to-end test through the real protocol (`TestMCPAssistEndToEnd` and `TestMCPAssistConstraintContextExistingEventTool`): tool list, check-in/pain idempotence, feedback idempotence, existing `day`/`planning` rereads, equipment association, constraint duplicate protection, rehab/weekly/trend/changes aggregation, preview read-only behavior, apply transaction/conflict/idempotency and cross-user isolation.
+- Existing MCP and domain suites remain green; the tool count is 26 (14 read / 11 write / 1 sync).
+- Frontend `McpSection` lists the 26 functions and all new i18n keys; `lint:i18n` stays at zero violations.
+
+### 30.4 Rollback
+
+The schema change is additive. To roll back safely: redeploy the previous image (`4.10.1`, tag `latest` or `4.10.1`), confirm `/version`; keep migration `00018` applied (old code ignores the extra columns). If a full schema rollback is required, take a backup/snapshot first, stop the service, run the down migration (`00018_assist_tools.down.sql`) and restart. The new MCP tools disappear with the old image while all existing tools (`platform_sync`, `day`, `planning`, …) keep their previous behavior.
