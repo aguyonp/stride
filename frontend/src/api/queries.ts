@@ -51,6 +51,7 @@ export const qk = {
   activity: (id: number) => ['activity', id] as const,
   report: (kind: 'activity' | 'day', ref: number | string, include: string) => ['report', kind, ref, include] as const,
   day: (date: string) => ['day', date] as const,
+  rehab: (date: string) => ['day', date, 'rehab'] as const,
   profile: ['profile'] as const,
   presets: ['presets'] as const,
   goals: ['goals'] as const,
@@ -358,6 +359,10 @@ export function useInboxMutations() {
 
 export function useDayView(date: string | null) {
   return useQuery({ queryKey: qk.day(date ?? ''), queryFn: () => api.day(date as string), enabled: date !== null, placeholderData: keepPreviousData })
+}
+
+export function useDayRehab(date: string | null) {
+  return useQuery({ queryKey: qk.rehab(date ?? ''), queryFn: () => api.dayRehab(date as string), enabled: date !== null })
 }
 
 export function useReport(subject: { kind: 'activity'; id: number } | { kind: 'day'; date: string } | null, include: IncludeKey[]) {

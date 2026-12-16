@@ -850,6 +850,33 @@ route('PUT', /^\/api\/activities\/(\d+)\/notes$/, ({ data, params, init }) => {
 
 const dayParam = (raw: string) => (raw === 'today' ? todayISO() : raw)
 route('GET', /^\/api\/days\/(today|\d{4}-\d{2}-\d{2})$/, ({ data, params }) => json(enrichDayView(buildDayView(dayParam(params[0]), data), data)))
+route('GET', /^\/api\/days\/(today|\d{4}-\d{2}-\d{2})\/rehab$/, ({ data, params }) => {
+  const dv = buildDayView(dayParam(params[0]), data)
+  const now = isoNow()
+  const checkin = dv.checkin
+    ? {
+        ...dv.checkin,
+        moment: dv.checkin.moment || 'evening',
+        fatigue: dv.checkin.fatigue ?? 4,
+        sleepQuality: dv.checkin.sleepQuality ?? 7,
+        hiddenLoad: dv.checkin.hiddenLoad?.length ? dv.checkin.hiddenLoad : ['prolonged_sitting'],
+      }
+    : { date: dv.date, trainingReadiness: null, readinessStatus: null, note: '', moment: 'evening', fatigue: 4, sleepQuality: 7, hiddenLoad: ['prolonged_sitting'], updatedAt: now }
+  return json({
+    date: dv.date,
+    generatedAt: dv.generatedAt,
+    freshness: dv.freshness,
+    health: { mode: 'tracking', zones: [{ zone: 'knee_pfps', side: 'left' }], focusArea: 'knee_pfps', updatedAt: null },
+    checkin,
+    recentPain: [{ id: 9001, date: dv.date, activityId: null, activityName: null, zone: 'knee_pfps', zoneLabel: 'Rotule / Genou (SFP)', side: 'left', painScore: 3, coldNextDayScore: null, note: '', createdAt: now, updatedAt: now }],
+    recentSessions: [{
+      activity: { id: 9002, date: dv.date, name: 'Séance de rééducation', sport: 'run', isRunning: true, type: 'run', typeLabel: 'Course', startLocal: dv.date, sources: ['manual'], distanceM: null, durationS: null, avgPaceSecPerKm: null, gapSecPerKm: null, avgHR: null, avgPower: null, avgCadenceSpm: null, elevGainM: null, elevLossM: null, trainingLoad: null, painDuring: 3, hasNotes: true, planStatus: 'partial' },
+      notes: { painDuring: 3, note: 'Bien senti', feedbackStatus: 'partial' },
+      load: 42,
+    }],
+    todayPlanned: dv.planned,
+  })
+})
 route('GET', /^\/api\/days\/(today|\d{4}-\d{2}-\d{2})\/report$/, ({ data, params, url }) => markdown(dayReport(buildDayView(dayParam(params[0]), data), data, parseIncludeParam(url.searchParams.get('include')))))
 route('PUT', /^\/api\/days\/(today|\d{4}-\d{2}-\d{2})\/checkin$/, ({ data, params, init }) => {
   const date = dayParam(params[0])

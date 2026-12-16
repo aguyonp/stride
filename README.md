@@ -29,7 +29,7 @@ open http://localhost:8080
 - **One dashboard, every session**: Garmin, Strava and COROS merged, biomechanics, aerobic efficiency, cumulative impact, ACWR load and readiness, with previous / next navigation through the whole history.
 - **Integrations hub**: one account-only screen for Garmin, Strava and COROS, with real provider logos, in-place actions and optional onboarding checkboxes.
 - **Training cycles and planning**: macro / méso / micro phases with planned vs actual, structured sessions (warm-up, effort, recovery, cool-down, `repeat` blocks, pace / HR / cadence / power targets), Smart Workout Morphing.
-- **Health as a single source**: injury focus, body map, pain and symptoms recorded once, correlations computed from measured data only.
+- **Health as a single source**: injury focus, body map, pain and symptoms recorded once, correlations computed from measured data only. The Today card includes a compact rehab summary (structured check-in, today’s pain, session feedback) for the tracked focus area.
 - **AI coach, streamed**: analyses, plan generation and adaptation over SSE, coach notes from the physio injected first in every prompt.
 - **Notification centre**: a per-user history of the alerts and the physio/coach messages — bell, unread badge, grouped by day, mark read.
 - **Physio / coach portal**: revocable read-only share links with opt-in permissions (directives, remarks, prescribed sessions, events).
@@ -50,12 +50,12 @@ One SemVer string, no `v`: `VERSION` file = git tag = image tag = `GET /version`
 
 | Trigger | Image `ghcr.io/aguyonp/stride` | Version |
 | --- | --- | --- |
-| push to a branch | `dev` | `4.11.0-dev` |
-| merge into `main` | `prerelease` | `4.11.0-pre` |
-| tag `4.11.0` | `latest` + `4.11.0` + GitHub release | `4.10.1` |
+| push to a branch | `dev` | `4.12.0-dev` |
+| merge into `main` | `prerelease` | `4.12.0-pre` |
+| tag `4.12.0` | `latest` + `4.12.0` + GitHub release | `4.11.0` |
 
 1. Bump `VERSION` in your PR (`make changelog` previews the notes), merge, validate `prerelease`.
-2. On an up-to-date `main`, `make release` pushes the tag with its changelog; CI builds `latest` + `4.11.0` and publishes the release (a tag ≠ `VERSION` fails).
+2. On an up-to-date `main`, `make release` pushes the tag with its changelog; CI builds `latest` + `4.12.0` and publishes the release (a tag ≠ `VERSION` fails).
 3. Deploy or roll back: `STRIDE_TAG=<tag> docker compose up -d`.
 
 ## Configuration (`.env`)

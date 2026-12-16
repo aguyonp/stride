@@ -730,6 +730,9 @@ export interface PlannedSession {
   prescribedBy?: PrescribedBy | null
   /** Smart Workout Morphing trace: what was planned before the adaptation (§15.5). */
   morph?: PlannedSessionMorph | null
+  /** MCP session feedback when the planned session has no matched activity. */
+  feedbackStatus?: string
+  feedbackNote?: string
 }
 export type PlannedSessionInput = Omit<PlannedSession, 'id' | 'match' | 'steps' | 'source' | 'garmin' | 'prescribedBy' | 'morph'> & { steps?: WorkoutStep[]; source?: PlanSource }
 
@@ -816,6 +819,27 @@ export interface DayView {
   alerts: Alert[]
   warnings: string[]
   readiness?: ReadinessBanner
+}
+export interface RehabHealth {
+  mode: string
+  zones: { zone: BodyZone; side: BodySide; since?: string; note?: string; conditionLabel?: string }[]
+  focusArea: FocusArea
+  updatedAt: string | null
+}
+export interface RehabSession {
+  activity: ActivitySummary
+  notes: ActivityNotes
+  load: number | null
+}
+export interface RehabStatus {
+  date: string
+  generatedAt: string
+  freshness: Freshness
+  health: RehabHealth
+  checkin: DailyCheckin | null
+  recentPain: BodyStressEntry[]
+  recentSessions: RehabSession[]
+  todayPlanned: PlannedSession[]
 }
 
 export type FocusArea = 'none' | 'knee_pfps' | 'achilles' | 'shin_splints' | 'other'

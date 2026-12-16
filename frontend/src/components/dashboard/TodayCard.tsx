@@ -1,13 +1,14 @@
 import { BatteryMedium, BedDouble, Footprints, Gauge, HeartPulse, Loader2, Pencil, Sun } from 'lucide-react'
 import { ReadinessBanner } from '../v3/ReadinessBanner'
 import { useState, type ReactNode } from 'react'
-import { useDayView, useSaveCheckin } from '../../api/queries'
+import { useDayRehab, useDayView, useSaveCheckin } from '../../api/queries'
 import { useStandalone } from '../../api/queriesV31'
 import type { DayView } from '../../api/types'
 import { cn } from '../../lib/cn'
 import { capitalize, fmtDateLong, fmtNumber, isNum, ND } from '../../lib/format'
 import { hrvStatus } from '../../lib/labels'
 import { DoneActivityRow } from '../plan/DoneActivityRow'
+import { RehabSummary } from './RehabSummary'
 import { PlannedSessionCard } from '../plan/PlannedSessionCard'
 import { useSessionDrawer } from '../plan/useSessionDrawer'
 import { LevelIcon } from '../ui/Badge'
@@ -94,6 +95,7 @@ function Mini({ icon, label, value, tone }: { icon: ReactNode; label: string; va
 /** Today: planned vs done, readiness check-in, last night's recovery, daily load. */
 export function TodayCard({ date, className, showReadiness = true }: { date: string; className?: string; showReadiness?: boolean }) {
   const q = useDayView(date)
+  const rehab = useDayRehab(date)
   const [editing, setEditing] = useState(false)
   const drawer = useSessionDrawer()
   const standalone = useStandalone()
@@ -140,6 +142,8 @@ export function TodayCard({ date, className, showReadiness = true }: { date: str
           )}
           {drawer.node}
         </div>
+
+        <RehabSummary status={rehab.data && rehab.data.date === date ? rehab.data : null} />
 
         <div className="glass-inset px-3 py-2.5">
           <div className="flex items-start justify-between gap-2">
