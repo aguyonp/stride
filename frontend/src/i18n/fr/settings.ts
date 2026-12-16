@@ -403,6 +403,7 @@ export default {
     toolsTitle: 'Fonctions disponibles',
     toolsRead: 'Lecture ({count})',
     toolsWrite: 'Écriture ({count})',
+    toolsSync: 'Synchronisation ({count})',
     tools: {
       read: {
         planning: 'Le planning de la semaine : séances planifiées, effectuées et charges',
@@ -420,6 +421,9 @@ export default {
         event_create: 'Enregistrer un événement : fatigue, douleur, maladie, indisponibilité, repos forcé',
         event_update: 'Modifier un événement : seuls les champs fournis sont appliqués',
         event_delete: 'Supprimer un événement',
+      },
+      sync: {
+        platform_sync: 'Lancer la synchronisation complète de la plateforme et confirmer la fraîcheur obtenue',
       },
     },
     regenerate: 'Régénérer le jeton',

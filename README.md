@@ -34,7 +34,7 @@ open http://localhost:8080
 - **Notification centre**: a per-user history of the alerts and the physio/coach messages — bell, unread badge, grouped by day, mark read.
 - **Physio / coach portal**: revocable read-only share links with opt-in permissions (directives, remarks, prescribed sessions, events).
 - **Export and sharing**: `.FIT` workout export with the Garmin Connect Web import checklist, an optional experimental watch push (off by default, unofficial API), clinical views by link.
-- **Per-user MCP server**: expose your own data to AI assistants at `POST /mcp/{token}`, 13 tools scoped to you, with a quota and a call journal.
+- **Per-user MCP server**: expose your own data to AI assistants at `POST /mcp/{token}`, 14 tools scoped to you (including `platform_sync`, which triggers the same full platform sync as the app and confirms freshness), with a quota and a call journal.
 - **French / English** interface and AI prompts, following the browser language.
 - **Self-hosted and boring to operate**: SQLite (one writer, one reader), atomic backups with S3 upload, WebAuthn passkeys only, Prometheus metrics, in-app admin control center, release notice when a newer version is published.
 
@@ -50,12 +50,12 @@ One SemVer string, no `v`: `VERSION` file = git tag = image tag = `GET /version`
 
 | Trigger | Image `ghcr.io/aguyonp/stride` | Version |
 | --- | --- | --- |
-| push to a branch | `dev` | `4.9.0-dev` |
-| merge into `main` | `prerelease` | `4.9.0-pre` |
-| tag `4.9.0` | `latest` + `4.9.0` + GitHub release | `4.9.0` |
+| push to a branch | `dev` | `4.10.0-dev` |
+| merge into `main` | `prerelease` | `4.10.0-pre` |
+| tag `4.10.0` | `latest` + `4.10.0` + GitHub release | `4.10.0` |
 
 1. Bump `VERSION` in your PR (`make changelog` previews the notes), merge, validate `prerelease`.
-2. On an up-to-date `main`, `make release` pushes the tag with its changelog; CI builds `latest` + `4.9.0` and publishes the release (a tag ≠ `VERSION` fails).
+2. On an up-to-date `main`, `make release` pushes the tag with its changelog; CI builds `latest` + `4.10.0` and publishes the release (a tag ≠ `VERSION` fails).
 3. Deploy or roll back: `STRIDE_TAG=<tag> docker compose up -d`.
 
 ## Configuration (`.env`)

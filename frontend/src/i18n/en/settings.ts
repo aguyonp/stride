@@ -406,6 +406,7 @@ const en: Widen<typeof fr> = {
     toolsTitle: 'Available functions',
     toolsRead: 'Read ({count})',
     toolsWrite: 'Write ({count})',
+    toolsSync: 'Sync ({count})',
     tools: {
       read: {
         planning: 'The week plan: planned and completed sessions and load totals',
@@ -423,6 +424,9 @@ const en: Widen<typeof fr> = {
         event_create: 'Record an event: fatigue, pain, illness, unavailability, forced rest',
         event_update: 'Update an event: only the provided fields are applied',
         event_delete: 'Delete an event',
+      },
+      sync: {
+        platform_sync: 'Run the full platform sync and confirm the resulting freshness',
       },
     },
     regenerate: 'Regenerate the token',

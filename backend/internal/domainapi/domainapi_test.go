@@ -38,6 +38,7 @@ type fixture struct {
 	now      time.Time
 	runStart time.Time // yesterday 18:00 local
 	calls    atomic.Int32
+	failList atomic.Bool
 }
 
 func fakeJWT() string {
@@ -62,6 +63,10 @@ func (f *fixture) garmin() http.Handler {
 	run, bike, old := f.runStart, f.runStart.Add(-10*time.Hour), f.runStart.AddDate(0, 0, -10)
 	mux.HandleFunc("GET /activitylist-service/activities/search/activities", func(w http.ResponseWriter, r *http.Request) {
 		f.calls.Add(1)
+		if f.failList.Load() {
+			w.WriteHeader(http.StatusBadGateway)
+			return
+		}
 		write(w, fmt.Sprintf(`[
 {"activityId":1001,"activityName":"Footing","startTimeLocal":%q,"startTimeGMT":%q,"activityType":{"typeKey":"running"},"distance":5400,"duration":1800,"elapsedDuration":1800,"averageSpeed":3.0,"avgGradeAdjustedSpeed":3.05,"averageHR":140,"averageRunningCadenceInStepsPerMinute":172,"avgGroundContactTime":250,"elevationGain":20,"elevationLoss":35,"activityTrainingLoad":80,"hrTimeInZone_1":60,"hrTimeInZone_2":900,"hrTimeInZone_3":700,"hrTimeInZone_4":100,"hrTimeInZone_5":40},
 {"activityId":1002,"activityName":"Vélotaf","startTimeLocal":%q,"startTimeGMT":%q,"activityType":{"typeKey":"cycling"},"distance":8000,"duration":1500,"averageHR":120,"activityTrainingLoad":20},
@@ -135,6 +140,7 @@ type fakeStrava struct {
 	acts     map[int64]*strava.Activity
 	subs     atomic.Int32
 	deauthed atomic.Int32
+	listErr  error
 }
 
 func (f *fakeStrava) AuthorizeURL(state, redirect string) string {
@@ -149,6 +155,9 @@ func (f *fakeStrava) Refresh(context.Context, string) (strava.Tokens, error) {
 }
 func (f *fakeStrava) Deauthorize(context.Context, string) error { f.deauthed.Add(1); return nil }
 func (f *fakeStrava) ListActivities(_ context.Context, tok string, _, _ time.Time, _, _ int) ([]strava.Activity, error) {
+	if f.listErr != nil {
+		return nil, f.listErr
+	}
 	if tok == "seed-readonly" {
 		return nil, &strava.ErrUnauthorized{Msg: "Authorization Error (AccessToken.activity:read_permission: missing)"}
 	}

@@ -404,7 +404,8 @@ func TestMCPProtocol(t *testing.T) {
 	}
 	want := map[string]bool{
 		"planning": true, "day": true, "activities": true, "activity": true, "health": true,
-		"cycles": true, "profile": true, "plan_create": true, "plan_update": true, "plan_delete": true,
+		"cycles": true, "profile": true, "platform_sync": true,
+		"plan_create": true, "plan_update": true, "plan_delete": true,
 		"event_create": true, "event_update": true, "event_delete": true,
 	}
 	if len(tools.Tools) != len(want) {

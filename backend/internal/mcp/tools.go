@@ -86,6 +86,9 @@ You can only act on the data of the token owner.`),
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "profile",
 		Description: t.l(`Le profil de l'athlète : zone de focus, seuils d'alerte, allures cibles et langue.`,
 			`The athlete's profile: focus area, alert thresholds, target paces and language.`)}, t.profile)
+	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "platform_sync",
+		Description: t.l(`Lance la synchronisation complète de la plateforme Stride (le même sync que l'interface, toutes sources, limites et traitements aval compris) puis confirme la fraîcheur obtenue. Par défaut, ne relance rien si le dernier sync a moins de 15 minutes ; force relance même si récent, sous la limite dure de 5 minutes.`,
+			`Run the full Stride platform sync (the same sync as the web app, all sources, limits and downstream work included) and report the resulting freshness. By default it does nothing if the last sync is under 15 minutes old; force runs even when recent, subject to the 5-minute hard limit.`)}, t.platformSync)
 
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "plan_create",
 		Description: t.l(`Planifie une séance (course, vélo, renforcement, mobilité, repos) sur une date. Les blocs d'effort, les répétitions et les récupérations vont dans steps : ils alimentent la Structure (steps) de la fiche et l'export .FIT ; instructions ne garde que les consignes contextuelles (échauffement ou renfo avant de partir, chaussures, garde-fous, retour au calme). Retourne la séance créée.`,
@@ -275,6 +278,26 @@ func (t *tools) profile(ctx context.Context, _ *mcpsdk.CallToolRequest, _ emptyI
 		return nil, athlete.Profile{}, err
 	}
 	return nil, p, nil
+}
+
+// ---------- platform sync ----------
+
+type platformSyncIn struct {
+	Force *bool `json:"force,omitempty" jsonschema:"force a full platform sync even if the last one is under 15 minutes old (still subject to the 5-minute hard minimum)"`
+}
+
+// platformSync runs the same full sync as the platform and reports proven freshness.
+func (t *tools) platformSync(ctx context.Context, _ *mcpsdk.CallToolRequest, in platformSyncIn) (*mcpsdk.CallToolResult, view.PlatformSyncResult, error) {
+	id, err := uid(ctx)
+	if err != nil {
+		return nil, view.PlatformSyncResult{}, err
+	}
+	force := in.Force != nil && *in.Force
+	out, err := t.svc.PlatformSync(ctx, id, force)
+	if err != nil {
+		return nil, view.PlatformSyncResult{}, err
+	}
+	return nil, *out, nil
 }
 
 // ---------- write tools ----------
