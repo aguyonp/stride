@@ -811,6 +811,7 @@ Each user can expose their own data to AI assistants (Claude and others) through
 - Argument validation failures come back **in-band** in the tool result (`isError`), not as transport errors.
 - Output schema: tools whose view embeds planned sessions (`planning`, `day`, `activities`, `activity`, `cycles`, `plan_create`, `plan_update`) declare no JSON output schema — the recursive `workout.Step` type is rejected by jsonschema generation; the SDK then omits the schema while still returning `structuredContent` plus the text fallback. The other tools keep their typed output.
 - Isolation: every tool is scoped to the resolved user; another user's data is unreachable (covered by tests).
+- **4.10.0**: `platform_sync` joins the tool set (SPEC §28), bringing the count to 14 (7 read / 6 write / 1 sync).
 
 ### 16.4 Usage & admin quota (4.3.0)
 - Migration `00014_mcp_quota`: one row (`id = 1`) holding the public route's quota — `token_limit`/`token_window` and `ip_limit`/`ip_window`, **windows in minutes** (same unit in DB, JSON and UI). Defaults: 100 / 10 and 200 / 10 (the original constants).
@@ -1186,4 +1187,34 @@ The final hierarchy follows established patterns: Material Design 3 recommends a
 - Vitest covers the grouped settings/admin definitions and the command-palette navigation entries.
 - Playwright covers grouped menus, the mobile **View all** sheet, the admin scroll affordance, the planning assistant menu, and the existing navigation flows without regression.
 - `gen_architecture.py --check`, `lint:i18n` (0 violations), `npm test`, `npm run build`, `npm run test:e2e`, backend `go vet` and race tests must be green. Screenshots FR/EN desktop/mobile are attached to the PR and validated by Antoine before merge.
+
+---
+
+## 28. 4.10.0 — MCP `platform_sync`: the platform's own full sync
+
+The MCP server could read Stride's cache, but a morning check had no way to trigger the full sync the web app runs on load: if Antoine had not opened Stride, `day` could answer with the previous day's data (`freshness.source = cache`). 4.10.0 adds one MCP tool, `platform_sync`, that runs the very same full sync as the platform and reports proof of the freshness it produced.
+
+### 28.1 Tool contract
+
+- Input: optional `force` boolean (default `false`). Default only starts a sync when the last platform sync is older than **15 minutes**; `force: true` starts one even when recent, subject to the existing **5-minute** hard minimum (`lazyCooldown`).
+- Output (`view.PlatformSyncResult`): `status` (`synced`, `already_fresh`, `partial`, `rate_limited`, `error`), `startedAt`/`finishedAt`, `freshness` (`source: "platform_sync"`, `updatedAt`, `previousUpdatedAt`), `recoveryDate` (the owner's local date), `sources[]` (`name`, `status` synced/error/unchanged, `updatedAt`, optional `error`), `nextAllowedSyncAt` when meaningful, and a localized `message`.
+- The tool is listed by `list-tools` with its schema; the MCP quota, token resolution, per-user isolation and call journal are unchanged. `McpSection` shows it in a third **Sync / Synchronisation (1)** group (14 tools: 7 read / 6 write / 1 sync).
+
+### 28.2 Same orchestration, no second sync path
+
+`domain.PlatformSync` calls `Services.Sync` — the exact entry point of `POST /api/sync` — which enqueues the shared `sync.provider` job (`runSyncWithProgress`, same locks, provider limits, Garmin + Strava scope, wellness/bundle prefetch, records, cache invalidation and downstream alerts). It never calls Garmin directly and never duplicates business logic. The tool waits up to 25 s for that job; if it is already running, it joins the existing job instead of starting another. A timeout returns an explicit `error` with a message to call `platform_sync` again, never a premature `synced`.
+
+### 28.3 Status, freshness and limits
+
+- `already_fresh`: last sync < 15 min (no job enqueued); `nextAllowedSyncAt` = last sync + 15 min.
+- `rate_limited`: `force: true` inside the 5-minute hard window (or a provider cooldown), with `nextAllowedSyncAt`; idempotent, no job enqueued.
+- `synced`: the shared job completed and no connected source reports an error; `freshness.updatedAt` is the provider `last_sync_at` after the run, `previousUpdatedAt` the value before it, proving the sync advanced.
+- `partial`: the job failed but at least one connected source advanced (per-source errors named in `sources[]`); `error`: no source advanced, no provider connected, or the sync could not start. On failure the untouched sources keep their previous freshness.
+- The `day` read right after a successful sync is the current local day; the tool returns `recoveryDate` so the caller can assert it before trusting recovery data.
+
+### 28.4 Tests
+
+- `internal_mcp`: `platform_sync` is in `list-tools` with its `force` schema; no-provider error, `already_fresh` with exact timestamps, and `force` inside the hard window → `rate_limited` + `nextAllowedSyncAt`; tool count updated to 14.
+- `internal/domainapi` (real SQLite store, fixture Garmin/Strava): stale cache → `synced` with advanced `updatedAt` and today's `recoveryDate`, second call → `already_fresh` and no new `sync.provider` job, `force` within 5 min → `rate_limited`, `day` returns the same day; a failing Garmin source → `error` with unchanged freshness; Garmin success + Strava failure → `partial` with explicit per-source statuses.
+- Frontend: `McpSection.test.tsx` lists the 14 functions including the Sync group; `lint:i18n` stays at 0 violations.
 

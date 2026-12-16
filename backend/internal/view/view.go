@@ -266,6 +266,32 @@ type SyncStatus struct {
 	} `json:"providers"`
 }
 
+// PlatformSyncResult is the outcome of the MCP platform_sync tool: a full platform sync
+// (same orchestration as POST /api/sync) plus proof of the freshness it produced.
+type PlatformSyncResult struct {
+	Status            string               `json:"status"` // synced | already_fresh | partial | rate_limited | error
+	StartedAt         string               `json:"startedAt"`
+	FinishedAt        string               `json:"finishedAt"`
+	Freshness         PlatformSyncFresh    `json:"freshness"`
+	RecoveryDate      string               `json:"recoveryDate"`
+	Sources           []PlatformSyncSource `json:"sources"`
+	NextAllowedSyncAt *string              `json:"nextAllowedSyncAt,omitempty"`
+	Message           string               `json:"message"`
+}
+
+type PlatformSyncFresh struct {
+	Source            string `json:"source"`
+	UpdatedAt         string `json:"updatedAt"`
+	PreviousUpdatedAt string `json:"previousUpdatedAt"`
+}
+
+type PlatformSyncSource struct {
+	Name      string  `json:"name"`
+	Status    string  `json:"status"` // synced | error | unchanged
+	UpdatedAt *string `json:"updatedAt"`
+	Error     *string `json:"error,omitempty"`
+}
+
 type WeekDay struct {
 	Date    string                   `json:"date"`
 	Planned []athlete.PlannedSession `json:"planned"`

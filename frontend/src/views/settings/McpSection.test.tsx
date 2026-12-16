@@ -100,7 +100,7 @@ describe('McpSection', () => {
     })
   })
 
-  it('lists the 13 functions and offers a paste-ready setup message with the real endpoint', async () => {
+  it('lists the 14 functions and offers a paste-ready setup message with the real endpoint', async () => {
     const state: McpState = {
       status: { enabled: true, hasToken: false, tokenPrefix: '', createdAt: null, lastUsedAt: null, quota: { tokenLimit: 100, tokenWindow: 10, ipLimit: 200, ipWindow: 10 } },
       calls: [],
@@ -118,7 +118,8 @@ describe('McpSection', () => {
       expect(mounted!.container.textContent).toContain('Fonctions disponibles')
       expect(mounted!.container.textContent).toContain('Lecture (7)')
       expect(mounted!.container.textContent).toContain('Écriture (6)')
-      for (const name of ['planning', 'day', 'activities', 'activity', 'health', 'cycles', 'profile', 'plan_create', 'plan_update', 'plan_delete', 'event_create', 'event_update', 'event_delete']) {
+      expect(mounted!.container.textContent).toContain('Synchronisation (1)')
+      for (const name of ['planning', 'day', 'activities', 'activity', 'health', 'cycles', 'profile', 'platform_sync', 'plan_create', 'plan_update', 'plan_delete', 'event_create', 'event_update', 'event_delete']) {
         expect(mounted!.container.textContent).toContain(name)
       }
     })

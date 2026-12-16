@@ -17,10 +17,11 @@ import { Section } from './Section'
 
 const READ_TOOLS = ['planning', 'day', 'activities', 'activity', 'health', 'cycles', 'profile'] as const
 const WRITE_TOOLS = ['plan_create', 'plan_update', 'plan_delete', 'event_create', 'event_update', 'event_delete'] as const
+const SYNC_TOOLS = ['platform_sync'] as const
 
-/** The 13 MCP tools (7 read / 6 write) as a compact inline reference list, expanded in place. */
+/** The 14 MCP tools (7 read / 6 write / 1 sync) as a compact inline reference list, expanded in place. */
 function ToolsList({ hidden }: { hidden: boolean }) {
-  const group = (titleKey: 'settings.mcp.toolsRead' | 'settings.mcp.toolsWrite', prefix: 'read' | 'write', names: readonly string[]) => (
+  const group = (titleKey: 'settings.mcp.toolsRead' | 'settings.mcp.toolsWrite' | 'settings.mcp.toolsSync', prefix: 'read' | 'write' | 'sync', names: readonly string[]) => (
     <div>
       <p className="mb-1.5 text-xs font-semibold tracking-wide text-ink-3 uppercase">{t(titleKey, { count: names.length })}</p>
       <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
@@ -38,6 +39,7 @@ function ToolsList({ hidden }: { hidden: boolean }) {
       <p className="text-sm font-semibold">{t('settings.mcp.toolsTitle')}</p>
       {group('settings.mcp.toolsRead', 'read', READ_TOOLS)}
       {group('settings.mcp.toolsWrite', 'write', WRITE_TOOLS)}
+      {group('settings.mcp.toolsSync', 'sync', SYNC_TOOLS)}
     </div>
   )
 }
