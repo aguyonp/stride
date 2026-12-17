@@ -28,10 +28,12 @@ interface PlannedSessionCardProps {
   extra?: ReactNode
   /** Drag handle rendered in the header on the weekly board. */
   dragHandle?: ReactNode
+  /** Lean card for the seven-column weekly board. */
+  week?: boolean
 }
 
 /** Planned session: sport, title, targets, match status and deltas. Actions appear only when handlers are given. */
-export function PlannedSessionCard({ session: s, doneActivity, compact, onEdit, onDelete, onOpen, className, extra, dragHandle }: PlannedSessionCardProps) {
+export function PlannedSessionCard({ session: s, doneActivity, compact, onEdit, onDelete, onOpen, className, extra, dragHandle, week }: PlannedSessionCardProps) {
   const targets = targetParts(s)
   const deltas = s.match ? matchDeltas(s.match) : []
   const isRest = s.sport === 'rest'
@@ -41,7 +43,11 @@ export function PlannedSessionCard({ session: s, doneActivity, compact, onEdit, 
         <span className={cn('grid size-7 flex-none place-items-center rounded-lg', isRest ? 'bg-track text-ink-3' : 'bg-accent/12 text-accent')}>
           <PlanSportIcon sport={s.sport} className="size-3.5" />
         </span>
-        <p className={cn('min-w-0 flex-1 truncate text-[11px] font-semibold tracking-wide text-ink-3 uppercase', compact && 'max-2xl:text-transparent max-2xl:select-none')}>{PLAN_SPORT_LABEL[s.sport]}</p>
+        {week ? (
+          <span className="min-w-0 flex-1" aria-hidden="true" />
+        ) : (
+          <p className={cn('min-w-0 flex-1 truncate text-[11px] font-semibold tracking-wide text-ink-3 uppercase', compact && 'max-2xl:text-transparent max-2xl:select-none')}>{PLAN_SPORT_LABEL[s.sport]}</p>
+        )}
         {dragHandle}
         {(onEdit || onDelete) && (
           <Popover
@@ -90,7 +96,7 @@ export function PlannedSessionCard({ session: s, doneActivity, compact, onEdit, 
           <PrescribedByTag by={s.prescribedBy} />
         </div>
       )}
-      {s.steps?.length > 0 && (
+      {s.steps?.length > 0 && !week && (
         <p className="num mt-1 line-clamp-2 text-[11px] text-ink-2" title={stepsSummary(s.steps)}>
           {stepsSummary(s.steps)}
         </p>
@@ -99,18 +105,23 @@ export function PlannedSessionCard({ session: s, doneActivity, compact, onEdit, 
         <GarminStatus s={s} compact />
       </div>
 
-      {targets.length > 0 && (
-        <ul className="mt-2 flex flex-wrap gap-1" aria-label={t('plan.card.targets')}>
-          {targets.map((t) => (
-            <li key={t} className="num rounded-lg bg-track px-1.5 py-0.5 text-[11px] font-semibold text-ink-2">
-              {t}
-            </li>
-          ))}
-        </ul>
-      )}
+      {targets.length > 0 &&
+        (week ? (
+          <p className="num mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-ink-2" aria-label={t('plan.card.targets')}>
+            {targets.join(' · ')}
+          </p>
+        ) : (
+          <ul className="mt-2 flex flex-wrap gap-1" aria-label={t('plan.card.targets')}>
+            {targets.map((t) => (
+              <li key={t} className="num rounded-lg bg-track px-1.5 py-0.5 text-[11px] font-semibold text-ink-2">
+                {t}
+              </li>
+            ))}
+          </ul>
+        ))}
 
-      {s.instructions && !compact && <p className="mt-2 line-clamp-3 text-xs break-words text-ink-3">{s.instructions}</p>}
-      {s.instructions && compact && (
+      {s.instructions && !compact && !week && <p className="mt-2 line-clamp-3 text-xs break-words text-ink-3">{s.instructions}</p>}
+      {s.instructions && compact && !week && (
         <p className="mt-2 line-clamp-2 text-xs break-words text-ink-3" title={s.instructions}>
           {s.instructions}
         </p>
@@ -137,8 +148,8 @@ export function PlannedSessionCard({ session: s, doneActivity, compact, onEdit, 
               ))}
             </ul>
           )}
-          {s.match.summary && !compact && <p className="mt-1 text-xs break-words text-ink-2">{s.match.summary}</p>}
-          {s.match.summary && compact && (
+          {s.match.summary && !compact && !week && <p className="mt-1 text-xs break-words text-ink-2">{s.match.summary}</p>}
+          {s.match.summary && compact && !week && (
             <p className="mt-1 line-clamp-2 text-[11px] break-words text-ink-3" title={s.match.summary}>
               {s.match.summary}
             </p>
