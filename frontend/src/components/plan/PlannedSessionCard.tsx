@@ -26,10 +26,12 @@ interface PlannedSessionCardProps {
   className?: string
   /** Extra action row (e.g. « Adapter la séance »). */
   extra?: ReactNode
+  /** Drag handle rendered in the header on the weekly board. */
+  dragHandle?: ReactNode
 }
 
 /** Planned session: sport, title, targets, match status and deltas. Actions appear only when handlers are given. */
-export function PlannedSessionCard({ session: s, doneActivity, compact, onEdit, onDelete, onOpen, className, extra }: PlannedSessionCardProps) {
+export function PlannedSessionCard({ session: s, doneActivity, compact, onEdit, onDelete, onOpen, className, extra, dragHandle }: PlannedSessionCardProps) {
   const targets = targetParts(s)
   const deltas = s.match ? matchDeltas(s.match) : []
   const isRest = s.sport === 'rest'
@@ -40,6 +42,7 @@ export function PlannedSessionCard({ session: s, doneActivity, compact, onEdit, 
           <PlanSportIcon sport={s.sport} className="size-3.5" />
         </span>
         <p className={cn('min-w-0 flex-1 truncate text-[11px] font-semibold tracking-wide text-ink-3 uppercase', compact && 'max-2xl:text-transparent max-2xl:select-none')}>{PLAN_SPORT_LABEL[s.sport]}</p>
+        {dragHandle}
         {(onEdit || onDelete) && (
           <Popover
             className="-mr-1 flex-none"

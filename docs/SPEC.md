@@ -1367,3 +1367,32 @@ A quick session feedback sheet (bottom sheet) is now the default **Ressenti / Ho
 ### 33.4 Rollback
 
 Revert to the `4.13.0` image; no migration or stored-data change. The express sheet is UI-only over existing notes/planned-feedback data.
+
+
+## 34. 4.15.0 — Planning week drag-and-drop
+
+The week board now supports moving, copying and swapping planned sessions directly by drag-and-drop, with conflict warnings, optimistic updates and an Undo toast. No backend or schema change: the board calls the existing `PATCH /api/plan/{id}`, `POST /api/plan` and `DELETE /api/plan/{id}` endpoints.
+
+### 34.1 Modes and interactions
+
+- Toolbar radio group **Action de dépôt** (`Déplacer`, `Copier`, `Échanger`); desktop modifiers override for the current gesture (Ctrl/Cmd+drag copies, Shift+drag swaps).
+- Every planned session card on the week board gets a grip handle. Mouse drag starts after a short movement threshold; touch uses a 350 ms long-press; keyboard picks up with Space/Enter, moves with arrows, drops with Enter and cancels with Escape. A live region announces the picked session, target and conflicts.
+- **Move** drops on a day and patches its `date`; **Copy** creates a clone on the target day via `POST /api/plan`; **Swap** drops on another planned card and exchanges the two dates with two `PATCH` calls (the first is rolled back if the second fails). Swapping in the same day or onto an empty area is refused with a toast.
+- Dropping back on the same day (move/swap) is a no-op toast; copying within the same day is allowed.
+
+### 34.2 Conflict warnings and recovery
+
+- `conflictsFor` (`weekDnd.ts`, pure and unit-tested) reports: same day / invalid swap, past date, calendar event on the target day (or source day for a swap), already-done/partial matched session, and another planned session already on the target day.
+- Warnings appear live in the drag ghost and in the live region; they are repeated in the success toast description. They are warnings, not blocks.
+- The week cache is updated optimistically before the request; on failure the snapshot is restored and an error toast is shown. Success toasts carry an **Annuler** action (new optional `Toast` action, 8 s) that applies the inverse operation (patch back, delete the created copy, or patch both swapped sessions back).
+
+### 34.3 Tests
+
+- `weekDnd.test.ts`: conflict codes and optimistic move/copy/swap plus copy payload without read-only fields.
+- `Toast.test.tsx`: inline action runs and dismisses the toast.
+- `e2e/plan-week-dnd.spec.ts`: pointer move/copy/swap with Undo; keyboard pick-up/arrow/drop; mobile long-press move.
+- Suites remain green (Go 365, Vitest 231, Playwright 32), `lint:i18n` 0 violation.
+
+### 34.4 Rollback
+
+Revert to the `4.14.0` image; the feature is UI-only over existing plan endpoints and stored data, with no migration.

@@ -60,6 +60,30 @@ describe('ToastProvider — pile du navigateur', () => {
     await waitFor(() => expect(shown).toEqual(['manual']))
   })
 
+  it('offers an inline action and runs it before dismissing', async () => {
+    let undone = 0
+    function ActionTrigger() {
+      const { toast } = useToast()
+      return (
+        <button type="button" onClick={() => toast({ title: 'Séance déplacée', action: { label: 'Annuler', onClick: () => (undone += 1) } })}>
+          Déplacer
+        </button>
+      )
+    }
+    mounted = await mountWithProviders(
+      <ToastProvider>
+        <ActionTrigger />
+      </ToastProvider>,
+    )
+    await clickEl(document.querySelector('button') as HTMLElement)
+    await waitFor(() => expect(document.body.textContent).toContain('Annuler'))
+    const undo = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === 'Annuler')
+    expect(undo).toBeTruthy()
+    await clickEl(undo!)
+    expect(undone).toBe(1)
+    await waitFor(() => expect(document.body.textContent).not.toContain('Séance déplacée'))
+  })
+
   it('closes the popover when the last toast is dismissed', async () => {
     mounted = await mountWithProviders(
       <ToastProvider>
