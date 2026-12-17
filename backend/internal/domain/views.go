@@ -302,6 +302,10 @@ func (s *Services) history(ctx context.Context, uid int64, rows []*activityRow, 
 		}
 		if n, ok := notes[r.ID]; ok {
 			h.PainDuring, h.PainCold, h.PainNextMorning = n.PainDuring, n.PainCold, n.PainNextMorning
+			if n.FeedbackStatus != "" {
+				st := n.FeedbackStatus
+				h.FeedbackStatus = &st
+			}
 			if n.Shoe != nil {
 				h.ShoeName = &n.Shoe.Name
 			}

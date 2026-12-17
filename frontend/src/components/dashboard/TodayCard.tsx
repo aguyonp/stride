@@ -20,6 +20,7 @@ import { Skeleton } from '../ui/Skeleton'
 import { useToast } from '../ui/Toast'
 import { NA } from '../ui/Value'
 import { StairsIcon } from '../ui/icons'
+import { ui } from '../../state/ui'
 import { t } from '../../i18n'
 
 /** Stored values stay French (shared with the backend and history); labels follow the language. */
@@ -131,7 +132,21 @@ export function TodayCard({ date, className, showReadiness = true, checkinReques
             <ul className="space-y-2">
               {d.planned.map((p) => (
                 <li key={p.id}>
-                  <PlannedSessionCard session={p} compact doneActivity={d.activities.find((a) => a.id === p.match?.activityId) ?? null} onOpen={() => drawer.open(p)} />
+                  <PlannedSessionCard
+                    session={p}
+                    compact
+                    doneActivity={d.activities.find((a) => a.id === p.match?.activityId) ?? null}
+                    onOpen={() => drawer.open(p)}
+                    extra={
+                      <button
+                        type="button"
+                        className="btn btn-ghost h-8 min-h-8 px-2 text-xs"
+                        onClick={() => ui.openFeelingForPlan({ plannedId: p.id, activityId: p.match?.activityId ?? null, title: p.title, date })}
+                      >
+                        {t('dashboard.session.feedbackAction')}
+                      </button>
+                    }
+                  />
                 </li>
               ))}
               {d.activities

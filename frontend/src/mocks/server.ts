@@ -843,9 +843,59 @@ route('PUT', /^\/api\/activities\/(\d+)\/notes$/, ({ data, params, init }) => {
     shoeId: pick('shoeId'),
     tags: pick('tags'),
     note: pick('note'),
+    feedbackStatus: (b as Partial<StoredNotes>).feedbackStatus && ['done', 'partial', 'missed', 'extra'].includes((b as Partial<StoredNotes>).feedbackStatus as string) ? (b as Partial<StoredNotes>).feedbackStatus : cur.feedbackStatus,
     updatedAt: isoNow(),
   }
   return json(notesOf(data, it.id))
+})
+
+const FEEDBACK_STATUSES = ['done', 'partial', 'missed', 'extra']
+route('PUT', /^\/api\/activities\/(\d+)\/feedback$/, ({ data, params, init }) => {
+  const it = findVisible(data, params[0])
+  if (!it) return err(404, 'NOT_FOUND', 'Activité introuvable.')
+  const b = parse<Partial<StoredNotes> & { status?: string }>(init)
+  if (!b) return err(400, 'BAD_REQUEST', 'Corps de requête invalide.')
+  for (const k of ['painDuring', 'painCold', 'painNextMorning'] as const) if (k in b && b[k] !== undefined && !isPain(b[k])) return err(400, 'BAD_REQUEST', 'Douleur : valeur entre 0 et 10 par pas de 0,5.')
+  if ('rpe' in b && b.rpe !== null && b.rpe !== undefined && !(Number.isInteger(b.rpe) && (b.rpe as number) >= 1 && (b.rpe as number) <= 10)) return err(400, 'BAD_REQUEST', 'RPE : entier entre 1 et 10.')
+  if ('shoeId' in b && b.shoeId !== null && b.shoeId !== undefined && !data.shoes.some((s) => s.id === b.shoeId)) return err(400, 'BAD_REQUEST', 'Chaussure inconnue.')
+  if ('note' in b && (typeof b.note !== 'string' || b.note.length > 2000)) return err(400, 'BAD_REQUEST', 'Note trop longue (2000 caractères max).')
+  if (b.status !== undefined && !FEEDBACK_STATUSES.includes(b.status)) return err(400, 'BAD_REQUEST', 'Statut de séance invalide.')
+  const cur = data.notes[String(it.id)] ?? { painDuring: null, painCold: null, painNextMorning: null, rpe: null, shoeId: null, tags: [], note: '', updatedAt: null }
+  const pick = <K extends keyof StoredNotes>(k: K) => (k in b && b[k] !== undefined ? (b[k] as StoredNotes[K]) : cur[k])
+  const status = b.status ?? (cur.feedbackStatus && FEEDBACK_STATUSES.includes(cur.feedbackStatus) ? cur.feedbackStatus : 'done')
+  data.notes[String(it.id)] = {
+    painDuring: pick('painDuring'),
+    painCold: pick('painCold'),
+    painNextMorning: pick('painNextMorning'),
+    rpe: pick('rpe'),
+    shoeId: pick('shoeId'),
+    tags: pick('tags'),
+    note: pick('note'),
+    feedbackStatus: status,
+    updatedAt: isoNow(),
+  }
+  const planned = plannedWithMatch(data, visibleItems(data), todayISO())
+  const matched = planned.find((p) => p.match?.activityId === it.id)
+  if (matched) {
+    const entry = data.plan.find((p) => p.id === matched.id)
+    if (entry) {
+      entry.feedbackStatus = status
+      entry.feedbackNote = ''
+    }
+  }
+  return json({ activityId: it.id, planned: matched ? withMatch(data, matched.id) : undefined, notes: notesOf(data, it.id), status, provenance: 'activity_notes.feedback_status' })
+})
+route('PUT', /^\/api\/plan\/(\d+)\/feedback$/, ({ data, params, init }) => {
+  const entry = data.plan.find((p) => p.id === Number(params[0]))
+  if (!entry) return err(404, 'NOT_FOUND', 'Séance introuvable.')
+  const b = parse<{ status?: string; note?: string }>(init)
+  if (!b) return err(400, 'BAD_REQUEST', 'Corps de requête invalide.')
+  const status = b.status ?? 'missed'
+  if (!['missed', 'extra'].includes(status)) return err(400, 'BAD_REQUEST', 'Statut de séance invalide.')
+  if (b.note !== undefined && (typeof b.note !== 'string' || b.note.length > 2000)) return err(400, 'BAD_REQUEST', 'Note trop longue (2000 caractères max).')
+  entry.feedbackStatus = status
+  entry.feedbackNote = b.note ?? ''
+  return json({ activityId: null, planned: withMatch(data, entry.id), notes: { painDuring: null, painCold: null, painNextMorning: null, rpe: null, shoeId: null, shoe: null, tags: [], note: '', updatedAt: null }, status, provenance: 'planned_sessions.feedback_status' })
 })
 
 const dayParam = (raw: string) => (raw === 'today' ? todayISO() : raw)

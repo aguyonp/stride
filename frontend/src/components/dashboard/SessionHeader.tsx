@@ -1,6 +1,6 @@
 import { CalendarSearch, ChevronLeft, ChevronRight, GitMerge, MapPin, Pencil } from 'lucide-react'
 import type { ReactNode } from 'react'
-import type { ActivitySummary, ActivityView } from '../../api/types'
+import type { ActivitySummary, ActivityView, MatchStatus } from '../../api/types'
 import { cn } from '../../lib/cn'
 import { capitalize, fmtDateLong, fmtTimeOfDay } from '../../lib/format'
 import { SOURCE_LABEL } from '../../lib/labels'
@@ -81,6 +81,7 @@ export function SessionHeader({ summary, view, loading, onOpenPicker, onPrev, on
           <RemarkMarker count={a?.remarkCount} />
           <KudosBadge count={a?.kudos} className="px-1" />
           {a?.planStatus && a.planStatus !== 'done' && <MatchBadge status={a.planStatus} />}
+          {a?.feedbackStatus && (['done', 'partial', 'missed', 'extra'] as string[]).includes(a.feedbackStatus) && a.feedbackStatus !== a.planStatus && <MatchBadge status={a.feedbackStatus as MatchStatus} />}
           {!manual && <FreshnessPill freshness={view?.freshness} className="max-sm:hidden" />}
           <span className="ml-auto flex items-center gap-1.5 sm:ml-1">
             <button type="button" className="icon-btn size-10" onClick={onPrev ?? undefined} disabled={!onPrev} aria-label={t('dashboard.session.prev')}>

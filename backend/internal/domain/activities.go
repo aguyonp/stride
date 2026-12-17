@@ -200,6 +200,10 @@ func withNotes(sm view.ActivitySummary, n *athlete.ActivityNotes) view.ActivityS
 	if n != nil {
 		sm.PainDuring = n.PainDuring
 		sm.HasNotes = !n.IsEmpty()
+		if n.FeedbackStatus != "" {
+			st := n.FeedbackStatus
+			sm.FeedbackStatus = &st
+		}
 	}
 	return sm
 }

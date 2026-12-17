@@ -43,6 +43,7 @@ export default {
     goalsRecords: 'Objectifs & records',
   },
   session: {
+    feedbackAction: 'Retour de séance',
     selected: 'Séance sélectionnée',
     noneSelected: 'Aucune séance sélectionnée.',
     mergedHint: 'Activité fusionnée : Garmin (physiologie, dynamique de course, FIT) + Strava (titre, RPE, équipement)',
@@ -311,7 +312,7 @@ export default {
     historySubtitle: 'Course & ressenti · touche une ligne pour ouvrir la séance',
     historyEmpty: 'Aucune séance sur les 14 derniers jours.',
     historyCaption: 'Historique des 14 derniers jours',
-    historyHeads: { date: 'Date', type: 'Type', dist: 'Dist.', duration: 'Durée', pace: 'Allure', cadence: 'Cadence', gct: 'GCT', loss: 'D−', load: 'Load', shoes: 'Chaussures', painDuring: 'Gêne E', cold: 'Froid', nextDay: 'Lendemain' },
+    historyHeads: { date: 'Date', type: 'Type', dist: 'Dist.', duration: 'Durée', pace: 'Allure', cadence: 'Cadence', gct: 'GCT', loss: 'D−', load: 'Load', shoes: 'Chaussures', painDuring: 'Gêne E', cold: 'Froid', nextDay: 'Lendemain', feedback: 'Retour' },
     walk: 'Marche',
     stand: 'Arrêt',
     segHeads: { segment: 'Segment', duration: 'Durée', dist: 'Dist.', pace: 'Allure', gap: 'GAP', hr: 'FC moy', watts: 'Watts', cadence: 'Cadence', gct: 'GCT', vo: 'OV', elev: 'D+/D−' },

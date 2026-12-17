@@ -1,6 +1,6 @@
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
-import type { ActivitySummary, PlannedSession } from '../../api/types'
+import type { ActivitySummary, MatchStatus, PlannedSession } from '../../api/types'
 import { cn } from '../../lib/cn'
 import { fmtDuration, fmtKm } from '../../lib/format'
 import { PLAN_SPORT_LABEL } from '../../lib/labels'
@@ -113,6 +113,12 @@ export function PlannedSessionCard({ session: s, doneActivity, compact, onEdit, 
         </p>
       )}
 
+      {!s.match && s.feedbackStatus && (['done', 'partial', 'missed', 'extra'] as string[]).includes(s.feedbackStatus) && (
+        <div className="mt-2.5 border-t border-line pt-2">
+          <MatchBadge status={s.feedbackStatus as MatchStatus} />
+        </div>
+      )}
+      {s.feedbackNote && <p className="mt-1.5 line-clamp-2 text-xs break-words text-ink-2">{s.feedbackNote}</p>}
       {s.match && (
         <div className="mt-2.5 border-t border-line pt-2">
           <MatchBadge status={s.match.status} />
