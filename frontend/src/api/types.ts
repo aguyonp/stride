@@ -354,6 +354,7 @@ export interface ActivitySummary {
   painDuring: number | null
   hasNotes: boolean
   planStatus: 'done' | 'partial' | 'extra' | null
+  feedbackStatus?: string | null
   /** Physio/coach remarks left on this session through share links (§15.1), when cheap to expose. */
   remarkCount?: number
   /** Strava kudos_count; null when unknown (Garmin likes are not exposed). */
@@ -668,6 +669,28 @@ export interface ActivityNotes {
 }
 export type ActivityNotesInput = Partial<Omit<ActivityNotes, 'shoe' | 'updatedAt' | 'shoeAuto'>>
 
+export interface SessionFeedbackInput {
+  plannedId?: number
+  activityId?: number
+  status?: MatchStatus
+  painDuring?: number
+  painCold?: number
+  painNextMorning?: number
+  rpe?: number
+  shoeId?: number | null
+  tags?: string[]
+  note?: string
+}
+export interface SessionFeedbackResult {
+  activityId: number | null
+  planned?: PlannedSession
+  activity?: ActivitySummary
+  notes: ActivityNotes
+  status: string
+  match?: PlanMatch
+  provenance: string
+}
+
 export interface HistoryRow {
   activityId: number
   date: string
@@ -684,6 +707,7 @@ export interface HistoryRow {
   painDuring: number | null
   painCold: number | null
   painNextMorning: number | null
+  feedbackStatus: string | null
 }
 
 export type GoalKind = 'macro' | 'race' | 'cadence' | 'weekly_volume' | 'other'

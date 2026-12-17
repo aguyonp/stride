@@ -81,7 +81,7 @@ export function ImportSection() {
         {res && (
           <p className="text-sm text-ink-2">
             {res.merged ? t('settings.import.merged') : t('settings.import.imported')}{' '}
-            <Link href={`/?s=${res.activityId}`} className="font-semibold text-accent underline underline-offset-2">
+            <Link href={`/sessions?s=${res.activityId}`} className="font-semibold text-accent underline underline-offset-2">
               {t('settings.import.view')}
             </Link>
           </p>

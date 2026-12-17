@@ -129,6 +129,8 @@ Rules: the very first registered user needs no invitation and becomes `admin`. A
 | `GET /api/activities/{id}` | `{id}` = Stride activity id → `ActivityView` |
 | `GET /api/activities/{id}/report?include=…` | → `text/markdown; charset=utf-8` (§6) |
 | `PUT /api/activities/{id}/notes` | `ActivityNotesInput` → `ActivityNotes` |
+| `PUT /api/activities/{id}/feedback` | session feedback for a realized activity via the existing `Services.SessionFeedback` (§33) |
+| `PUT /api/plan/{id}/feedback` | session feedback for a planned session without activity (missed / extra) via `Services.SessionFeedback` (§33) |
 | `GET /api/days/{date}` | `date` or `today` → `DayView` |
 | `GET /api/days/{date}/rehab` | `date` or `today` → `RehabStatus` (same service as the MCP `rehab_status` tool, §31) |
 | `GET /api/days/{date}/report?include=…` | → markdown (§6.3) |
@@ -1336,3 +1338,32 @@ The default route `/` is now a dedicated **Today / Aujourd'hui** cockpit instead
 ### 32.4 Rollback
 
 Revert the release (`4.12.0` image); no schema or data migration was introduced. The old `/` dashboard is still present under `/sessions` in the meantime, so reverting only restores the route/navigation mapping.
+
+
+## 33. 4.14.0 — Express session feedback
+
+A quick session feedback sheet (bottom sheet) is now the default **Ressenti / How it felt** flow from Today, the session dashboard, the mobile dock and the new « Retour de séance » action on planned sessions. The full multi-zone form stays available through **Saisie détaillée**.
+
+### 33.1 Reuse and API
+
+- `SessionFeedbackForm` records status (`done`, `partial`, `missed`, `extra`), pain during and next morning (`PainScale`), RPE, shoe and note in one short form; `PlannedFeedbackForm` handles a planned session with no realized activity (`missed` / `extra` + note).
+- New thin HTTP endpoints `PUT /api/activities/{id}/feedback` and `PUT /api/plan/{id}/feedback` call the existing `Services.SessionFeedback` (already used by the MCP `session_feedback` tool): no duplicated validation, pain mapping, plan matching or persistence.
+- Clearing an existing value still goes through the existing `PUT /api/activities/{id}/notes` before the feedback call, so nullable fields can be explicitly cleared.
+- `ActivitySummary` and `HistoryRow` expose the existing `feedbackStatus` from `activity_notes`; cards and the 14-day history show it. Planned-session cards show their `feedbackStatus` / `feedbackNote`. No schema change.
+
+### 33.2 Entries
+
+- Today header **Ressenti**, Today **Next action** (activity or missed planned session), every planned-session card **Retour de séance** button, the session dashboard **Ressenti** card, the mobile dock central action and the manual-session flow all open the same sheet.
+- The sheet keeps the selected/fallback session logic of the existing `FeelingSheet`; the detailed `FeelingForm` is reachable in one click and returns to quick mode.
+- History links now target `/sessions?s=…` (the session dashboard), keeping the session navigation deep links valid after the 4.13.0 route move.
+
+### 33.3 Tests
+
+- Go `TestDomainEndToEnd`: feedback on an activity and on a planned-only session through the real endpoints, `feedbackStatus` in the activity summary, isolation (404 for another user).
+- `SessionFeedbackForm.test.tsx`: quick activity feedback via the full project mock API and re-read; planned-session feedback; real PUT endpoints.
+- `e2e/session-feedback.spec.ts`: save from the session dashboard and rendered feedback/note; Today quick action opens the express sheet and detailed entry link.
+- All existing suites remain green (Go 365, Vitest 228, Playwright 29) with `lint:i18n` at zero violations.
+
+### 33.4 Rollback
+
+Revert to the `4.13.0` image; no migration or stored-data change. The express sheet is UI-only over existing notes/planned-feedback data.

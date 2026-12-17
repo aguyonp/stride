@@ -46,6 +46,7 @@ const en: Widen<typeof fr> = {
     goalsRecords: 'Goals & records',
   },
   session: {
+    feedbackAction: 'Session feedback',
     selected: 'Selected session',
     noneSelected: 'No session selected.',
     mergedHint: 'Merged activity: Garmin (physiology, running dynamics, FIT) + Strava (title, RPE, gear)',
@@ -314,7 +315,7 @@ const en: Widen<typeof fr> = {
     historySubtitle: 'Runs & feelings · tap a row to open the session',
     historyEmpty: 'No session in the last 14 days.',
     historyCaption: 'History of the last 14 days',
-    historyHeads: { date: 'Date', type: 'Type', dist: 'Dist.', duration: 'Duration', pace: 'Pace', cadence: 'Cadence', gct: 'GCT', loss: 'Loss', load: 'Load', shoes: 'Shoes', painDuring: 'Pain (run)', cold: 'Cold', nextDay: 'Next day' },
+    historyHeads: { date: 'Date', type: 'Type', dist: 'Dist.', duration: 'Duration', pace: 'Pace', cadence: 'Cadence', gct: 'GCT', loss: 'Loss', load: 'Load', shoes: 'Shoes', painDuring: 'Pain (run)', cold: 'Cold', nextDay: 'Next day', feedback: 'Feedback' },
     walk: 'Walk',
     stand: 'Stop',
     segHeads: { segment: 'Segment', duration: 'Duration', dist: 'Dist.', pace: 'Pace', gap: 'GAP', hr: 'Avg HR', watts: 'Watts', cadence: 'Cadence', gct: 'GCT', vo: 'VO', elev: 'Gain/loss' },

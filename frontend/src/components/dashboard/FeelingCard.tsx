@@ -1,13 +1,14 @@
 import { HeartPulse, Pencil } from 'lucide-react'
 import { useProfile } from '../../api/queries'
 import { useActivitySymptoms } from '../../api/queriesV41'
-import type { ActivityView } from '../../api/types'
+import type { ActivityView, MatchStatus } from '../../api/types'
 import { cn } from '../../lib/cn'
 import { fmtNumber, todayISO } from '../../lib/format'
 import { tagLabel } from '../../lib/labels'
 import { ui } from '../../state/ui'
 import { zoneText } from '../health/healthStatus'
 import { Card } from '../ui/Card'
+import { MatchBadge } from '../plan/MatchBadge'
 import { t } from '../../i18n'
 
 const painCls = (v: number) => (v >= 5 ? 'border-danger/35 bg-danger/10 text-danger' : v >= 3 ? 'border-warn/35 bg-warn/10 text-warn' : 'border-ok/30 bg-ok/10 text-ok')
@@ -19,7 +20,8 @@ export function FeelingCard({ view, className }: { view: ActivityView; className
   const today = todayISO(profile.data?.timezone)
   const { entries } = useActivitySymptoms(view.activity.id, view.activity.date, today)
   const n = view.notes
-  const empty = entries.length === 0 && n.rpe === null && !n.shoe && n.tags.length === 0 && !n.note
+  const feedback = (['done', 'partial', 'missed', 'extra'] as string[]).includes(n.feedbackStatus ?? '') ? (n.feedbackStatus as MatchStatus) : null
+  const empty = entries.length === 0 && n.rpe === null && !n.shoe && n.tags.length === 0 && !n.note && !feedback
 
   return (
     <Card title={t('dashboard.session.feeling')} icon={<HeartPulse className="size-4" />} className={className}>
@@ -30,6 +32,7 @@ export function FeelingCard({ view, className }: { view: ActivityView; className
       ) : (
         <div className="space-y-2.5">
           <ul className="flex flex-wrap gap-1.5">
+            {feedback && <li className="list-none"><MatchBadge status={feedback} /></li>}
             {entries.map((e) => (
               <li key={e.id} className={cn('chip h-auto min-h-7 border py-1 whitespace-normal', painCls(Math.max(e.painScore, e.coldNextDayScore ?? 0)))}>
                 {zoneText(e)} · <span className="num">{score(e.painScore)} / {t('dashboard.session.nextDay')} {score(e.coldNextDayScore)}</span>

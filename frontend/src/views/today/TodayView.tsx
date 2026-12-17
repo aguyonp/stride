@@ -18,7 +18,7 @@ import { ErrorView } from '../StateViews'
 import { t } from '../../i18n'
 
 type NextAction =
-  | { kind: 'checkin' | 'session' | 'feeling' | 'done'; title: string; body: string; action: string; href?: string; activityId?: number }
+  | { kind: 'checkin' | 'session' | 'feeling' | 'feeling-plan' | 'done'; title: string; body: string; action: string; href?: string; activityId?: number; planned?: { id: number; title: string; date: string } }
 
 function deriveNextAction(day: DayView, rehab: RehabStatus | undefined, today: string): NextAction {
   if (!day.checkin) {
@@ -36,6 +36,10 @@ function deriveNextAction(day: DayView, rehab: RehabStatus | undefined, today: s
       action: t('dashboard.today.nextSessionAction'),
       href: '/plan',
     }
+  }
+  const missed = day.planned.find((p) => p.match?.status === 'missed' && !p.feedbackStatus)
+  if (missed) {
+    return { kind: 'feeling-plan', title: t('dashboard.today.nextFeelingTitle'), body: t('dashboard.today.nextFeelingBody', { title: missed.title }), action: t('dashboard.today.nextFeelingAction'), planned: { id: missed.id, title: missed.title, date: missed.date } }
   }
   const done = day.activities[0]
   if (done) {
@@ -57,7 +61,7 @@ function NextActionCard({ day, rehab, onCheckin }: { day: DayView | null; rehab:
     )
   }
   const next = deriveNextAction(day, rehab, day.date)
-  const icon = next.kind === 'done' ? <CheckCircle2 className="size-4 text-ok" aria-hidden="true" /> : next.kind === 'feeling' ? <Pencil className="size-4" aria-hidden="true" /> : <Sparkles className="size-4" aria-hidden="true" />
+  const icon = next.kind === 'done' ? <CheckCircle2 className="size-4 text-ok" aria-hidden="true" /> : next.kind === 'feeling' || next.kind === 'feeling-plan' ? <Pencil className="size-4" aria-hidden="true" /> : <Sparkles className="size-4" aria-hidden="true" />
   return (
     <Card title={t('dashboard.today.nextAction')} icon={<Sparkles className="size-4" />} aria-label={t('dashboard.today.nextAction')}>
       <div className="flex items-start gap-2.5">
@@ -81,6 +85,10 @@ function NextActionCard({ day, rehab, onCheckin }: { day: DayView | null; rehab:
               ui.openFeeling()
             }}
           >
+            {next.action} <ArrowRight className="size-3.5" aria-hidden="true" />
+          </button>
+        ) : next.kind === 'feeling-plan' && next.planned ? (
+          <button type="button" className="btn btn-primary min-h-9 px-3 text-xs" onClick={() => ui.openFeelingForPlan({ plannedId: next.planned!.id, title: next.planned!.title, date: next.planned!.date })}>
             {next.action} <ArrowRight className="size-3.5" aria-hidden="true" />
           </button>
         ) : (

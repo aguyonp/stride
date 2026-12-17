@@ -1,4 +1,4 @@
-import type { ActivitySummary } from '../../api/types'
+import type { ActivitySummary, MatchStatus } from '../../api/types'
 import { cn } from '../../lib/cn'
 import { fmtDuration, fmtKm, fmtPace } from '../../lib/format'
 import { KudosBadge } from '../dashboard/RecordsCard'
@@ -25,7 +25,12 @@ export function DoneActivityRow({ activity: a, extra = true, className }: { acti
           </p>
         </div>
       </div>
-      {extra && <MatchBadge status="extra" className="mt-2" />}
+      {(extra || a.feedbackStatus) && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {extra && <MatchBadge status="extra" />}
+          {a.feedbackStatus && (['done', 'partial', 'missed', 'extra'] as string[]).includes(a.feedbackStatus) && <MatchBadge status={a.feedbackStatus as MatchStatus} />}
+        </div>
+      )}
     </div>
   )
 }

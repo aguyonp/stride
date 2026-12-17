@@ -669,6 +669,24 @@ func TestDomainEndToEnd(t *testing.T) {
 	if notes2["painDuring"].(float64) != 3.5 || notes2["shoe"] == nil {
 		t.Errorf("notes after restore: %+v", notes2)
 	}
+	var fb map[string]any
+	if code, body := e.do(1, "PUT", fmt.Sprintf("/api/activities/%d/feedback", runID), m{"status": "partial", "painDuring": 3, "painNextMorning": 2, "rpe": 5, "note": "Retour express"}, &fb); code != 200 || fb["status"] != "partial" || fb["notes"].(map[string]any)["feedbackStatus"] != "partial" || fb["notes"].(map[string]any)["note"] != "Retour express" {
+		t.Fatalf("activity feedback: %d %s", code, body)
+	}
+	var avfb map[string]any
+	e.do(1, "GET", fmt.Sprintf("/api/activities/%d", runID), nil, &avfb)
+	if avfb["activity"].(map[string]any)["feedbackStatus"] != "partial" {
+		t.Errorf("activity summary feedbackStatus: %+v", avfb["activity"])
+	}
+	var pmiss map[string]any
+	e.do(1, "POST", "/api/plan", m{"date": e.fx.day(4), "sport": "run", "title": "Séance non faite", "targetDurationS": 1500}, &pmiss)
+	var pfb map[string]any
+	if code, body := e.do(1, "PUT", fmt.Sprintf("/api/plan/%d/feedback", int64(pmiss["id"].(float64))), m{"status": "missed", "note": "Douleur"}, &pfb); code != 200 || pfb["status"] != "missed" || pfb["planned"].(map[string]any)["feedbackStatus"] != "missed" || pfb["planned"].(map[string]any)["feedbackNote"] != "Douleur" {
+		t.Fatalf("planned feedback: %d %s", code, body)
+	}
+	if code, _ := e.do(2, "PUT", fmt.Sprintf("/api/plan/%d/feedback", int64(pmiss["id"].(float64))), m{"status": "missed"}, nil); code != 404 {
+		t.Errorf("feedback isolation: %d", code)
+	}
 	if code, _ := e.do(2, "GET", "/api/admin/connections", nil, nil); code != 403 {
 		t.Errorf("admin route for a user: %d", code)
 	}

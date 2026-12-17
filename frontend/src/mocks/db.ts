@@ -58,6 +58,7 @@ export interface StoredNotes {
   shoeId: number | null
   tags: string[]
   note: string
+  feedbackStatus?: string
   updatedAt: string | null
 }
 

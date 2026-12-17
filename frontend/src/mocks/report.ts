@@ -254,7 +254,7 @@ export function dayReport(v: DayView, d: UserData, include: IncludeKey[], today 
       .sort((a, b) => (a.startLocal < b.startLocal ? -1 : 1))
       .map((it) => {
         const nt = notesOf(d, it.id)
-        return { activityId: it.id, date: it.date, type: it.type, typeLabel: it.typeLabel, distanceM: it.base.distanceM, durationS: it.base.durationS, paceSecPerKm: it.base.avgPaceSecPerKm, avgCadenceSpm: it.base.avgCadenceSpm, gctMs: garminOn(mode) ? avgGct(it) : null, elevLossM: it.base.elevLossM, trainingLoad: garminOn(mode) ? it.base.trainingLoad : null, shoeName: nt.shoe?.name ?? null, painDuring: nt.painDuring, painCold: nt.painCold, painNextMorning: nt.painNextMorning }
+        return { activityId: it.id, date: it.date, type: it.type, typeLabel: it.typeLabel, distanceM: it.base.distanceM, durationS: it.base.durationS, paceSecPerKm: it.base.avgPaceSecPerKm, avgCadenceSpm: it.base.avgCadenceSpm, gctMs: garminOn(mode) ? avgGct(it) : null, elevLossM: it.base.elevLossM, trainingLoad: garminOn(mode) ? it.base.trainingLoad : null, shoeName: nt.shoe?.name ?? null, painDuring: nt.painDuring, painCold: nt.painCold, painNextMorning: nt.painNextMorning, feedbackStatus: nt.feedbackStatus || null }
       })
     L.push(...historySection(rows, on('pain')), '')
   }

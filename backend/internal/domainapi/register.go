@@ -79,6 +79,7 @@ func Register(mux *http.ServeMux, d Deps) {
 	user("GET /api/activities/{id}", a.activity)
 	user("GET /api/activities/{id}/report", a.activityReport)
 	user("PUT /api/activities/{id}/notes", a.putNotes)
+	user("PUT /api/activities/{id}/feedback", a.activityFeedback)
 	user("GET /api/days/{date}", a.day)
 	user("GET /api/days/{date}/rehab", a.dayRehab)
 	user("GET /api/days/{date}/report", a.dayReport)
@@ -95,6 +96,7 @@ func Register(mux *http.ServeMux, d Deps) {
 	user("POST /api/plan", a.createPlanned)
 	user("GET /api/plan/week", a.weekPlan)
 	user("PATCH /api/plan/{id}", a.patchPlanned)
+	user("PUT /api/plan/{id}/feedback", a.plannedFeedback)
 	user("DELETE /api/plan/{id}", a.deletePlanned)
 	user("GET /api/shoes", a.listShoes)
 	user("POST /api/shoes", a.createShoe)
@@ -468,6 +470,38 @@ func (a *api) dayReport(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		httpx.Text(w, "text/markdown; charset=utf-8", md)
+	})
+}
+
+func (a *api) activityFeedback(w http.ResponseWriter, r *http.Request) { a.sessionFeedback(w, r, true) }
+
+func (a *api) plannedFeedback(w http.ResponseWriter, r *http.Request) { a.sessionFeedback(w, r, false) }
+
+func (a *api) sessionFeedback(w http.ResponseWriter, r *http.Request, activity bool) {
+	a.withUser(w, r, func(uid int64) {
+		id, ok := pathID(r)
+		if !ok {
+			notFound(w)
+			return
+		}
+		body, ok := readBody(w, r, 16<<10)
+		if !ok {
+			return
+		}
+		var in domain.SessionFeedbackInput
+		if len(body) > 0 {
+			if err := json.Unmarshal(body, &in); err != nil {
+				badRequest(w, "Corps JSON invalide.")
+				return
+			}
+		}
+		if activity {
+			in.ActivityID, in.PlannedID = &id, nil
+		} else {
+			in.PlannedID, in.ActivityID = &id, nil
+		}
+		v, err := a.s.SessionFeedback(r.Context(), uid, in)
+		a.reply(w, r, v, err)
 	})
 }
 

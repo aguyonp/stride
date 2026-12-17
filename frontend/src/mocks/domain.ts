@@ -65,7 +65,7 @@ export function gapSeries(it: CatalogItem): (number | null)[] {
 
 export function notesOf(d: UserData, id: number): ActivityNotes {
   const n = d.notes[String(id)]
-  if (!n) return { painDuring: null, painCold: null, painNextMorning: null, rpe: null, shoeId: null, shoe: null, tags: [], note: '', updatedAt: null }
+  if (!n) return { painDuring: null, painCold: null, painNextMorning: null, rpe: null, shoeId: null, shoe: null, tags: [], note: '', feedbackStatus: '', updatedAt: null }
   return { ...n, shoe: d.shoes.find((s) => s.id === n.shoeId) ?? null }
 }
 
@@ -168,8 +168,9 @@ export function summarize(it: CatalogItem, d: UserData, planned: PlannedSession[
     elevLossM: it.base.elevLossM,
     trainingLoad: g ? it.base.trainingLoad : null,
     painDuring: n?.painDuring ?? null,
-    hasNotes: !!n && (n.note !== '' || n.painDuring !== null || n.rpe !== null || n.tags.length > 0),
+    hasNotes: !!n && (n.note !== '' || n.painDuring !== null || n.rpe !== null || n.tags.length > 0 || !!n.feedbackStatus),
     planStatus: planStatusFor(it, planned, d),
+    feedbackStatus: n?.feedbackStatus || null,
     kudos: kudosOn ? (it.id * 7) % 13 : null,
   }
 }
@@ -245,6 +246,7 @@ export function historyRows(d: UserData, items: CatalogItem[], date: string, mod
         painDuring: n.painDuring,
         painCold: n.painCold,
         painNextMorning: n.painNextMorning,
+        feedbackStatus: n.feedbackStatus ?? null,
       }
     })
 }

@@ -18,6 +18,7 @@ import type {
   ActivityListResponse,
   ActivityNotesInput,
   ActivityView,
+  SessionFeedbackInput,
   AdminSettings,
   AdminUser,
   AthleteProfile,
@@ -384,6 +385,15 @@ export function useSaveNotes(activityId: number | null) {
       if (activityId !== null) qc.setQueryData<ActivityView>(qk.activity(activityId), (v) => (v ? { ...v, notes } : v))
       void invalidateDomain(qc, ['activities', 'activity', 'report', 'day', 'week'])
     },
+  })
+}
+
+export function useSaveSessionFeedback() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: SessionFeedbackInput) =>
+      input.activityId != null ? api.saveActivityFeedback(input.activityId, input) : api.savePlannedFeedback(input.plannedId as number, input),
+    onSuccess: () => void invalidateDomain(qc, ['day', 'activity', 'report', 'plan', 'week', 'activities']),
   })
 }
 

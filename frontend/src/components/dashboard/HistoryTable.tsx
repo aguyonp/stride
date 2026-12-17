@@ -1,9 +1,10 @@
 import { History } from 'lucide-react'
 import { Link } from 'wouter'
-import type { HistoryRow } from '../../api/types'
+import type { HistoryRow, MatchStatus } from '../../api/types'
 import { cn } from '../../lib/cn'
 import { fmtDayMonth, fmtDuration, fmtKm, fmtNumber, fmtPace, fmtWeekdayShort, isNum } from '../../lib/format'
 import { Card } from '../ui/Card'
+import { MatchBadge } from '../plan/MatchBadge'
 import { t } from '../../i18n'
 
 const pain = (v: number | null) =>
@@ -21,7 +22,7 @@ export function HistoryTable({ rows, currentId, className }: { rows: HistoryRow[
             <caption className="sr-only">{t('dashboard.cards.historyCaption')}</caption>
             <thead>
               <tr className="text-left text-xs text-ink-3">
-                {(['date', 'type', 'dist', 'duration', 'pace', 'cadence', 'gct', 'loss', 'load', 'shoes', 'painDuring', 'cold', 'nextDay'] as const).map((k) => t(`dashboard.cards.historyHeads.${k}`)).map((h) => (
+                {(['date', 'type', 'dist', 'duration', 'pace', 'cadence', 'gct', 'loss', 'load', 'shoes', 'painDuring', 'cold', 'nextDay', 'feedback'] as const).map((k) => t(`dashboard.cards.historyHeads.${k}`)).map((h) => (
                   <th key={h} scope="col" className="border-b border-line px-2 py-2 font-medium first:pl-1">
                     {h}
                   </th>
@@ -34,7 +35,7 @@ export function HistoryTable({ rows, currentId, className }: { rows: HistoryRow[
                 return (
                   <tr key={r.activityId} className={cn('transition-colors hover:bg-track/60', cur && 'bg-accent/8')}>
                     <th scope="row" className="border-b border-line px-2 py-1.5 pl-1 text-left font-semibold">
-                      <Link href={`/?s=${r.activityId}`} className="rounded-md capitalize underline-offset-2 hover:underline" aria-current={cur ? 'true' : undefined}>
+                      <Link href={`/sessions?s=${r.activityId}`} className="rounded-md capitalize underline-offset-2 hover:underline" aria-current={cur ? 'true' : undefined}>
                         {fmtWeekdayShort(r.date)} {fmtDayMonth(r.date)}
                       </Link>
                     </th>
@@ -50,6 +51,9 @@ export function HistoryTable({ rows, currentId, className }: { rows: HistoryRow[
                     <td className="border-b border-line px-2 py-1.5 text-center">{pain(r.painDuring)}</td>
                     <td className="border-b border-line px-2 py-1.5 text-center">{pain(r.painCold)}</td>
                     <td className="border-b border-line px-2 py-1.5 text-center">{pain(r.painNextMorning)}</td>
+                    <td className="border-b border-line px-2 py-1.5">
+                      {r.feedbackStatus && (['done', 'partial', 'missed', 'extra'] as string[]).includes(r.feedbackStatus) ? <MatchBadge status={r.feedbackStatus as MatchStatus} /> : <span className="text-ink-3">—</span>}
+                    </td>
                   </tr>
                 )
               })}

@@ -1,8 +1,16 @@
 import { useSyncExternalStore } from 'react'
 
+export interface PlannedFeedbackTarget {
+  plannedId: number
+  activityId?: number | null
+  title: string
+  date: string
+}
+
 interface UiState {
   selectedActivityId: number | null
   feelingOpen: boolean
+  feedbackPlanned: PlannedFeedbackTarget | null
   commandOpen: boolean
   manualActivityOpen: boolean
   dayAnalysisOpen: boolean
@@ -13,6 +21,7 @@ interface UiState {
 const INITIAL: UiState = {
   selectedActivityId: null,
   feelingOpen: false,
+  feedbackPlanned: null,
   commandOpen: false,
   manualActivityOpen: false,
   dayAnalysisOpen: false,
@@ -39,8 +48,9 @@ export function useUi<T>(select: (s: UiState) => T): T {
 
 export const ui = {
   selectActivity: (id: number | null) => set({ selectedActivityId: id }),
-  openFeeling: () => set({ feelingOpen: true }),
-  closeFeeling: () => set({ feelingOpen: false }),
+  openFeeling: () => set({ feelingOpen: true, feedbackPlanned: null }),
+  openFeelingForPlan: (target: PlannedFeedbackTarget) => set({ selectedActivityId: target.activityId ?? null, feelingOpen: true, feedbackPlanned: target }),
+  closeFeeling: () => set({ feelingOpen: false, feedbackPlanned: null }),
   openCommand: () => set({ commandOpen: true }),
   closeCommand: () => set({ commandOpen: false }),
   toggleCommand: () => set({ commandOpen: !state.commandOpen }),

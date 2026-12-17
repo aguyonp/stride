@@ -44,6 +44,7 @@ type ActivitySummary struct {
 	PainDuring      *float64 `json:"painDuring"`
 	HasNotes        bool     `json:"hasNotes"`
 	PlanStatus      *string  `json:"planStatus"`
+	FeedbackStatus  *string  `json:"feedbackStatus"`
 	// Kudos is the Strava kudos_count (null without Strava: Garmin likes are not exposed).
 	Kudos *int `json:"kudos"`
 	// RemarkCount is the number of physio/coach remarks on the session (§15.1).
@@ -144,6 +145,7 @@ type HistoryRow struct {
 	PainDuring      *float64 `json:"painDuring"`
 	PainCold        *float64 `json:"painCold"`
 	PainNextMorning *float64 `json:"painNextMorning"`
+	FeedbackStatus  *string  `json:"feedbackStatus"`
 	// IsRunning drives the report (running-only history table).
 	IsRunning bool `json:"-"`
 }
