@@ -668,10 +668,11 @@ Keyboard navigation, session search (`GET /api/search`, §14.3) and direct actio
 
 `VERSION` = `4.1.0`. Migrations additive (`00007_*`), a 4.0 database upgrades losslessly.
 
-### 14.1 Navigation (five menus)
+### 14.1 Navigation (six menus since 4.13.0)
 | Menu | Route | Content |
 | --- | --- | --- |
-| Tableau de bord | `/` | essential only: readiness, session hero, top alerts, Ressenti, AI actions; details in collapsed sections |
+| Aujourd'hui / Today | `/` | daily cockpit: readiness, today's plan vs actual, rehab summary, quick check-in, alerts, next action and recent sessions (§32) |
+| Séances / Sessions | `/sessions` | session dashboard: readiness, session hero, top alerts, Ressenti, AI actions; details in collapsed sections |
 | Planning | `/plan` | sessions, cycles, calendar, imprévus |
 | Santé & forme | `/health` (old `/body` redirects) | health status (bonne santé / mode performance vs souci suivi), body map, symptoms history, correlations, physio share links |
 | Coach IA | `/coach` (old `/export` redirects) | prompt export (copy/multi-session) and, when an LLM is configured, AI analysis and history |
@@ -1163,7 +1164,7 @@ The app gained many functions without changing its information architecture: Set
 
 ### 27.1 Primary navigation stays visible
 
-The five top-level destinations (Dashboard, Planning, Health & fitness, AI Coach, Settings) and the four-item mobile dock stay unchanged. Hidden navigation was not introduced: the primary shell remains predictable and discoverable.
+The top-level destinations are Today, Sessions, Planning, Health & fitness, AI Coach and Settings (Today became the landing page and Sessions the former dashboard in 4.13.0, §32). The four-item mobile dock keeps Today, Planning, Health & fitness and AI Coach; Sessions is reachable from Today's visible « All sessions » action and from the desktop header. Hidden navigation is not introduced: the primary shell remains predictable and discoverable.
 
 ### 27.2 Grouped secondary navigation
 
@@ -1306,3 +1307,32 @@ The Today card now shows a compact read-only **Rééducation / Rehab** block for
 ### 31.4 Rollback
 
 Revert the UI component/endpoint release (`4.11.0` image) — no schema or data migration was added by this feature. The existing MCP `rehab_status` tool and all previous Today content remain unchanged.
+
+
+## 32. 4.13.0 — Today cockpit as the landing page
+
+The default route `/` is now a dedicated **Today / Aujourd'hui** cockpit instead of the session dashboard. The previous dashboard moves to `/sessions` (still used by `/activities/{id}`), and the header navigation exposes both **Today** and **Sessions**. The mobile dock keeps its four destinations (Today, Planning, Health & fitness, AI Coach); Sessions is reachable from the visible « All sessions » action on Today and from the desktop header.
+
+### 32.1 Composition and reuse
+
+- `TodayView` composes existing components only: `ReadinessBanner`, `DirectiveBadge`, `SessionAdaptStrip`, `TodayCard` (with the existing `RehabSummary` block), `Card`, `Link` and the existing `useDayView` / `useDayRehab` / `useActivities` queries.
+- The main column shows the full `TodayCard`: planned vs actual sessions, rehab summary, readiness check-in, recovery metrics, steps and alerts. The side column shows a **Next action** card derived from the day (missing check-in → quick check-in, upcoming session → planning, completed session without feedback → Ressenti, otherwise all set) and **Recent sessions** (three latest sessions linking to `/activities/{id}` or `/sessions`).
+- Quick actions in the page header open the existing check-in form (same `TodayCard` form and `PUT /api/days/{date}/checkin` endpoint), the existing global `FeelingSheet` (`Ressenti`) and `/sessions`. No new backend endpoint, model, migration or business rule was added.
+- `TodayCard` remains unchanged for its data and validation; it gains an optional `checkinRequest` signal and a `#today-checkin` anchor so the page header and the Next action card can open the existing form in one click.
+
+### 32.2 Behaviour and accessibility
+
+- The page has a visible `<h1>` (`Hello, {name}` / `Bonjour, {name}`), the date as a caption, the readiness banner (disabled when standalone has no Garmin data) and the coach/physio directives above the fold.
+- On mobile the Next action card is ordered before the long Today card so it stays close to the header; the main card follows, then recent sessions.
+- The Today nav item is active on `/` only; the Sessions nav item is active on `/sessions` and `/activities/{id}`. Existing deep links `/activities/{id}` and all `/plan`, `/health`, `/coach`, `/settings` routes are unchanged.
+- The command palette offers both **Today** and **Sessions**; all existing quick actions and session search are unchanged.
+
+### 32.3 Tests
+
+- `TodayView.test.tsx` mounts the view against the full project mock API (`mockFetch`, same payloads/schemas as the backend) and checks the real day, rehab and activities requests, the title, the three cockpit areas and a quick check-in save through `PUT /api/days/{date}/checkin` followed by a real `GET /api/days/{date}` re-read.
+- `e2e/today-cockpit.spec.ts` checks the landing page title, Today nav highlight, above-the-fold content without any accordion, quick check-in opening, and the `/sessions` transition with the Sessions nav highlight.
+- Existing `e2e/navigation.spec.ts`, `smoke.spec.ts`, `session-navigation.spec.ts` and `today-rehab.spec.ts` are updated for the intentional route change (six main views; `/sessions` for the session dashboard) without removing any assertion; all previous browser checks remain active.
+
+### 32.4 Rollback
+
+Revert the release (`4.12.0` image); no schema or data migration was introduced. The old `/` dashboard is still present under `/sessions` in the meantime, so reverting only restores the route/navigation mapping.

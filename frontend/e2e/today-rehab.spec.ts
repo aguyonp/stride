@@ -3,7 +3,6 @@ import { expect, test } from '@playwright/test'
 test('today shows the daily rehab summary from the day rehab endpoint', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('stride.lang', 'fr'))
   await page.goto('/')
-  await page.getByRole('button', { name: /Cette semaine/ }).click()
   const block = page.locator('section[aria-label="Rééducation"]')
   await expect(block).toBeVisible()
   await expect(block).toContainText('Check-in · Soir')
