@@ -1,6 +1,6 @@
 import { BatteryMedium, BedDouble, Footprints, Gauge, HeartPulse, Loader2, Pencil, Sun } from 'lucide-react'
 import { ReadinessBanner } from '../v3/ReadinessBanner'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useDayRehab, useDayView, useSaveCheckin } from '../../api/queries'
 import { useStandalone } from '../../api/queriesV31'
 import type { DayView } from '../../api/types'
@@ -93,13 +93,16 @@ function Mini({ icon, label, value, tone }: { icon: ReactNode; label: string; va
 }
 
 /** Today: planned vs done, readiness check-in, last night's recovery, daily load. */
-export function TodayCard({ date, className, showReadiness = true }: { date: string; className?: string; showReadiness?: boolean }) {
+export function TodayCard({ date, className, showReadiness = true, checkinRequest = 0 }: { date: string; className?: string; showReadiness?: boolean; checkinRequest?: number }) {
   const q = useDayView(date)
   const rehab = useDayRehab(date)
   const [editing, setEditing] = useState(false)
   const drawer = useSessionDrawer()
   const standalone = useStandalone()
   const d = q.data && q.data.date === date ? q.data : null
+  useEffect(() => {
+    if (checkinRequest > 0) setEditing(true)
+  }, [checkinRequest])
   if (!d) {
     return (
       <Card title={t('dashboard.today.title')} icon={<Sun className="size-4" />} className={className}>
@@ -145,7 +148,7 @@ export function TodayCard({ date, className, showReadiness = true }: { date: str
 
         <RehabSummary status={rehab.data && rehab.data.date === date ? rehab.data : null} />
 
-        <div className="glass-inset px-3 py-2.5">
+        <div id="today-checkin" className="glass-inset scroll-mt-24 px-3 py-2.5">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="flex items-center gap-1 text-[11px] text-ink-3">

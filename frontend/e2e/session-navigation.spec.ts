@@ -11,7 +11,7 @@ import { assertNoConsoleErrors, trackConsoleErrors } from './helpers'
 test('navigates to the neighbours of a session opened from the calendar', async ({ page }) => {
   const errors = trackConsoleErrors(page)
 
-  await page.goto('/')
+  await page.goto('/sessions')
   await expect(page).toHaveTitle(/· Stride$/)
 
   // Open the picker and jump to the month of the marathon. (`dialog.sheet` is a transparent,

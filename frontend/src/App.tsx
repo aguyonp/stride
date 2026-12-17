@@ -7,6 +7,7 @@ import { useProfileLanguage } from './i18n/useLanguage'
 import { LoginView } from './views/auth/LoginView'
 import { RegisterView } from './views/auth/RegisterView'
 import { DashboardView } from './views/dashboard/DashboardView'
+import { TodayView } from './views/today/TodayView'
 import { BootErrorView, ForbiddenView, NotFoundView } from './views/StateViews'
 import { t } from './i18n'
 
@@ -110,6 +111,9 @@ export default function App() {
       <Lazy>
         <Switch>
           <Route path="/">
+            <TodayView me={me} />
+          </Route>
+          <Route path="/sessions">
             <DashboardView me={me} />
           </Route>
           <Route path="/activities/:id">

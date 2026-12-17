@@ -22,7 +22,6 @@ import { RecoveryCard } from '../../components/dashboard/RecoveryCard'
 import { SegmentsTable } from '../../components/dashboard/SegmentsTable'
 import { KpiGrid, StravaCard, WeatherCard } from '../../components/dashboard/SessionCards'
 import { SessionHeader } from '../../components/dashboard/SessionHeader'
-import { TodayCard } from '../../components/dashboard/TodayCard'
 import { SessionAdaptStrip } from '../../components/plan/morph/MorphActions'
 import { DirectiveBadge } from '../../components/share/ShareMarkers'
 import { PromptGenerator } from '../../components/prompt/PromptGenerator'
@@ -278,7 +277,7 @@ export function DashboardView({ me, routeActivityId = null }: { me: Me; routeAct
   }
   const afterDelete = () => {
     if (routeActivityId !== null) {
-      navigate('/')
+      navigate('/sessions')
       return
     }
     setParams((p) => {
@@ -392,7 +391,6 @@ export function DashboardView({ me, routeActivityId = null }: { me: Me; routeAct
           <div className="section-group">
             <Disclosure title={t('dashboard.view.thisWeek')} icon={<CalendarCheck />} summary={day.data ? t('dashboard.view.plannedToday', { count: day.data.planned.length }) : undefined} cardTitles="hide">
               <div className="space-y-5">
-                <TodayCard date={today} showReadiness={false} />
                 <WeekCard date={today} today={today} />
               </div>
             </Disclosure>

@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Search,
   Settings,
+  Sun,
   Share2,
   ShieldCheck,
   Sparkles,
@@ -228,14 +229,24 @@ export function CommandPalette({ me }: { me: Me }) {
 
     const navItems: CommandItem[] = [
       {
-        id: 'nav-dashboard',
+        id: 'nav-today',
         group: 'nav',
-        label: t('layout.command.navDashboard.label'),
-        subtitle: t('layout.command.navDashboard.subtitle'),
-        keywords: t('layout.command.navDashboard.keywords'),
-        icon: LayoutDashboard,
+        label: t('layout.command.navToday.label'),
+        subtitle: t('layout.command.navToday.subtitle'),
+        keywords: t('layout.command.navToday.keywords'),
+        icon: Sun,
         meta: '/',
         onSelect: () => navigate('/'),
+      },
+      {
+        id: 'nav-sessions',
+        group: 'nav',
+        label: t('layout.command.navSessions.label'),
+        subtitle: t('layout.command.navSessions.subtitle'),
+        keywords: t('layout.command.navSessions.keywords'),
+        icon: LayoutDashboard,
+        meta: '/sessions',
+        onSelect: () => navigate('/sessions'),
       },
       {
         id: 'nav-plan',
