@@ -1,5 +1,6 @@
 import { Flag, GripVertical, MoreHorizontal, Plus, TriangleAlert, Wand2 } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { createPortal } from 'react-dom'
 import type { ActivitySummary, CalendarEvent, Goal, PlannedSession, WeekPlan } from '../../api/types'
 import { cn } from '../../lib/cn'
 import { capitalize, fmtDateLong, fmtWeekdayShort, parseLocal } from '../../lib/format'
@@ -83,9 +84,8 @@ function DragHandle({ session, sourceDate, dragging, onPointerDown, onHandleKeyD
   return (
     <button
       type="button"
-      className={cn('icon-btn size-8 flex-none cursor-grab touch-none active:cursor-grabbing', dragging && 'text-accent')}
+      className={cn('icon-btn size-7 flex-none cursor-grab touch-none active:cursor-grabbing', dragging && 'text-accent')}
       aria-label={t('plan.dnd.handle', { title: session.title })}
-      title={t('plan.dnd.handle', { title: session.title })}
       onPointerDown={(e) => onPointerDown(e, session, sourceDate)}
       onKeyDown={(e) => onHandleKeyDown(e, session, sourceDate)}
     >
@@ -188,12 +188,13 @@ function DayBlock({
       {empty ? (
         <p className="rounded-xl border border-dashed border-line px-2 py-3 text-center text-xs text-ink-3">{t('plan.view.nothing')}</p>
       ) : (
-        <div className={cn('grid gap-2', layout === 'row' && 'sm:grid-cols-2 lg:grid-cols-3')}>
+        <div className={cn('grid min-w-0 grid-cols-1 gap-2', layout === 'row' && 'sm:grid-cols-2 lg:grid-cols-3')}>
           {day.planned.map((s) => (
-            <div key={s.id} data-week-session-id={s.id} className={cn('relative rounded-xl', dragging && overSessionId === s.id && 'ring-2 ring-accent ring-offset-2 ring-offset-surface')}>
+            <div key={s.id} data-week-session-id={s.id} className={cn('relative min-w-0 rounded-xl', dragging && overSessionId === s.id && 'ring-2 ring-accent ring-offset-2 ring-offset-surface')}>
               <PlannedSessionCard
                 session={s}
                 compact={compact}
+                week
                 doneActivity={s.match?.activityId ? (byId.get(s.match.activityId) ?? null) : null}
                 onEdit={() => onEdit(s)}
                 onDelete={() => onDelete(s)}
@@ -530,23 +531,29 @@ export function WeekBoard({ days, today, dropMode, eventsOf, goalsByDate, onAdd,
           />
         ))}
       </div>
-      {drag && (
-        <div
-          className="glass-bar pointer-events-none fixed z-50 w-max max-w-[min(22rem,calc(100vw-2rem))] rounded-2xl px-3 py-2 shadow-xl"
-          style={{ left: Math.max(8, Math.min(drag.x + 12, (typeof window !== 'undefined' ? window.innerWidth : 1200) - 360)), top: Math.max(8, Math.min(drag.y + 12, (typeof window !== 'undefined' ? window.innerHeight : 800) - 80)) }}
-          aria-hidden="true"
-        >
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
-            <GripVertical className="size-3.5 flex-none text-accent" /> {drag.session.title || t('plan.card.session')}
-          </p>
-          <p className="mt-0.5 text-[11px] text-ink-2">{ghostTarget}</p>
-          {conflictText && (
-            <p className="mt-0.5 flex items-start gap-1 text-[11px] text-warn">
-              <TriangleAlert className="mt-0.5 size-3 flex-none" aria-hidden="true" /> {conflictText}
+      {drag &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            data-drag-ghost
+            className="glass-bar pointer-events-none fixed top-0 left-0 z-[80] w-max max-w-[min(22rem,calc(100vw-2rem))] rounded-2xl px-3 py-2 shadow-xl"
+            style={{
+              transform: `translate3d(${Math.max(8, Math.min(drag.x + 16, window.innerWidth - 360))}px, ${Math.max(8, Math.min(drag.y + 16, window.innerHeight - 120))}px, 0)`,
+            }}
+            aria-hidden="true"
+          >
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+              <GripVertical className="size-3.5 flex-none text-accent" /> {drag.session.title || t('plan.card.session')}
             </p>
-          )}
-        </div>
-      )}
+            <p className="mt-0.5 text-[11px] text-ink-2">{ghostTarget}</p>
+            {conflictText && (
+              <p className="mt-0.5 flex items-start gap-1 text-[11px] text-warn">
+                <TriangleAlert className="mt-0.5 size-3 flex-none" aria-hidden="true" /> {conflictText}
+              </p>
+            )}
+          </div>,
+          document.body,
+        )}
       <p className="sr-only" aria-live="assertive">
         {liveText}
       </p>

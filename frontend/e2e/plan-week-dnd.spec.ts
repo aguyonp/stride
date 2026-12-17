@@ -65,6 +65,66 @@ test('moves, copies and swaps sessions by drag-and-drop, with undo', async ({ pa
   assertNoConsoleErrors(errors)
 })
 
+test.describe('desktop layout and ghost tracking', () => {
+  test.use({ viewport: { width: 1680, height: 1000 } })
+
+  test('cards stay inside day columns and the drag ghost follows the pointer', async ({ page }) => {
+    const errors = trackConsoleErrors(page)
+    await page.goto('/plan')
+    const days = page.locator('section[data-week-day]:visible')
+    await expect(days.first()).toBeVisible()
+
+    const overflowing = () =>
+      page.evaluate(() => {
+        const out: string[] = []
+        for (const sec of Array.from(document.querySelectorAll<HTMLElement>('section[data-week-day]')).filter((s) => s.getBoundingClientRect().width > 0)) {
+          const sr = sec.getBoundingClientRect()
+          for (const card of Array.from(sec.querySelectorAll<HTMLElement>('[data-week-session-id]'))) {
+            const r = card.getBoundingClientRect()
+            if (r.left < sr.left - 1 || r.right > sr.right + 1 || r.bottom > sr.bottom + 1) out.push(`${card.textContent?.slice(0, 24)} ${Math.round(r.left - sr.left)}/${Math.round(sr.right - r.right)}`)
+          }
+        }
+        return out
+      })
+    expect(await overflowing()).toEqual([])
+    await page.setViewportSize({ width: 1280, height: 1000 })
+    await page.waitForTimeout(100)
+    expect(await overflowing()).toEqual([])
+    await page.setViewportSize({ width: 1680, height: 1000 })
+    await page.waitForTimeout(100)
+
+    const handle = days.getByRole('button', { name: 'Move Run/Walk 4×10′', exact: true }).first()
+    await expect(handle).toBeVisible()
+    expect(await handle.getAttribute('title')).toBeNull()
+    const hb = (await handle.boundingBox())!
+    await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(hb.x + hb.width / 2 + 12, hb.y + hb.height / 2 + 8, { steps: 3 })
+
+    await page.mouse.move(480, 500)
+    await page.waitForTimeout(60)
+    const ghost = page.locator('[data-drag-ghost]')
+    await expect(ghost).toBeVisible()
+    expect(await ghost.evaluate((el) => el.parentElement === document.body)).toBe(true)
+    const g1 = (await ghost.boundingBox())!
+    expect(g1.x).toBeGreaterThan(480)
+    expect(g1.x + g1.width).toBeLessThanOrEqual(1680)
+    expect(g1.y).toBeGreaterThan(500)
+
+    await page.mouse.move(740, 560, { steps: 4 })
+    await page.waitForTimeout(60)
+    const g2 = (await ghost.boundingBox())!
+    expect(g2.x - g1.x).toBeGreaterThan(240)
+    expect(g2.x - g1.x).toBeLessThan(280)
+    expect(g2.y - g1.y).toBeGreaterThan(40)
+    expect(g2.y - g1.y).toBeLessThan(80)
+    await page.mouse.move(4, 500)
+    await page.mouse.up()
+    await expect(ghost).toHaveCount(0)
+    assertNoConsoleErrors(errors)
+  })
+})
+
 test.describe('mobile long press', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 

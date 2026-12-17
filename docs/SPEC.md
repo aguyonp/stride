@@ -1396,3 +1396,13 @@ The week board now supports moving, copying and swapping planned sessions direct
 ### 34.4 Rollback
 
 Revert to the `4.14.0` image; the feature is UI-only over existing plan endpoints and stored data, with no migration.
+
+
+## 35. 4.15.1 — Planning drag-and-drop UX fix
+
+Fixes reported on the 4.15.0 weekly planning board.
+
+- **Drag ghost follows the pointer**: the ghost is now rendered in a `document.body` portal and positioned with `transform: translate3d(...)`, instead of a `position: fixed` node inside the transformed page tree (which shifted it away from the cursor). The native `title` tooltip on the drag handle is removed so it no longer duplicates the ghost; `aria-label` stays for accessibility.
+- **Desktop week board no longer overflows**: the cards forced the implicit day grid track to their min-content width, so long cards crossed into the next day column. The day grid now uses `grid-cols-1 minmax(0,1fr)` with `min-w-0` wrappers. The week card variant (`PlannedSessionCard week`) hides the sport text label, steps summary, instructions and match summary, shows targets as a compact line and keeps the sport in the card, so 7 columns fit from `xl` to wide desktop without clipping.
+- **Regression tests**: `e2e/plan-week-dnd.spec.ts` now checks card containment at 1280 and 1680 px, ghost parent/portal and cursor tracking with movement deltas, and absence of the native `title` tooltip. Suites: Go 365, Vitest 231, Playwright 33; `lint:i18n` 0.
+- Revert to the `4.15.0` image if needed; UI-only fix, no schema or API change.
