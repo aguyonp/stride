@@ -70,6 +70,7 @@ describe('Session feedback express', () => {
     expect(save).toBeTruthy()
     await clickEl(save!)
     await waitFor(() => expect(calls.some((c) => c === `PUT /api/activities/${id}/feedback`)).toBe(true))
+    await waitFor(() => expect(document.body.textContent).toContain('Retour de séance enregistré'))
 
     const view = (await (await mockFetch(`/api/activities/${id}`, { method: 'GET' })).json()) as { notes: { feedbackStatus?: string; note: string; rpe: number | null } }
     expect(view.notes.feedbackStatus).toBe('partial')
@@ -98,6 +99,7 @@ describe('Session feedback express', () => {
     const save = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === 'Enregistrer le retour')
     await clickEl(save!)
     await waitFor(() => expect(calls.some((c) => c === `PUT /api/plan/${target.id}/feedback`)).toBe(true))
+    await waitFor(() => expect(document.body.textContent).toContain('Retour de séance enregistré'))
 
     const updated = (await (await mockFetch('/api/plan', { method: 'GET' })).json()) as { id: number; feedbackStatus?: string; feedbackNote?: string }[]
     const row = updated.find((p) => p.id === target.id)
