@@ -1,11 +1,11 @@
-import { CalendarDays, CalendarPlus, CalendarRange, ChevronDown, ChevronLeft, ChevronRight, Flag, Layers, MoreHorizontal, Plus, Sparkles, Target, TriangleAlert, Wand2 } from 'lucide-react'
+import { CalendarDays, CalendarPlus, CalendarRange, ChevronDown, ChevronLeft, ChevronRight, Flag, Layers, Plus, Sparkles, Target, TriangleAlert } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
-import { useGoalMutations, useGoals, usePlanMutations, useProfile, useWeekPlan } from '../../api/queries'
+import { useQueryClient } from '@tanstack/react-query'
+import { qk, useGoalMutations, useGoals, usePlanMutations, useProfile, useWeekPlan } from '../../api/queries'
 import { useCalendarEvents, usePlanPhases } from '../../api/queriesV31'
-import type { ActivitySummary, CalendarEvent, Goal, PlannedSession, WeekPlan } from '../../api/types'
+import type { CalendarEvent, Goal, PlannedSession, WeekPlan } from '../../api/types'
 import { CyclesTimeline } from '../../components/plan/CyclesTimeline'
-import { DoneActivityRow } from '../../components/plan/DoneActivityRow'
-import { EventChip, EventDialog } from '../../components/plan/EventDialog'
+import { EventDialog } from '../../components/plan/EventDialog'
 import { GenerateDialog } from '../../components/plan/GenerateDialog'
 import { GoalHorizon } from '../../components/plan/GoalHorizon'
 import { datedGoals, horizonGoal, phaseAt } from '../../components/plan/longterm'
@@ -16,11 +16,10 @@ import { SegmentedControl } from '../../components/ui/SegmentedControl'
 import { useStoredState } from '../../hooks/useStoredState'
 import { GoalDialog } from '../../components/plan/GoalDialog'
 import { GoalRow } from '../../components/plan/GoalRow'
-import { PlannedSessionCard } from '../../components/plan/PlannedSessionCard'
 import { PlanMark } from '../../components/ui/BrandIcon'
-import { MorphTrigger } from '../../components/plan/morph/MorphActions'
-import { isMorphCandidate } from '../../components/plan/morph/morphFormat'
 import { PlannedSessionDialog } from '../../components/plan/PlannedSessionDialog'
+import { WeekBoard } from '../../components/plan/WeekBoard'
+import { applyDropOptimistic, plannedCopyInput, type DropMode, type DropRequest } from '../../components/plan/weekDnd'
 import { ratioPct, weekLabel } from '../../components/plan/planFormat'
 import { Card } from '../../components/ui/Card'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -30,7 +29,7 @@ import { Skeleton } from '../../components/ui/Skeleton'
 import { useToast } from '../../components/ui/Toast'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { cn } from '../../lib/cn'
-import { addDays, capitalize, fmtDateLong, fmtHM, fmtKm, fmtMonthYear, fmtNumber, fmtWeekdayShort, mondayOf, parseLocal, todayISO } from '../../lib/format'
+import { addDays, capitalize, fmtDateLong, fmtHM, fmtKm, fmtMonthYear, fmtNumber, mondayOf, parseLocal, todayISO } from '../../lib/format'
 import { PLAN_SPORT_LABEL } from '../../lib/labels'
 import { t } from '../../i18n'
 
@@ -89,105 +88,6 @@ function WeekTotals({ week }: { week: WeekPlan | undefined }) {
   )
 }
 
-interface DayProps {
-  day: DayEntry
-  today: string
-  layout: 'column' | 'row'
-  events: CalendarEvent[]
-  goal: Goal | null
-  onAdd: (date: string) => void
-  onEdit: (s: PlannedSession) => void
-  onDelete: (s: PlannedSession) => void
-  onOpen: (s: PlannedSession) => void
-  onEvent: (e: EventState) => void
-}
-
-function DayBlock({ day, today, layout, events, goal, onAdd, onEdit, onDelete, onOpen, onEvent }: DayProps) {
-  const isToday = day.date === today
-  const past = day.date < today
-  const matchedIds = new Set(day.planned.map((p) => p.match?.activityId).filter((id): id is number => id !== null && id !== undefined))
-  const extras = day.done.filter((a) => !matchedIds.has(a.id))
-  const byId = new Map<number, ActivitySummary>(day.done.map((a) => [a.id, a]))
-  const p = parseLocal(day.date)
-  const longLabel = capitalize(fmtDateLong(day.date))
-  const empty = day.planned.length === 0 && extras.length === 0
-  const compact = layout === 'column'
-
-  return (
-    <section
-      aria-label={`${longLabel}${isToday ? t('plan.view.todaySuffix') : ''}`}
-      className={cn('min-w-0 rounded-2xl border border-line bg-white/[0.02] p-3', isToday && 'border-accent/50 ring-1 ring-accent/40', past && !isToday && 'opacity-90', layout === 'row' && 'sm:p-4')}
-    >
-      <header className="mb-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
-        <div className="flex min-w-0 items-baseline gap-1.5">
-          <span className={cn('text-xs font-semibold uppercase', isToday ? 'text-accent' : 'text-ink-3')}>{fmtWeekdayShort(day.date).replace('.', '')}</span>
-          <span className={cn('num text-lg leading-none font-semibold', isToday ? 'text-ink' : 'text-ink-2')}>{p?.d}</span>
-          {isToday && <span className="chip h-5 w-fit bg-accent/15 px-2 text-[10px] text-accent">{t('plan.view.today')}</span>}
-        </div>
-        <span className="flex flex-none items-center">
-          <button type="button" className="icon-btn size-8" onClick={() => onAdd(day.date)} aria-label={t('plan.view.planOn', { date: fmtDateLong(day.date) })}>
-            <Plus className="size-4" />
-          </button>
-          <Popover
-            trigger={(p) => (
-              <button {...p} type="button" className="icon-btn size-8" aria-label={t('plan.view.moreActions', { date: fmtDateLong(day.date) })}>
-                <MoreHorizontal className="size-4" />
-              </button>
-            )}
-            panelClassName="w-60"
-          >
-            {(close) => (
-              <>
-                <MenuItem icon={<TriangleAlert />} onSelect={() => (close(), onEvent({ date: day.date, event: null }))}>
-                  {t('plan.view.reportEvent')}
-                </MenuItem>
-                {day.date >= today && (
-                  <MenuItem icon={<Wand2 />} onSelect={() => (close(), onEvent({ date: day.date, event: null, adaptOnly: true }))}>
-                    {t('plan.view.adaptPlan')}
-                  </MenuItem>
-                )}
-              </>
-            )}
-          </Popover>
-        </span>
-      </header>
-      {(events.length > 0 || goal) && (
-        <div className="mb-2 flex flex-wrap gap-1">
-          {goal && (
-            <span className="chip h-6 bg-violet/12 px-2 text-[11px] text-violet" title={goal.title}>
-              <Flag className="size-3" aria-hidden="true" /> <span className="max-w-[9rem] truncate">{goal.title}</span>
-            </span>
-          )}
-          {events.map((e) => (
-            <EventChip key={e.id} e={e} onOpen={(ev) => onEvent({ date: day.date, event: ev })} />
-          ))}
-        </div>
-      )}
-      {empty ? (
-        <p className="rounded-xl border border-dashed border-line px-2 py-3 text-center text-xs text-ink-3">{t('plan.view.nothing')}</p>
-      ) : (
-        <div className={cn('grid gap-2', layout === 'row' && 'sm:grid-cols-2 lg:grid-cols-3')}>
-          {day.planned.map((s) => (
-            <PlannedSessionCard
-              key={s.id}
-              session={s}
-              compact={compact}
-              doneActivity={s.match?.activityId ? (byId.get(s.match.activityId) ?? null) : null}
-              onEdit={() => onEdit(s)}
-              onDelete={() => onDelete(s)}
-              onOpen={() => onOpen(s)}
-              extra={isMorphCandidate(s, today) ? <MorphTrigger session={s} today={today} /> : undefined}
-            />
-          ))}
-          {extras.map((a) => (
-            <DoneActivityRow key={a.id} activity={a} extra={a.planStatus !== 'done' && a.planStatus !== 'partial'} />
-          ))}
-        </div>
-      )}
-    </section>
-  )
-}
-
 function GoalGroup({ title, goals, today, open: defaultOpen, children }: { title: string; goals: Goal[]; today: string; open?: boolean; children: (g: Goal) => ReactNode }) {
   if (goals.length === 0) return null
   return (
@@ -213,10 +113,12 @@ export default function PlanView() {
   const weekStart = mondayOf(anchor ?? today)
   const currentWeek = mondayOf(today)
   const week = useWeekPlan(weekStart)
+  const qc = useQueryClient()
   const goals = useGoals()
   const planMut = usePlanMutations()
   const goalMut = useGoalMutations()
   const { toast } = useToast()
+  const [dropMode, setDropMode] = useState<DropMode>('move')
 
   const [sessionDialog, setSessionDialog] = useState<{ open: boolean; session: PlannedSession | null; date: string }>({ open: false, session: null, date: today })
   const [goalDialog, setGoalDialog] = useState<{ open: boolean; goal: Goal | null }>({ open: false, goal: null })
@@ -262,6 +164,71 @@ export default function PlanView() {
   const goalsByDate = useMemo(() => new Map(dated.map((g) => [g.targetDate as string, g])), [dated])
   const weekPhase = phaseAt(phases.data ?? [], weekStart) ?? phaseAt(phases.data ?? [], addDays(weekStart, 6))
   const eventsOf = (date: string) => (weekEvents.data ?? []).filter((e) => e.startDate <= date && e.endDate >= date)
+
+  const dragError = (e: unknown) => toast({ tone: 'error', title: t('plan.dnd.failed'), description: e instanceof Error ? e.message : undefined })
+
+  const handleWeekDrop = async (drop: DropRequest) => {
+    if (!data) return
+    const snapshot = qc.getQueryData<WeekPlan>(qk.week(weekStart)) ?? data
+    qc.setQueryData<WeekPlan>(qk.week(weekStart), (cur) => (cur ? applyDropOptimistic(cur, drop) : cur))
+    const restore = () => qc.setQueryData(qk.week(weekStart), snapshot)
+    const warning = drop.conflicts.length ? drop.conflicts.map((c) => t(`plan.dnd.conflicts.${c}`)).join(' · ') : undefined
+    const tone = drop.conflicts.length ? 'info' : 'success'
+    const undoTarget = (label: string, run: () => Promise<void>) => ({
+      label,
+      onClick: () => {
+        void run().catch(dragError)
+      },
+    })
+    try {
+      if (drop.mode === 'move') {
+        await planMut.update.mutateAsync({ id: drop.session.id, date: drop.targetDate })
+        toast({
+          title: t('plan.dnd.moved', { date: fmtDateLong(drop.targetDate) }),
+          description: warning,
+          tone,
+          action: undoTarget(t('common.actions.undo'), async () => {
+            await planMut.update.mutateAsync({ id: drop.session.id, date: drop.sourceDate })
+          }),
+        })
+        return
+      }
+      if (drop.mode === 'copy') {
+        const created = await planMut.create.mutateAsync(plannedCopyInput(drop.session, drop.targetDate))
+        toast({
+          title: t('plan.dnd.copied', { date: fmtDateLong(drop.targetDate) }),
+          description: warning,
+          tone,
+          action: undoTarget(t('common.actions.undo'), async () => {
+            await planMut.remove.mutateAsync(created.id)
+          }),
+        })
+        return
+      }
+      if (drop.mode === 'swap' && drop.targetSession) {
+        const target = drop.targetSession
+        try {
+          await planMut.update.mutateAsync({ id: drop.session.id, date: drop.targetDate })
+          await planMut.update.mutateAsync({ id: target.id, date: drop.sourceDate })
+        } catch (e) {
+          await planMut.update.mutateAsync({ id: drop.session.id, date: drop.sourceDate }).catch(() => undefined)
+          throw e
+        }
+        toast({
+          title: t('plan.dnd.swapped'),
+          description: [warning, `${drop.session.title} ↔ ${target.title}`].filter(Boolean).join(' · '),
+          tone,
+          action: undoTarget(t('common.actions.undo'), async () => {
+            await planMut.update.mutateAsync({ id: drop.session.id, date: drop.sourceDate })
+            await planMut.update.mutateAsync({ id: target.id, date: drop.targetDate })
+          }),
+        })
+      }
+    } catch (e) {
+      restore()
+      dragError(e)
+    }
+  }
 
   const addSession = (date: string) => setSessionDialog({ open: true, session: null, date })
   const editSession = (s: PlannedSession) => setDrawer({ s, edit: true })
@@ -414,16 +381,34 @@ export default function PlanView() {
       )}
 
       <div className={cn('mt-4 transition-opacity', stale && 'is-refetching', mode !== 'week' && 'hidden')} aria-busy={week.isFetching}>
-        <div className="hidden gap-3 xl:grid xl:grid-cols-7">
-          {days.map((d) => (
-            <DayBlock key={d.date} day={d} today={today} layout="column" events={eventsOf(d.date)} goal={goalsByDate.get(d.date) ?? null} onAdd={addSession} onEdit={editSession} onDelete={setDeleteSession} onOpen={openSession} onEvent={setEventDlg} />
-          ))}
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-ink-3">{t('plan.dnd.mode')}</span>
+          <SegmentedControl<DropMode>
+            ariaLabel={t('plan.dnd.mode')}
+            size="sm"
+            value={dropMode}
+            onChange={setDropMode}
+            options={[
+              { value: 'move', label: t('plan.dnd.move') },
+              { value: 'copy', label: t('plan.dnd.copy') },
+              { value: 'swap', label: t('plan.dnd.swap') },
+            ]}
+          />
+          <span className="hidden text-[11px] text-ink-3 sm:inline">{t('plan.dnd.hint')}</span>
         </div>
-        <div className="space-y-3 xl:hidden">
-          {days.map((d) => (
-            <DayBlock key={d.date} day={d} today={today} layout="row" events={eventsOf(d.date)} goal={goalsByDate.get(d.date) ?? null} onAdd={addSession} onEdit={editSession} onDelete={setDeleteSession} onOpen={openSession} onEvent={setEventDlg} />
-          ))}
-        </div>
+        <WeekBoard
+          days={days}
+          today={today}
+          dropMode={dropMode}
+          eventsOf={eventsOf}
+          goalsByDate={goalsByDate}
+          onAdd={addSession}
+          onEdit={editSession}
+          onDelete={setDeleteSession}
+          onOpen={openSession}
+          onEvent={setEventDlg}
+          onDrop={(d) => void handleWeekDrop(d)}
+        />
         {data && data.days.every((d) => d.planned.length === 0) && (
           <EmptyState
             className="mt-4"

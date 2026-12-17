@@ -26,6 +26,7 @@ open http://localhost:8080
 
 ## Highlights
 
+- **Weekly planning drag-and-drop**: move, copy or swap planned sessions between days, with a conflict preview (past date, event, already-done session, crowded day), optimistic update and Undo toast; works by drag handle on desktop, long-press on mobile and keyboard (Space, arrows, Enter).
 - **30-second session feedback**: a quick bottom sheet (status, pain during / next morning, RPE, shoe, note) from Today, a session or a planned missed session, with the feedback shown on session cards, plan cards and history; the full multi-zone form stays one click away.
 - **Today cockpit, then every session**: the landing page gathers readiness, today's plan vs actual, the rehab summary, quick check-in and the next action; below it the session dashboard merges Garmin, Strava and COROS with biomechanics, aerobic efficiency, cumulative impact, ACWR load and readiness, previous / next navigation through the whole history.
 - **Integrations hub**: one account-only screen for Garmin, Strava and COROS, with real provider logos, in-place actions and optional onboarding checkboxes.
@@ -51,12 +52,12 @@ One SemVer string, no `v`: `VERSION` file = git tag = image tag = `GET /version`
 
 | Trigger | Image `ghcr.io/aguyonp/stride` | Version |
 | --- | --- | --- |
-| push to a branch | `dev` | `4.14.0-dev` |
-| merge into `main` | `prerelease` | `4.14.0-pre` |
-| tag `4.14.0` | `latest` + `4.14.0` + GitHub release | `4.13.0` |
+| push to a branch | `dev` | `4.15.0-dev` |
+| merge into `main` | `prerelease` | `4.15.0-pre` |
+| tag `4.15.0` | `latest` + `4.15.0` + GitHub release | `4.14.0` |
 
 1. Bump `VERSION` in your PR (`make changelog` previews the notes), merge, validate `prerelease`.
-2. On an up-to-date `main`, `make release` pushes the tag with its changelog; CI builds `latest` + `4.14.0` and publishes the release (a tag ≠ `VERSION` fails).
+2. On an up-to-date `main`, `make release` pushes the tag with its changelog; CI builds `latest` + `4.15.0` and publishes the release (a tag ≠ `VERSION` fails).
 3. Deploy or roll back: `STRIDE_TAG=<tag> docker compose up -d`.
 
 ## Configuration (`.env`)

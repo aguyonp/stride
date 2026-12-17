@@ -29,6 +29,7 @@ const en: Widen<typeof fr> = {
     loading: 'Loading…',
     validate: 'Confirm',
     test: 'Test',
+    undo: 'Undo',
   },
   lang: {
     fr: 'Français',

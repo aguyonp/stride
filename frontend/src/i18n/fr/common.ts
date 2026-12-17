@@ -26,6 +26,7 @@ export default {
     loading: 'Chargement…',
     validate: 'Valider',
     test: 'Tester',
+    undo: 'Annuler',
   },
   lang: {
     fr: 'Français',

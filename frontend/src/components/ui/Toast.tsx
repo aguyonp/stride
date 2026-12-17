@@ -9,10 +9,11 @@ interface ToastItem {
   title: string
   description?: string
   tone: Tone
+  action?: { label: string; onClick: () => void }
 }
 
 interface ToastApi {
-  toast: (t: { title: string; description?: string; tone?: Tone }) => void
+  toast: (t: { title: string; description?: string; tone?: Tone; action?: { label: string; onClick: () => void } }) => void
 }
 
 const ToastContext = createContext<ToastApi | null>(null)
@@ -31,10 +32,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const dismiss = useCallback((id: number) => setItems((xs) => xs.filter((x) => x.id !== id)), [])
 
   const toast = useCallback<ToastApi['toast']>(
-    ({ title, description, tone = 'success' }) => {
+    ({ title, description, tone = 'success', action }) => {
       const id = ++seq.current
-      setItems((xs) => [...xs.slice(-2), { id, title, description, tone }])
-      window.setTimeout(() => dismiss(id), tone === 'error' ? 6000 : 3500)
+      setItems((xs) => [...xs.slice(-2), { id, title, description, tone, action }])
+      window.setTimeout(() => dismiss(id), action ? 8000 : tone === 'error' ? 6000 : 3500)
     },
     [dismiss],
   )
@@ -89,6 +90,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <p className="num text-sm font-semibold text-ink">{item.title}</p>
               {item.description && <p className="mt-0.5 text-xs text-ink-2">{item.description}</p>}
             </div>
+            {item.action && (
+              <button
+                type="button"
+                className="btn btn-ghost h-8 min-h-8 flex-none px-2 text-xs"
+                onClick={() => {
+                  dismiss(item.id)
+                  item.action?.onClick()
+                }}
+              >
+                {item.action.label}
+              </button>
+            )}
             <button type="button" className="-mr-1 grid size-7 place-items-center rounded-full text-ink-3 hover:text-ink" onClick={() => dismiss(item.id)} aria-label={t('common.ui.closeNotification')}>
               <X className="size-4" />
             </button>
