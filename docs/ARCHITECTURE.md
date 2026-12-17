@@ -20,7 +20,7 @@ Without `STRIDE_VALKEY_URL` an in-memory cache is used (single instance).
 
 ## 2. Migrations (`internal/database`)
 
-- `pressly/goose/v3`, embedded `.up.sql` / `.down.sql` pairs (`00001_platform` .. `00015_recovery_codes`), additive only; applied files are never edited. A table is rebuilt (rows copied as is) only when SQLite cannot alter it (CHECK change, column used by a foreign key in a down migration).
+- `pressly/goose/v3`, embedded `.up.sql` / `.down.sql` pairs (`00001_platform` .. `00018_assist_tools`), additive only; applied files are never edited. A table is rebuilt (rows copied as is) only when SQLite cannot alter it (CHECK change, column used by a foreign key in a down migration).
 - Before pending migrations are applied to a non-empty database, boot takes a `pre_migration` snapshot (see §7); a failed snapshot stops the boot.
 - 3.x databases: rows of the legacy `schema_migrations` table are bridged into `goose_db_version` before the newer migrations run.
 - Boot asserts the expected tables and columns (fast) and logs orphan rows as warnings in the background; `stride doctor` runs the full `integrity_check` and `foreign_key_check`.
