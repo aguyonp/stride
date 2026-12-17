@@ -23,37 +23,40 @@ from pathlib import Path
 
 FONT = "Inter, 'Segoe UI', Helvetica, Arial, sans-serif"
 
+ROOT = Path(__file__).resolve().parent.parent
+VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+
 TEXT = {
-    "aria": "Stride 4.11.0 architecture",
-    "title": "Stride 4.11.0 — Architecture",
+    "aria": f"Stride {VERSION} architecture",
+    "title": f"Stride {VERSION} — Architecture",
     "subtitle": "compose.yml: stride (Go API + in-process jobs + embedded SPA) · valkey (TTL cache + SSE Pub/Sub) · SQLite WAL (Goose) · S3 backups",
     "pwa_title": "React 19 + TS PWA",
     "pwa": [
-        "Dashboard · Cycles Gantt (/plan)",
-        "Body Map (/body)",
-        "Integrations hub (/integrations)",
-        "Notification centre (bell)",
-        "Command palette (Cmd+K)",
-        "Typed client · passkeys",
+        "Today (/) · Sessions (/sessions)",
+        "Weekly plan drag & drop",
+        "Health & SFP rehab (/health)",
+        "Body Map · Shoes · Coach IA",
+        "Notification centre · FR / EN",
+        "Typed client · passkeys · Cmd+K",
     ],
     "pwa_footer": "Zero polling · realtime SSE",
     "portal_title": "Physio & Coach Portal",
     "portal": [
         "/share/:token (per-link permissions)",
-        "Instructions · notes · prescriptions",
+        "Directives · notes · prescriptions",
     ],
     "obs_title": "Observability",
     "obs": "GET /version · /metrics · release check",
     "go_title": "Go Server (HTTP + Worker)",
     "go": [
-        "WebAuthn passkeys · recovery codes",
+        "WebAuthn passkeys · recovery codes · FR/EN",
         "AES-256-GCM · SHA-256 · SPEC.md + types.ts",
-        "SSE stream (LLM tokens) · per-user MCP",
-        "Jobs: sync · llm · webhook · backup",
-        "Macro / Meso / Micro cycles & planned/done",
-        "Body Map & correlations (drop, wear, D-, GCT)",
+        "SSE realtime · per-user MCP (26 tools)",
+        "Jobs: sync · LLM · webhook · backup",
+        "Today cockpit · weekly plan DnD · feedback",
+        "Cycles · Body Map · correlations · SFP rehab",
         "Biomechanics · EF · Impact · Readiness",
-        "AI coach · session morphing · .FIT export",
+        "AI coach · morphing · Garmin bridge · .FIT",
     ],
     "go_footer": "Prometheus-instrumented (P50/P95/P99)",
     "jobs_title": "Async jobs + backoff retries",
@@ -61,7 +64,7 @@ TEXT = {
     "sqlite_title": "SQLite (WAL)",
     "sqlite": [
         "Embedded Goose migrations",
-        "Cycles · Body Map · Share",
+        "Cycles · Body Map · MCP",
         "1 writer · read-only pool",
     ],
     "valkey_title": "Valkey 9",
@@ -275,7 +278,7 @@ def render() -> str:
 
 
 def main() -> int:
-    out = Path(__file__).resolve().parent.parent / "docs" / "architecture.svg"
+    out = ROOT / "docs" / "architecture.svg"
     svg = render()
     if "--check" in sys.argv[1:]:
         current = out.read_text(encoding="utf-8")

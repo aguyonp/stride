@@ -1406,3 +1406,10 @@ Fixes reported on the 4.15.0 weekly planning board.
 - **Desktop week board no longer overflows**: the cards forced the implicit day grid track to their min-content width, so long cards crossed into the next day column. The day grid now uses `grid-cols-1 minmax(0,1fr)` with `min-w-0` wrappers. The week card variant (`PlannedSessionCard week`) hides the sport text label, steps summary, instructions and match summary, shows targets as a compact line and keeps the sport in the card, so 7 columns fit from `xl` to wide desktop without clipping.
 - **Regression tests**: `e2e/plan-week-dnd.spec.ts` now checks card containment at 1280 and 1680 px, ghost parent/portal and cursor tracking with movement deltas, and absence of the native `title` tooltip. Suites: Go 365, Vitest 231, Playwright 33; `lint:i18n` 0.
 - Revert to the `4.15.0` image if needed; UI-only fix, no schema or API change.
+
+
+## 36. 4.15.2 — Architecture diagram refresh
+
+- `scripts/gen_architecture.py` now reads the version from `VERSION` instead of hardcoding it; the title and `aria-label` of `docs/architecture.svg` follow the release automatically, while `--check` still enforces a byte-identical checked-in SVG.
+- Diagram content refreshed for the current product: Today cockpit (`/`) and Sessions (`/sessions`), weekly planning drag-and-drop, Health & SFP rehab, Body Map / Shoes / Coach IA, Notification centre FR/EN, per-user MCP with 26 tools, express session feedback, Garmin bridge and SFP rehab in the Go core; SQLite label updated.
+- `docs/ARCHITECTURE.md` migration range updated to `00018_assist_tools`. Docs-only patch; no API or schema change.

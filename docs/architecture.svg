@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 720" width="1080" height="720" role="img" aria-label="Stride 4.11.0 architecture">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 720" width="1080" height="720" role="img" aria-label="Stride 4.15.2 architecture">
   <defs>
     <marker id="ah" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
       <path d="M1.5,1.5 L10,6 L1.5,10.5" fill="none" stroke="#1e1e1e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -11,25 +11,25 @@
   <rect width="1080" height="720" rx="18" fill="#ffffff"/>
 
   <!-- Header -->
-  <text x="40" y="52" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#1e1e1e">Stride 4.11.0 — Architecture</text>
+  <text x="40" y="52" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#1e1e1e">Stride 4.15.2 — Architecture</text>
   <text x="40" y="76" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057">compose.yml: stride (Go API + in-process jobs + embedded SPA) · valkey (TTL cache + SSE Pub/Sub) · SQLite WAL (Goose) · S3 backups</text>
 
   <!-- React PWA -->
   <rect x="40" y="135" width="225" height="150" rx="14" fill="#a5d8ff" stroke="#1e1e1e" stroke-width="1.8"/>
   <text x="152.5" y="165" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1e1e1e" text-anchor="middle">React 19 + TS PWA</text>
-  <text x="152.5" y="178" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Dashboard · Cycles Gantt (/plan)</text>
-  <text x="152.5" y="194" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Body Map (/body)</text>
-  <text x="152.5" y="210" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Integrations hub (/integrations)</text>
-  <text x="152.5" y="226" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Notification centre (bell)</text>
-  <text x="152.5" y="242" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Command palette (Cmd+K)</text>
-  <text x="152.5" y="258" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Typed client · passkeys</text>
+  <text x="152.5" y="178" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Today (/) · Sessions (/sessions)</text>
+  <text x="152.5" y="194" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Weekly plan drag &amp; drop</text>
+  <text x="152.5" y="210" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Health &amp; SFP rehab (/health)</text>
+  <text x="152.5" y="226" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Body Map · Shoes · Coach IA</text>
+  <text x="152.5" y="242" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Notification centre · FR / EN</text>
+  <text x="152.5" y="258" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Typed client · passkeys · Cmd+K</text>
   <text x="152.5" y="276" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1864ab" text-anchor="middle">Zero polling · realtime SSE</text>
 
   <!-- Public Physio / Coach Share View -->
   <rect x="40" y="315" width="225" height="96" rx="14" fill="#e7f5ff" stroke="#1e1e1e" stroke-width="1.6" stroke-dasharray="5,3"/>
   <text x="152.5" y="344" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#1e1e1e" text-anchor="middle">Physio &amp; Coach Portal</text>
   <text x="152.5" y="365" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#3b3b3b" text-anchor="middle">/share/:token (per-link permissions)</text>
-  <text x="152.5" y="384" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#495057" text-anchor="middle">Instructions · notes · prescriptions</text>
+  <text x="152.5" y="384" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#495057" text-anchor="middle">Directives · notes · prescriptions</text>
 
   <!-- Prometheus Scraper -->
   <rect x="40" y="440" width="225" height="74" rx="14" fill="#f1f3f5" stroke="#1e1e1e" stroke-width="1.5"/>
@@ -39,14 +39,14 @@
   <!-- Go API + Worker Core -->
   <rect x="365" y="125" width="300" height="295" rx="14" fill="#b2f2bb" stroke="#1e1e1e" stroke-width="1.8"/>
   <text x="515" y="156" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1e1e1e" text-anchor="middle">Go Server (HTTP + Worker)</text>
-  <text x="515" y="180" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">WebAuthn passkeys · recovery codes</text>
+  <text x="515" y="180" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">WebAuthn passkeys · recovery codes · FR/EN</text>
   <text x="515" y="200" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">AES-256-GCM · SHA-256 · SPEC.md + types.ts</text>
-  <text x="515" y="220" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">SSE stream (LLM tokens) · per-user MCP</text>
-  <text x="515" y="240" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Jobs: sync · llm · webhook · backup</text>
-  <text x="515" y="260" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Macro / Meso / Micro cycles &amp; planned/done</text>
-  <text x="515" y="280" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Body Map &amp; correlations (drop, wear, D-, GCT)</text>
+  <text x="515" y="220" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">SSE realtime · per-user MCP (26 tools)</text>
+  <text x="515" y="240" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Jobs: sync · LLM · webhook · backup</text>
+  <text x="515" y="260" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Today cockpit · weekly plan DnD · feedback</text>
+  <text x="515" y="280" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Cycles · Body Map · correlations · SFP rehab</text>
   <text x="515" y="300" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">Biomechanics · EF · Impact · Readiness</text>
-  <text x="515" y="320" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">AI coach · session morphing · .FIT export</text>
+  <text x="515" y="320" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#2b2b2b" text-anchor="middle">AI coach · morphing · Garmin bridge · .FIT</text>
   <text x="515" y="342" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#2b8a3e" text-anchor="middle">Prometheus-instrumented (P50/P95/P99)</text>
   <rect x="387" y="358" width="256" height="44" rx="9" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.2"/>
   <text x="515" y="377" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e1e1e" text-anchor="middle">Async jobs + backoff retries</text>
@@ -56,7 +56,7 @@
   <rect x="335" y="485" width="175" height="96" rx="14" fill="#ffec99" stroke="#1e1e1e" stroke-width="1.8"/>
   <text x="422.5" y="514" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1e1e1e" text-anchor="middle">SQLite (WAL)</text>
   <text x="422.5" y="535" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#3b3b3b" text-anchor="middle">Embedded Goose migrations</text>
-  <text x="422.5" y="553" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#495057" text-anchor="middle">Cycles · Body Map · Share</text>
+  <text x="422.5" y="553" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#495057" text-anchor="middle">Cycles · Body Map · MCP</text>
   <text x="422.5" y="570" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#495057" text-anchor="middle">1 writer · read-only pool</text>
 
   <!-- Valkey -->
