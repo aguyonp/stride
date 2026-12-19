@@ -141,7 +141,19 @@ export function TodayCard({ date, className, showReadiness = true, checkinReques
                       <button
                         type="button"
                         className="btn btn-ghost h-8 min-h-8 px-2 text-xs"
-                        onClick={() => ui.openFeelingForPlan({ plannedId: p.id, activityId: p.match?.activityId ?? null, title: p.title, date })}
+                        onClick={() =>
+                          ui.openFeelingForPlan({
+                            plannedId: p.id,
+                            activityId: p.match?.activityId ?? null,
+                            title: p.title,
+                            date,
+                            feedbackStatus: p.feedbackStatus,
+                            feedbackNote: p.feedbackNote,
+                            feedbackPainDuring: p.feedbackPainDuring,
+                            feedbackPainCold: p.feedbackPainCold,
+                            feedbackPainNextMorning: p.feedbackPainNextMorning,
+                          })
+                        }
                       >
                         {t('dashboard.session.feedbackAction')}
                       </button>

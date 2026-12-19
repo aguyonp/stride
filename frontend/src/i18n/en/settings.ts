@@ -432,7 +432,7 @@ const en: Widen<typeof fr> = {
         event_update: 'Update an event: only the provided fields are applied',
         event_delete: 'Delete an event',
         checkin_log: 'Record or update a daily check-in and tracked-zone pain idempotently',
-        session_feedback: 'Record session status, effort/next-day pain, RPE, shoe and note',
+        session_feedback: 'Record session status (realized or planned without an activity), effort/cold/next-day pain, RPE, shoe and note',
         constraint_log: 'Record a training constraint event with context and duplicate protection',
         activity_equipment_set: 'Associate or remove an existing shoe on an activity',
         plan_adjust_apply: 'Apply exactly a previewed plan adjustment, transactionally and idempotently',

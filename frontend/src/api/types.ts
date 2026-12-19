@@ -754,9 +754,12 @@ export interface PlannedSession {
   prescribedBy?: PrescribedBy | null
   /** Smart Workout Morphing trace: what was planned before the adaptation (§15.5). */
   morph?: PlannedSessionMorph | null
-  /** MCP session feedback when the planned session has no matched activity. */
+  /** Session feedback when the planned session has no matched activity. */
   feedbackStatus?: string
   feedbackNote?: string
+  feedbackPainDuring?: number | null
+  feedbackPainCold?: number | null
+  feedbackPainNextMorning?: number | null
 }
 export type PlannedSessionInput = Omit<PlannedSession, 'id' | 'match' | 'steps' | 'source' | 'garmin' | 'prescribedBy' | 'morph'> & { steps?: WorkoutStep[]; source?: PlanSource }
 

@@ -24,8 +24,16 @@ test('moves, copies and swaps sessions by drag-and-drop, with undo', async ({ pa
   const handle = days.getByRole('button', { name: 'Move Run/Walk 4×10′', exact: true })
   await expect(handle).toBeVisible()
   const sourceDate = await handle.evaluate((el) => el.closest('[data-week-day]')?.getAttribute('data-week-day'))
-  const targetCard = days.locator('[data-week-session-id]').filter({ hasText: 'Fractionné court 6×1′' }).first()
+  const targetId = await page.evaluate((src) => {
+    const card = Array.from(document.querySelectorAll<HTMLElement>('section[data-week-day] [data-week-session-id]')).find(
+      (el) => el.closest('[data-week-day]')?.getAttribute('data-week-day') !== src,
+    )
+    return card?.getAttribute('data-week-session-id') ?? ''
+  }, sourceDate)
+  expect(targetId).not.toBe('')
+  const targetCard = days.locator(`[data-week-session-id="${targetId}"]`).first()
   await expect(targetCard).toBeVisible()
+  const targetTitle = (await targetCard.locator('h3').innerText()).trim()
   const targetDate = await targetCard.evaluate((el) => el.closest('[data-week-day]')?.getAttribute('data-week-day'))
   expect(sourceDate).not.toBe(targetDate)
   const source = page.locator(`section[data-week-day="${sourceDate}"]:visible`)
@@ -52,14 +60,14 @@ test('moves, copies and swaps sessions by drag-and-drop, with undo', async ({ pa
 
   // Swap with a session on another day.
   await page.getByRole('radio', { name: 'Swap', exact: true }).click()
-  const swapTarget = planned(target, 'Fractionné court 6×1′').first()
+  const swapTarget = planned(target, targetTitle).first()
   await dragHandleTo(page, source.getByRole('button', { name: 'Move Run/Walk 4×10′', exact: true }), swapTarget)
   await expect(page.getByText('Sessions swapped', { exact: true })).toBeVisible()
-  await expect(planned(source, 'Fractionné court 6×1′')).toHaveCount(1)
+  await expect(planned(source, targetTitle)).toHaveCount(1)
   await expect(planned(target, 'Run/Walk 4×10′')).toHaveCount(1)
   await page.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(planned(source, 'Run/Walk 4×10′')).toHaveCount(1)
-  await expect(planned(target, 'Fractionné court 6×1′')).toHaveCount(1)
+  await expect(planned(target, targetTitle)).toHaveCount(1)
   await expect(planned(target, 'Run/Walk 4×10′')).toHaveCount(0)
 
   assertNoConsoleErrors(errors)

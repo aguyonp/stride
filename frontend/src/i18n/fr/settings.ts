@@ -429,7 +429,7 @@ export default {
         event_update: 'Modifier un événement : seuls les champs fournis sont appliqués',
         event_delete: 'Supprimer un événement',
         checkin_log: 'Enregistrer ou mettre à jour un check-in quotidien et les douleurs par zone, de façon idempotente',
-        session_feedback: 'Enregistrer le statut d’une séance, les douleurs effort/J+1, le RPE, la chaussure et une note',
+        session_feedback: 'Enregistrer le statut d’une séance (réalisée ou planifiée sans activité), les douleurs effort/après-froid/J+1, le RPE, la chaussure et une note',
         constraint_log: 'Enregistrer une contrainte d’entraînement avec contexte et protection contre les doublons',
         activity_equipment_set: 'Associer ou retirer une chaussure existante d’une activité',
         plan_adjust_apply: 'Appliquer exactement un ajustement prévisualisé du plan, de façon transactionnelle et idempotente',

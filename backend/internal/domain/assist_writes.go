@@ -198,32 +198,55 @@ func (s *Services) SessionFeedback(ctx context.Context, uid int64, in SessionFee
 		}
 	}
 	if aid == nil {
-		// Planned session without a realized activity: only missed/extra (or no override) is valid.
-		if requested != "" && requested != "missed" && requested != "extra" {
-			return nil, badRequest("activityId requis pour un feedback done/partial.")
-		}
+		// Planned session without a realized activity: feedback lives on planned_sessions, never on a fake activity.
 		if planned == nil {
 			return nil, ErrNotFound
 		}
+		if in.RPE != nil || in.ShoeID != nil || len(in.Tags) > 0 {
+			return nil, badRequest("rpe, shoeId et tags nécessitent activityId.")
+		}
 		status := requested
-		if status == "" && planned.Match != nil {
-			status = planned.Match.Status
+		if status == "" {
+			if planned.FeedbackStatus != "" {
+				status = planned.FeedbackStatus
+			} else if planned.Match != nil {
+				status = planned.Match.Status
+			}
 		}
 		if status == "" {
 			status = "missed"
 		}
-		note := ""
+		note := planned.FeedbackNote
 		if in.Note != nil {
 			note = *in.Note
 		}
-		if err := s.repo().SetPlannedFeedback(ctx, uid, planned.ID, feedbackStoredStatus(status), note); err != nil {
+		painDuring, painCold, painNextMorning := planned.FeedbackPainDuring, planned.FeedbackPainCold, planned.FeedbackPainNextMorning
+		if in.PainDuring != nil {
+			painDuring = in.PainDuring
+		}
+		if in.PainCold != nil {
+			painCold = in.PainCold
+		}
+		if in.PainNextMorning != nil {
+			painNextMorning = in.PainNextMorning
+		}
+		storedStatus := feedbackStoredStatus(status)
+		notes := athlete.ActivityNotes{PainDuring: painDuring, PainCold: painCold, PainNextMorning: painNextMorning, Note: note, FeedbackStatus: storedStatus}
+		if err := notes.Normalize(); err != nil {
+			return nil, badRequest("%s", err.Error())
+		}
+		if err := s.repo().SetPlannedFeedback(ctx, uid, planned.ID, storedStatus, notes.Note, notes.PainDuring, notes.PainCold, notes.PainNextMorning); err != nil {
 			return nil, err
 		}
 		ps, err := s.plannedWithMatch(ctx, uid, planned.ID)
 		if err != nil {
 			return nil, err
 		}
-		return &view.SessionFeedbackResult{Planned: &ps, Status: status, Provenance: "planned_sessions.feedback_status/feedback_note"}, nil
+		if ps.FeedbackStatus != "" {
+			status = ps.FeedbackStatus
+		}
+		return &view.SessionFeedbackResult{Planned: &ps, Notes: ps.FeedbackNotes(), Status: status,
+			Provenance: "planned_sessions.feedback_status/feedback_note/feedback_pain_during/feedback_pain_cold/feedback_pain_next_morning"}, nil
 	}
 	// Realized activity: reuse PutNotes + tracked-zone pain mapping.
 	body := map[string]any{}
@@ -270,7 +293,7 @@ func (s *Services) SessionFeedback(ctx context.Context, uid int64, in SessionFee
 		status = "done"
 	}
 	if planned != nil {
-		if err := s.repo().SetPlannedFeedback(ctx, uid, planned.ID, feedbackStoredStatus(status), ""); err != nil {
+		if err := s.repo().SetPlannedFeedback(ctx, uid, planned.ID, feedbackStoredStatus(status), "", nil, nil, nil); err != nil {
 			return nil, err
 		}
 		ps, err := s.plannedWithMatch(ctx, uid, planned.ID)

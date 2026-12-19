@@ -61,6 +61,7 @@ export default {
     session: 'Séance',
     targets: 'Cibles',
     done: 'Réalisé : {value}',
+    feedbackPain: 'Douleur {during}/10 pendant · {cold}/10 à froid',
     planned: { one: '{count} prévue : {list}', other: '{count} prévues : {list}' },
     doneCount: { one: '{count} réalisée', other: '{count} réalisées' },
     event: 'Imprévu : {kind}',

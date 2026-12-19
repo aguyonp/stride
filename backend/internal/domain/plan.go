@@ -101,7 +101,20 @@ func matchSessions(planned []athlete.PlannedSession, acts []*activityRow, today 
 			}
 		}
 		if best == nil {
-			if ps.Date < today {
+			if ps.FeedbackStatus != "" {
+				// A planned session completed without a recorded activity keeps its feedback status.
+				m.Status = ps.FeedbackStatus
+				switch ps.FeedbackStatus {
+				case "done":
+					m.Summary = "Séance réalisée (retour manuel)"
+				case "partial":
+					m.Summary = "Séance partielle (retour manuel)"
+				case "missed":
+					m.Summary = "Séance prévue non réalisée"
+				case "extra":
+					m.Summary = "Séance hors plan"
+				}
+			} else if ps.Date < today {
 				m.Status, m.Summary = "missed", "Séance prévue non réalisée"
 			} else {
 				m.Status, m.Summary = "upcoming", "Séance à venir"

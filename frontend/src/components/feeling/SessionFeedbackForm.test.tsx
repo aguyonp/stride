@@ -106,4 +106,87 @@ describe('Session feedback express', () => {
     expect(row?.feedbackStatus).toBe('missed')
     expect(row?.feedbackNote).toBe('Douleur, séance non faite')
   })
+
+  it('closes a planned strength session without an activity, with done status, pain values and a later correction', async () => {
+    const target = { id: 401, date: '2026-12-19', title: 'Renfo SFP – Isométrie & Hanches' }
+    const plan = (await (await mockFetch('/api/plan', { method: 'GET' })).json()) as { id: number; title: string; date: string }[]
+    expect(plan.every((p) => p.id !== target.id)).toBe(true)
+    const created = await mockFetch('/api/plan', { method: 'POST', headers: { 'X-Stride-CSRF': '1' }, body: JSON.stringify({ date: target.date, sport: 'strength', title: target.title, targetDurationS: 900 }) })
+    const row = (await created.json()) as { id: number; date: string; title: string }
+    target.id = row.id
+    mounted = await mountWithProviders(
+      <>
+        <button type="button" onClick={() => ui.openFeelingForPlan({ plannedId: target.id, title: target.title, date: target.date })}>
+          open planned
+        </button>
+        <FeelingSheet />
+      </>,
+    )
+    await clickEl(mounted.container.querySelector('button'))
+    await waitFor(() => expect(document.body.textContent).toContain('Retour sur la séance planifiée'))
+    await waitFor(() => expect(document.querySelectorAll('[role="radio"]').length).toBeGreaterThan(0))
+
+    const done = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="radio"]')).find((b) => b.textContent?.trim() === 'Réalisée')
+    expect(done).toBeTruthy()
+    await clickEl(done!)
+    const plusDuring = document.querySelector<HTMLButtonElement>('button[aria-label^="Pendant la séance : augmenter"]')
+    const plusCold = document.querySelector<HTMLButtonElement>('button[aria-label^="À froid / après la séance : augmenter"]')
+    expect(plusDuring).not.toBeNull()
+    expect(plusCold).not.toBeNull()
+    await clickEl(plusDuring!)
+    await clickEl(plusCold!)
+    await setInputValue(document.querySelector<HTMLTextAreaElement>('textarea')!, 'Pont fessier unilatéral gauche très dur, tremblements à la fin.')
+    const save = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === 'Enregistrer le retour')
+    await clickEl(save!)
+    await waitFor(() => expect(calls.some((c) => c === `PUT /api/plan/${target.id}/feedback`)).toBe(true))
+    await waitFor(() => expect(document.body.textContent).toContain('Retour de séance enregistré'))
+
+    const updated = (await (await mockFetch('/api/plan', { method: 'GET' })).json()) as { id: number; feedbackStatus?: string; feedbackNote?: string; feedbackPainDuring?: number; feedbackPainCold?: number; match?: { status: string; activityId: number | null } }[]
+    const saved = updated.find((p) => p.id === target.id)
+    expect(saved?.feedbackStatus).toBe('done')
+    expect(saved?.feedbackPainDuring).toBe(0)
+    expect(saved?.feedbackPainCold).toBe(0)
+    expect(saved?.feedbackNote).toBe('Pont fessier unilatéral gauche très dur, tremblements à la fin.')
+    expect(saved?.match?.status).toBe('done')
+    expect(saved?.match?.activityId ?? null).toBeNull()
+
+    // Reopening the sheet shows the saved values and a correction updates them in place.
+    await mounted.unmount()
+    mounted = null
+    ui.reset()
+    mounted = await mountWithProviders(
+      <>
+        <button
+          type="button"
+          onClick={() =>
+            ui.openFeelingForPlan({
+              plannedId: target.id,
+              title: target.title,
+              date: target.date,
+              feedbackStatus: saved?.feedbackStatus,
+              feedbackNote: saved?.feedbackNote,
+              feedbackPainDuring: saved?.feedbackPainDuring,
+              feedbackPainCold: saved?.feedbackPainCold,
+            })
+          }
+        >
+          reopen planned
+        </button>
+        <FeelingSheet />
+      </>,
+    )
+    await clickEl(mounted.container.querySelector('button'))
+    await waitFor(() => expect(document.querySelector('textarea')).not.toBeNull())
+    expect(document.querySelector<HTMLTextAreaElement>('textarea')?.value).toBe('Pont fessier unilatéral gauche très dur, tremblements à la fin.')
+    expect(Array.from(document.querySelectorAll<HTMLButtonElement>('[role="radio"]')).find((b) => b.textContent?.trim() === 'Réalisée')?.getAttribute('aria-checked')).toBe('true')
+    await setInputValue(document.querySelector<HTMLTextAreaElement>('textarea')!, 'Correction : douleur légère à froid.')
+    const save2 = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === 'Enregistrer le retour')
+    await clickEl(save2!)
+    await waitFor(() => expect(calls.filter((c) => c === `PUT /api/plan/${target.id}/feedback`).length).toBe(2))
+    const corrected = (await (await mockFetch('/api/plan', { method: 'GET' })).json()) as { id: number; feedbackNote?: string; feedbackPainDuring?: number; feedbackPainCold?: number }[]
+    const after = corrected.find((p) => p.id === target.id)
+    expect(after?.feedbackNote).toBe('Correction : douleur légère à froid.')
+    expect(after?.feedbackPainDuring).toBe(0)
+    expect(after?.feedbackPainCold).toBe(0)
+  })
 })

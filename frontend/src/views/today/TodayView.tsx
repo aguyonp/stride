@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'wouter'
 import { useActivities, useDayRehab, useDayView, useProfile } from '../../api/queries'
 import { useStandalone } from '../../api/queriesV31'
-import type { DayView, Me, RehabStatus } from '../../api/types'
+import type { DayView, Me, PlannedSession, RehabStatus } from '../../api/types'
 import { SessionAdaptStrip } from '../../components/plan/morph/MorphActions'
 import { DirectiveBadge } from '../../components/share/ShareMarkers'
 import { TodayCard } from '../../components/dashboard/TodayCard'
@@ -18,7 +18,7 @@ import { ErrorView } from '../StateViews'
 import { t } from '../../i18n'
 
 type NextAction =
-  | { kind: 'checkin' | 'session' | 'feeling' | 'feeling-plan' | 'done'; title: string; body: string; action: string; href?: string; activityId?: number; planned?: { id: number; title: string; date: string } }
+  | { kind: 'checkin' | 'session' | 'feeling' | 'feeling-plan' | 'done'; title: string; body: string; action: string; href?: string; activityId?: number; planned?: PlannedSession }
 
 function deriveNextAction(day: DayView, rehab: RehabStatus | undefined, today: string): NextAction {
   if (!day.checkin) {
@@ -39,7 +39,7 @@ function deriveNextAction(day: DayView, rehab: RehabStatus | undefined, today: s
   }
   const missed = day.planned.find((p) => p.match?.status === 'missed' && !p.feedbackStatus)
   if (missed) {
-    return { kind: 'feeling-plan', title: t('dashboard.today.nextFeelingTitle'), body: t('dashboard.today.nextFeelingBody', { title: missed.title }), action: t('dashboard.today.nextFeelingAction'), planned: { id: missed.id, title: missed.title, date: missed.date } }
+    return { kind: 'feeling-plan', title: t('dashboard.today.nextFeelingTitle'), body: t('dashboard.today.nextFeelingBody', { title: missed.title }), action: t('dashboard.today.nextFeelingAction'), planned: missed }
   }
   const done = day.activities[0]
   if (done) {
@@ -88,7 +88,22 @@ function NextActionCard({ day, rehab, onCheckin }: { day: DayView | null; rehab:
             {next.action} <ArrowRight className="size-3.5" aria-hidden="true" />
           </button>
         ) : next.kind === 'feeling-plan' && next.planned ? (
-          <button type="button" className="btn btn-primary min-h-9 px-3 text-xs" onClick={() => ui.openFeelingForPlan({ plannedId: next.planned!.id, title: next.planned!.title, date: next.planned!.date })}>
+          <button
+            type="button"
+            className="btn btn-primary min-h-9 px-3 text-xs"
+            onClick={() =>
+              ui.openFeelingForPlan({
+                plannedId: next.planned!.id,
+                title: next.planned!.title,
+                date: next.planned!.date,
+                feedbackStatus: next.planned!.feedbackStatus,
+                feedbackNote: next.planned!.feedbackNote,
+                feedbackPainDuring: next.planned!.feedbackPainDuring,
+                feedbackPainCold: next.planned!.feedbackPainCold,
+                feedbackPainNextMorning: next.planned!.feedbackPainNextMorning,
+              })
+            }
+          >
             {next.action} <ArrowRight className="size-3.5" aria-hidden="true" />
           </button>
         ) : (

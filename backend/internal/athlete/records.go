@@ -53,9 +53,18 @@ type PlannedSession struct {
 	PrescribedBy *Prescriber `json:"prescribedBy"`
 	// Morph keeps the planned trace of a session adapted by Smart Workout Morphing.
 	Morph *PlanMorph `json:"morph"`
-	// FeedbackStatus and FeedbackNote hold the MCP feedback of a planned session with no activity.
-	FeedbackStatus string `json:"feedbackStatus,omitempty"`
-	FeedbackNote   string `json:"feedbackNote,omitempty"`
+	// FeedbackStatus, FeedbackNote and FeedbackPain* hold the feedback of a planned session with no activity.
+	FeedbackStatus          string   `json:"feedbackStatus,omitempty"`
+	FeedbackNote            string   `json:"feedbackNote,omitempty"`
+	FeedbackPainDuring      *float64 `json:"feedbackPainDuring,omitempty"`
+	FeedbackPainCold        *float64 `json:"feedbackPainCold,omitempty"`
+	FeedbackPainNextMorning *float64 `json:"feedbackPainNextMorning,omitempty"`
+}
+
+// FeedbackNotes exposes planned-session feedback through the existing ActivityNotes shape.
+func (p PlannedSession) FeedbackNotes() ActivityNotes {
+	return ActivityNotes{PainDuring: p.FeedbackPainDuring, PainCold: p.FeedbackPainCold, PainNextMorning: p.FeedbackPainNextMorning,
+		Note: p.FeedbackNote, FeedbackStatus: p.FeedbackStatus}
 }
 
 // GarminPush is the state of the Garmin Connect workout push of a planned session.
