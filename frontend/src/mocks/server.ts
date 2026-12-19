@@ -888,14 +888,37 @@ route('PUT', /^\/api\/activities\/(\d+)\/feedback$/, ({ data, params, init }) =>
 route('PUT', /^\/api\/plan\/(\d+)\/feedback$/, ({ data, params, init }) => {
   const entry = data.plan.find((p) => p.id === Number(params[0]))
   if (!entry) return err(404, 'NOT_FOUND', 'Séance introuvable.')
-  const b = parse<{ status?: string; note?: string }>(init)
+  const b = parse<{ status?: string; note?: string; painDuring?: number | null; painCold?: number | null; painNextMorning?: number | null }>(init)
   if (!b) return err(400, 'BAD_REQUEST', 'Corps de requête invalide.')
-  const status = b.status ?? 'missed'
-  if (!['missed', 'extra'].includes(status)) return err(400, 'BAD_REQUEST', 'Statut de séance invalide.')
+  const status = b.status ?? (entry.feedbackStatus && FEEDBACK_STATUSES.includes(entry.feedbackStatus) ? entry.feedbackStatus : 'missed')
+  if (!FEEDBACK_STATUSES.includes(status)) return err(400, 'BAD_REQUEST', 'Statut de séance invalide.')
   if (b.note !== undefined && (typeof b.note !== 'string' || b.note.length > 2000)) return err(400, 'BAD_REQUEST', 'Note trop longue (2000 caractères max).')
+  for (const k of ['painDuring', 'painCold', 'painNextMorning'] as const) {
+    if (k in b && b[k] !== undefined && !isPain(b[k])) return err(400, 'BAD_REQUEST', 'Douleur : valeur entre 0 et 10 par pas de 0,5.')
+  }
+  if (b.painDuring !== undefined) entry.feedbackPainDuring = b.painDuring
+  if (b.painCold !== undefined) entry.feedbackPainCold = b.painCold
+  if (b.painNextMorning !== undefined) entry.feedbackPainNextMorning = b.painNextMorning
   entry.feedbackStatus = status
-  entry.feedbackNote = b.note ?? ''
-  return json({ activityId: null, planned: withMatch(data, entry.id), notes: { painDuring: null, painCold: null, painNextMorning: null, rpe: null, shoeId: null, shoe: null, tags: [], note: '', updatedAt: null }, status, provenance: 'planned_sessions.feedback_status' })
+  if (b.note !== undefined) entry.feedbackNote = b.note
+  return json({
+    activityId: null,
+    planned: withMatch(data, entry.id),
+    notes: {
+      painDuring: entry.feedbackPainDuring ?? null,
+      painCold: entry.feedbackPainCold ?? null,
+      painNextMorning: entry.feedbackPainNextMorning ?? null,
+      rpe: null,
+      shoeId: null,
+      shoe: null,
+      tags: [],
+      note: entry.feedbackNote ?? '',
+      feedbackStatus: status,
+      updatedAt: isoNow(),
+    },
+    status,
+    provenance: 'planned_sessions.feedback_status/feedback_note/feedback_pain',
+  })
 })
 
 const dayParam = (raw: string) => (raw === 'today' ? todayISO() : raw)

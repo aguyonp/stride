@@ -64,6 +64,7 @@ const en: Widen<typeof fr> = {
     session: 'Session',
     targets: 'Targets',
     done: 'Done: {value}',
+    feedbackPain: 'Pain {during}/10 during · {cold}/10 cold',
     planned: { one: '{count} planned: {list}', other: '{count} planned: {list}' },
     doneCount: { one: '{count} done', other: '{count} done' },
     event: 'Disruption: {kind}',

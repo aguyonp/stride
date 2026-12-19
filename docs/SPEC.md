@@ -1255,7 +1255,7 @@ The MCP server now exposes the existing daily-assistance capabilities through th
 | MCP tool | Existing Stride function/model reused | Notes |
 |---|---|---|
 | `checkin_log` | `Services.PutCheckin` (`daily_checkins`), `CreateBodyStressEntry` / `PatchBodyStressEntry` (`body_stress_entries`, tracked zones) | Idempotent by check-in date and by date+zone for pain. `moment`, `fatigue`, `sleepQuality`, `hiddenLoad` are the minimal check-in columns added by migration `00018_assist_tools`. |
-| `session_feedback` | `PutNotes` + `putActivityPains` (`activity_notes`, tracked-zone pain), `plannedWithMatch` / `Plan` match, `SetPlannedFeedback` | Uses the existing `done/partial/missed/extra` vocabulary; `completed/terminee`→`done`, `modified`→`done`, `shortened/stopped`→`partial`, `not_done/non_realisee`→`missed`. Adds only `activity_notes.feedback_status` and `planned_sessions.feedback_status/feedback_note`. |
+| `session_feedback` | `PutNotes` + `putActivityPains` (`activity_notes`, tracked-zone pain), `plannedWithMatch` / `Plan` match, `SetPlannedFeedback` | Uses the existing `done/partial/missed/extra` vocabulary; `completed/terminee`→`done`, `modified`→`done`, `shortened/stopped`→`partial`, `not_done/non_realisee`→`missed`. Adds `activity_notes.feedback_status` and `planned_sessions.feedback_status/feedback_note` (planned pain columns added by §37). |
 | `rehab_status` | `HealthStatus`, `DayView`, `BodyMap`, `activitiesBetween`, `upcoming`, `loadRatio` | Pure aggregation; no new score or medical algorithm. |
 | `plan_adjust_preview` / `plan_adjust_apply` | `athlete.PlannedSession.Normalize`, `PatchPlanned` field rules, `scaleSteps`, `UpdatePlanned`/`DeletePlanned`, existing repo transaction | Preview is read-only and sealed with the existing `secret.Sealer`; apply checks base snapshots (`updated_at` + session hash) before a transaction. Optional idempotency cache key. |
 | `equipment_list` | `Services.Shoes` | Returns the existing shoe model (distance, analyzed distance, retired state). |
@@ -1346,7 +1346,7 @@ A quick session feedback sheet (bottom sheet) is now the default **Ressenti / Ho
 
 ### 33.1 Reuse and API
 
-- `SessionFeedbackForm` records status (`done`, `partial`, `missed`, `extra`), pain during and next morning (`PainScale`), RPE, shoe and note in one short form; `PlannedFeedbackForm` handles a planned session with no realized activity (`missed` / `extra` + note).
+- `SessionFeedbackForm` records status (`done`, `partial`, `missed`, `extra`), pain during and next morning (`PainScale`), RPE, shoe and note in one short form; `PlannedFeedbackForm` handles a planned session with no realized activity (all four statuses, during/cold pain and note; extended in §37).
 - New thin HTTP endpoints `PUT /api/activities/{id}/feedback` and `PUT /api/plan/{id}/feedback` call the existing `Services.SessionFeedback` (already used by the MCP `session_feedback` tool): no duplicated validation, pain mapping, plan matching or persistence.
 - Clearing an existing value still goes through the existing `PUT /api/activities/{id}/notes` before the feedback call, so nullable fields can be explicitly cleared.
 - `ActivitySummary` and `HistoryRow` expose the existing `feedbackStatus` from `activity_notes`; cards and the 14-day history show it. Planned-session cards show their `feedbackStatus` / `feedbackNote`. No schema change.
@@ -1413,3 +1413,36 @@ Fixes reported on the 4.15.0 weekly planning board.
 - `scripts/gen_architecture.py` now reads the version from `VERSION` instead of hardcoding it; the title and `aria-label` of `docs/architecture.svg` follow the release automatically, while `--check` still enforces a byte-identical checked-in SVG.
 - Diagram content refreshed for the current product: Today cockpit (`/`) and Sessions (`/sessions`), weekly planning drag-and-drop, Health & SFP rehab, Body Map / Shoes / Coach IA, Notification centre FR/EN, per-user MCP with 26 tools, express session feedback, Garmin bridge and SFP rehab in the Go core; SQLite label updated.
 - `docs/ARCHITECTURE.md` migration range updated to `00018_assist_tools`. Docs-only patch; no API or schema change.
+
+## 37. 4.16.0 — Planned session feedback without a realized activity
+
+A planned session actually performed without a Garmin/Strava activity (typically strength/rehab) can now be closed directly from MCP `session_feedback` or from the UI, without deleting/recreating it or creating an artificial activity.
+
+### 37.1 Storage and reuse
+
+- Migration `00019_planned_feedback_pains` adds `feedback_pain_during`, `feedback_pain_cold` and `feedback_pain_next_morning` to `planned_sessions`; `feedback_status` / `feedback_note` already existed from `00018_assist_tools`.
+- `Services.SessionFeedback` keeps its single entry point: a planned session with no matched activity now accepts `done`, `partial`, `missed` and `extra`, validates and stores pain/note through the existing `ActivityNotes.Normalize` rules, and returns the same `SessionFeedbackResult` shape with `notes` filled. Omitting a field preserves its previous value; replaying the same payload is idempotent.
+- `SetPlannedFeedback` persists status, note and the three pain columns on the same row; no activity, body-stress entry or duplicate session is created.
+- An already-linked planned session keeps the existing activity path: `plannedId` alone resolves the linked `activityId`, updates `activity_notes` and keeps the link and realized metrics.
+
+### 37.2 Readback
+
+- `plannedWithMatch` uses the planned feedback status as the effective `match.status` when no activity is matched (`done` / `partial` / `missed` / `extra`), so day, week, planning, weekly review and cycle totals count the session once.
+- `PlannedSession` exposes `feedbackPainDuring`, `feedbackPainCold` and `feedbackPainNextMorning`; `session_review` without an activity returns the feedback in `feedback.notes`, and `rehab_status` / weekly views expose the same planned session and values.
+- `session_feedback` on a planned-only session returns `notes.painDuring`, `notes.painCold`, `notes.painNextMorning`, `notes.note` and `notes.feedbackStatus`.
+
+### 37.3 UI
+
+- The planned-session feedback sheet (`PlannedFeedbackForm`, opened from Today or the planning session drawer) supports all four statuses plus **Pendant la séance** and **À froid / après la séance** pain scales and the note. Existing values are prefilled when the sheet is reopened.
+- Planned cards show the pain summary and note; the Today rehab summary shows planned-only done/partial status, during/cold pain and note.
+- All strings are localized FR/EN; existing activity feedback flow and detailed `FeelingForm` are unchanged.
+
+### 37.4 Tests
+
+- `TestMCPPlannedSessionFeedbackWithoutActivity` covers done/partial, pain/note, idempotence, correction, `session_review`, `day`, `rehab_status`, `weekly_review`, no artificial activity, invalid values and unknown ids; `TestMCPPlannedFeedbackWithLinkedActivityKeepsMatch` covers the linked-activity path.
+- `SessionFeedbackForm.test.tsx` covers saving and correcting planned-only done feedback with pain; `RehabSummary.test.tsx` covers planned-only done feedback display; `e2e/session-feedback.spec.ts` covers the planning drawer UI flow.
+- Existing Go/Vitest/Playwright suites stay green; no existing assertion is removed.
+
+### 37.5 Rollback
+
+- Revert to the `4.15.2` image; the schema change is additive (old code ignores the three columns). If a full schema rollback is required, stop the service, restore the pre-upgrade backup, and run `00019_planned_feedback_pains.down.sql`.

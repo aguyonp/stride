@@ -254,6 +254,7 @@ const en: Widen<typeof fr> = {
     pain: 'Today’s pain',
     noPain: 'No pain reported.',
     painDuring: 'During the session: {value}/10',
+    painCold: 'Cold: {value}/10',
     painScale: 'Pain {value}/10',
     session: 'Today’s session',
     noSession: 'No session feedback yet.',

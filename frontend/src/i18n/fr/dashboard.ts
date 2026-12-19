@@ -251,6 +251,7 @@ export default {
     pain: 'Douleur du jour',
     noPain: 'Aucune douleur signalée.',
     painDuring: 'Pendant la séance : {value}/10',
+    painCold: 'À froid : {value}/10',
     painScale: 'Douleur {value}/10',
     session: 'Séance du jour',
     noSession: 'Pas encore de retour de séance.',

@@ -2,7 +2,7 @@ import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { ActivitySummary, MatchStatus, PlannedSession } from '../../api/types'
 import { cn } from '../../lib/cn'
-import { fmtDuration, fmtKm } from '../../lib/format'
+import { fmtDuration, fmtKm, fmtNumber } from '../../lib/format'
 import { PLAN_SPORT_LABEL } from '../../lib/labels'
 import { BrandIcon } from '../ui/BrandIcon'
 import { PlanSportIcon } from '../ui/icons'
@@ -131,6 +131,14 @@ export function PlannedSessionCard({ session: s, doneActivity, compact, onEdit, 
         <div className="mt-2.5 border-t border-line pt-2">
           <MatchBadge status={s.feedbackStatus as MatchStatus} />
         </div>
+      )}
+      {(s.feedbackPainDuring != null || s.feedbackPainCold != null) && (
+        <p className="num mt-1 text-[11px] text-ink-2">
+          {t('plan.card.feedbackPain', {
+            during: s.feedbackPainDuring != null ? fmtNumber(s.feedbackPainDuring, 1, { trim: true }) : '—',
+            cold: s.feedbackPainCold != null ? fmtNumber(s.feedbackPainCold, 1, { trim: true }) : '—',
+          })}
+        </p>
       )}
       {s.feedbackNote && <p className="mt-1.5 line-clamp-2 text-xs break-words text-ink-2">{s.feedbackNote}</p>}
       {s.match && (

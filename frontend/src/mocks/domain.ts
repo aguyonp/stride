@@ -100,6 +100,15 @@ function matchPlan(p: PlanEntry, d: UserData, items: CatalogItem[], today: strin
   const candidates = items.filter((it) => it.date === p.date && compatible(p, it) && !used.has(it.id)).sort((a, b) => (b.base.durationS ?? 0) - (a.base.durationS ?? 0))
   const it = candidates[0]
   if (!it) {
+    if (p.feedbackStatus) {
+      const summaries: Record<string, string> = {
+        done: 'Séance réalisée (retour manuel)',
+        partial: 'Séance partielle (retour manuel)',
+        missed: 'Séance prévue non réalisée',
+        extra: 'Séance hors plan',
+      }
+      return { ...base, status: p.feedbackStatus as PlanMatch['status'], summary: summaries[p.feedbackStatus] ?? 'Retour manuel' }
+    }
     return p.date < today ? { ...base, status: 'missed', summary: 'Séance non réalisée' } : { ...base, status: 'upcoming', summary: p.date === today ? 'Prévue aujourd’hui' : 'À venir' }
   }
   used.add(it.id)

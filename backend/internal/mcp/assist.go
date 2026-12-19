@@ -40,8 +40,8 @@ func (t *tools) registerAssist(srv *mcpsdk.Server) {
 		Description: t.l(`Enregistre ou met à jour le check-in quotidien (moment, readiness, fatigue, sommeil ressenti, charge cachée, note) et les douleurs par zone suivie, de façon idempotente.`,
 			`Record or update the daily check-in (moment, readiness, fatigue, perceived sleep, hidden load, note) and tracked-zone pain idempotently.`)}, t.checkinLog)
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "session_feedback",
-		Description: t.l(`Enregistre le feedback d'une séance planifiée et/ou réalisée : statut (vocabulaire done/partial/missed/extra, alias acceptés), douleurs effort/J+1, RPE, chaussure, note. Réutilise la liaison planifié-réalisé existante.`,
-			`Record feedback for a planned and/or realized session: status (done/partial/missed/extra vocabulary, aliases accepted), effort/next-morning pain, RPE, shoe, note. Reuses the existing planned-activity match.`)}, t.sessionFeedback)
+		Description: t.l(`Enregistre le feedback d'une séance planifiée et/ou réalisée : statut (vocabulaire done/partial/missed/extra, alias acceptés), douleurs effort/après-froid/J+1, RPE, chaussure, note. Une séance planifiée sans activité réalisée peut être clôturée en done/partial avec douleurs et note, sans créer d'activité artificielle. Réutilise la liaison planifié-réalisé existante.`,
+			`Record feedback for a planned and/or realized session: status (done/partial/missed/extra vocabulary, aliases accepted), effort/cold/next-morning pain, RPE, shoe, note. A planned session without a realized activity can be closed as done/partial with pain and note, without creating an artificial activity. Reuses the existing planned-activity match.`)}, t.sessionFeedback)
 	mcpsdk.AddTool(srv, &mcpsdk.Tool{Name: "constraint_log",
 		Description: t.l(`Enregistre une contrainte qui module l'entraînement (fatigue, douleur, maladie, indisponibilité, repos forcé) comme événement existant, avec contexte et protection contre les doublons.`,
 			`Record a training constraint (fatigue, pain, illness, unavailability, forced rest) as an existing event, with context and duplicate protection.`)}, t.constraintLog)

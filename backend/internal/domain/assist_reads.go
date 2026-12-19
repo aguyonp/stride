@@ -245,6 +245,12 @@ func (s *Services) SessionReview(ctx context.Context, uid int64, plannedID, acti
 		}
 		out := &view.SessionReview{Date: date, Planned: planned, Metrics: []view.ReviewMetric{}, Missing: []string{"activity: no realized activity matched"}}
 		if planned != nil {
+			if planned.Match != nil {
+				out.Match = planned.Match
+			}
+			if notes := planned.FeedbackNotes(); !notes.IsEmpty() {
+				out.Feedback = &view.ReviewFeedback{Notes: notes, Pains: []analysis.BodyStressEntry{}}
+			}
 			if planned.TargetDurationS != nil {
 				out.Metrics = append(out.Metrics, view.ReviewMetric{Name: "duration_s", Unit: "s", Planned: planned.TargetDurationS, Status: "missing_actual"})
 			}

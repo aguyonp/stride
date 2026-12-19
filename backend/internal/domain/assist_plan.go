@@ -117,7 +117,8 @@ func applyPlanAdjustOp(ps athlete.PlannedSession, op PlanAdjustOp) (athlete.Plan
 			return out, validation(err)
 		}
 	case "replace":
-		fresh := athlete.PlannedSession{ID: ps.ID, FeedbackStatus: ps.FeedbackStatus, FeedbackNote: ps.FeedbackNote}
+		fresh := athlete.PlannedSession{ID: ps.ID, FeedbackStatus: ps.FeedbackStatus, FeedbackNote: ps.FeedbackNote,
+			FeedbackPainDuring: ps.FeedbackPainDuring, FeedbackPainCold: ps.FeedbackPainCold, FeedbackPainNextMorning: ps.FeedbackPainNextMorning}
 		if err := patch(&fresh, op.Fields, athlete.PlanFields, athlete.PlanReadOnly); err != nil {
 			return out, err
 		}

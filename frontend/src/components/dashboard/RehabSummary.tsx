@@ -14,6 +14,7 @@ export interface SessionFeedback {
   title: string
   status: MatchStatus | null
   painDuring: number | null
+  painCold: number | null
   note: string
 }
 
@@ -36,18 +37,20 @@ export function pickSessionFeedback(status: RehabStatus): SessionFeedback | null
     const planned = (status.todayPlanned ?? []).find((p) => p.match?.activityId === s.activity.id)
     const st = asSessionStatus(s.notes.feedbackStatus) ?? asSessionStatus(planned?.feedbackStatus) ?? asSessionStatus(planned?.match?.status) ?? asSessionStatus(s.activity.planStatus)
     const pain = isNum(s.notes.painDuring) ? s.notes.painDuring : isNum(s.activity.painDuring) ? s.activity.painDuring : null
+    const painCold = isNum(s.notes.painCold) ? s.notes.painCold : null
     const note = s.notes.note || planned?.feedbackNote || ''
-    if (st || isNum(pain) || note) {
-      return { title: planned?.title || s.activity.name || t('plan.card.session'), status: st, painDuring: pain, note }
+    if (st || isNum(pain) || isNum(painCold) || note) {
+      return { title: planned?.title || s.activity.name || t('plan.card.session'), status: st, painDuring: pain, painCold, note }
     }
   }
   for (const p of status.todayPlanned ?? []) {
     const st = asSessionStatus(p.feedbackStatus) ?? asSessionStatus(p.match?.status)
     const linked = p.match?.activityId ? (status.recentSessions ?? []).find((s) => s.activity.id === p.match?.activityId) : undefined
-    const pain = linked ? (isNum(linked.notes.painDuring) ? linked.notes.painDuring : isNum(linked.activity.painDuring) ? linked.activity.painDuring : null) : null
+    const pain = linked ? (isNum(linked.notes.painDuring) ? linked.notes.painDuring : isNum(linked.activity.painDuring) ? linked.activity.painDuring : null) : isNum(p.feedbackPainDuring) ? p.feedbackPainDuring : null
+    const painCold = linked ? (isNum(linked.notes.painCold) ? linked.notes.painCold : null) : isNum(p.feedbackPainCold) ? p.feedbackPainCold : null
     const note = p.feedbackNote || linked?.notes.note || ''
-    if (p.feedbackStatus || ['done', 'partial', 'missed'].includes(p.match?.status ?? '') || note) {
-      return { title: p.title || t('plan.card.session'), status: st, painDuring: pain, note }
+    if (p.feedbackStatus || ['done', 'partial', 'missed', 'extra'].includes(p.match?.status ?? '') || note || isNum(pain) || isNum(painCold)) {
+      return { title: p.title || t('plan.card.session'), status: st, painDuring: pain, painCold, note }
     }
   }
   return null
@@ -144,7 +147,10 @@ export function RehabSummary({ status, className }: { status: RehabStatus | null
                 {feedback.status && <MatchBadge status={feedback.status} />}
               </div>
               {isNum(feedback.painDuring) && (
-                <p className="num mt-0.5 text-[11px] text-ink-2">{t('dashboard.rehab.painDuring', { value: fmtNumber(feedback.painDuring) })}</p>
+                <p className="num mt-0.5 text-[11px] text-ink-2">{t('dashboard.rehab.painDuring', { value: fmtNumber(feedback.painDuring, 1, { trim: true }) })}</p>
+              )}
+              {isNum(feedback.painCold) && (
+                <p className="num mt-0.5 text-[11px] text-ink-2">{t('dashboard.rehab.painCold', { value: fmtNumber(feedback.painCold, 1, { trim: true }) })}</p>
               )}
               {feedback.note && <p className="mt-0.5 truncate text-[11px] text-ink-3">{t('common.ui.quoted', { text: feedback.note })}</p>}
             </>

@@ -5,6 +5,11 @@ export interface PlannedFeedbackTarget {
   activityId?: number | null
   title: string
   date: string
+  feedbackStatus?: string
+  feedbackNote?: string
+  feedbackPainDuring?: number | null
+  feedbackPainCold?: number | null
+  feedbackPainNextMorning?: number | null
 }
 
 interface UiState {

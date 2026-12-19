@@ -1,4 +1,4 @@
-import { CalendarClock, Download, ExternalLink, Loader2, Pencil, Trash2 } from 'lucide-react'
+import { CalendarClock, Download, ExternalLink, Loader2, MessageSquare, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { api, isApiError } from '../../api/client'
 import { useGarminBridge, useIntegrations, usePlanMutations, useProfile } from '../../api/queries'
@@ -20,6 +20,7 @@ import { StepsView } from './StepsView'
 import { MorphedNote, MorphTrigger } from './morph/MorphActions'
 import { PrescribedByTag } from '../share/ShareMarkers'
 import { lazyRecord, t } from '../../i18n'
+import { ui } from '../../state/ui'
 
 const SOURCE_LABEL = lazyRecord(['manual', 'llm', 'import', 'share'] as const, (k) => t(`plan.drawer.source.${k}`))
 
@@ -205,9 +206,31 @@ export function SessionDrawer({ session, startInEdit = false, onClose }: { sessi
             <Trash2 className="size-4" aria-hidden="true" /> {t('common.actions.delete')}
           </button>
         )}
-        <button type="button" className="btn btn-primary" onClick={() => setMode((m) => ({ ...m, edit: true, confirm: false }))}>
-          <Pencil className="size-4" aria-hidden="true" /> {t('common.actions.edit')}
-        </button>
+        <span className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => {
+              ui.openFeelingForPlan({
+                plannedId: s.id,
+                activityId: s.match?.activityId ?? null,
+                title: s.title,
+                date: s.date,
+                feedbackStatus: s.feedbackStatus,
+                feedbackNote: s.feedbackNote,
+                feedbackPainDuring: s.feedbackPainDuring,
+                feedbackPainCold: s.feedbackPainCold,
+                feedbackPainNextMorning: s.feedbackPainNextMorning,
+              })
+              onClose()
+            }}
+          >
+            <MessageSquare className="size-4" aria-hidden="true" /> {t('dashboard.session.feedbackAction')}
+          </button>
+          <button type="button" className="btn btn-primary" onClick={() => setMode((m) => ({ ...m, edit: true, confirm: false }))}>
+            <Pencil className="size-4" aria-hidden="true" /> {t('common.actions.edit')}
+          </button>
+        </span>
       </div>
     ))
 

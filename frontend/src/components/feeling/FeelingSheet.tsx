@@ -36,7 +36,14 @@ export function FeelingSheet() {
   return (
     <Dialog open={open} onClose={ui.closeFeeling} title={title} description={description}>
       {plannedOnly ? (
-        <PlannedFeedbackForm plannedId={planned.plannedId} onSaved={ui.closeFeeling} />
+        <PlannedFeedbackForm
+          plannedId={planned.plannedId}
+          defaultStatus={planned.feedbackStatus}
+          defaultNote={planned.feedbackNote}
+          defaultPainDuring={planned.feedbackPainDuring ?? null}
+          defaultPainCold={planned.feedbackPainCold ?? null}
+          onSaved={ui.closeFeeling}
+        />
       ) : v ? (
         detailed ? (
           <div className="space-y-3">

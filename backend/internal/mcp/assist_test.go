@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -273,5 +274,147 @@ func TestMCPAssistConstraintContextExistingEventTool(t *testing.T) {
 	ev2 := a.call("event_update", map[string]any{"id": ev["id"], "context": "travel"})
 	if ev2["context"] != "travel" {
 		t.Fatalf("event_update context: %v", ev2)
+	}
+}
+
+func TestMCPPlannedSessionFeedbackWithoutActivity(t *testing.T) {
+	a := newAssistCaller(t, 2)
+	uid := int64(2)
+	today := time.Now().In(paris).Format("2006-01-02")
+	plan := a.call("plan_create", map[string]any{"date": today, "sport": "strength", "title": "Renfo SFP – Isométrie & Hanches", "targetDurationS": 900})
+	id := int64(plan["id"].(float64))
+
+	args := map[string]any{"plannedId": id, "status": "done", "painDuring": 0, "painCold": 0,
+		"note": "Renfo terminé. Pont fessier unilatéral gauche dur, tremblements à la fin. Aucune douleur."}
+	fb := a.call("session_feedback", args)
+	notes, _ := fb["notes"].(map[string]any)
+	planned, _ := fb["planned"].(map[string]any)
+	if fb["status"] != "done" || notes["feedbackStatus"] != "done" || notes["painDuring"] != float64(0) ||
+		notes["painCold"] != float64(0) || notes["note"] != args["note"] || planned["feedbackStatus"] != "done" ||
+		planned["feedbackPainDuring"] != float64(0) || planned["feedbackPainCold"] != float64(0) {
+		t.Fatalf("planned feedback without activity: %v", fb)
+	}
+	if m, _ := planned["match"].(map[string]any); m["status"] != "done" || m["activityId"] != nil {
+		t.Fatalf("planned match after feedback: %v", planned["match"])
+	}
+	var acts, plans int
+	if err := a.h.st.DB.QueryRow(`SELECT COUNT(*) FROM activities WHERE user_id=?`, uid).Scan(&acts); err != nil || acts != 0 {
+		t.Fatalf("feedback must not create an artificial activity: count=%d err=%v", acts, err)
+	}
+	// Replaying the same feedback is idempotent and updates the same planned session.
+	fb2 := a.call("session_feedback", args)
+	if fb2["status"] != "done" || fb2["notes"].(map[string]any)["note"] != args["note"] {
+		t.Fatalf("idempotent replay: %v", fb2)
+	}
+	if err := a.h.st.DB.QueryRow(`SELECT COUNT(*) FROM planned_sessions WHERE user_id=?`, uid).Scan(&plans); err != nil || plans != 1 {
+		t.Fatalf("planned rows after replay: count=%d err=%v", plans, err)
+	}
+
+	// A later correction updates status and pain values in place.
+	corr := a.call("session_feedback", map[string]any{"plannedId": id, "status": "partial", "painDuring": 1.5, "painCold": 2.5, "note": "Pont fessier gauche difficile, douleur légère à froid."})
+	cn := corr["notes"].(map[string]any)
+	cp := corr["planned"].(map[string]any)
+	if corr["status"] != "partial" || cn["feedbackStatus"] != "partial" || cn["painDuring"] != 1.5 || cn["painCold"] != 2.5 ||
+		cp["feedbackPainDuring"] != 1.5 || cp["feedbackPainCold"] != 2.5 || cp["match"].(map[string]any)["status"] != "partial" {
+		t.Fatalf("planned feedback correction: %v", corr)
+	}
+
+	// session_review exposes the planned-only feedback.
+	rev := a.call("session_review", map[string]any{"plannedId": id})
+	rn, _ := rev["feedback"].(map[string]any)["notes"].(map[string]any)
+	if rn["feedbackStatus"] != "partial" || rn["painDuring"] != 1.5 || rn["painCold"] != 2.5 || rn["note"] != "Pont fessier gauche difficile, douleur légère à froid." {
+		t.Fatalf("session_review planned feedback: %v", rev)
+	}
+
+	// planning / day view expose the effective status and planned feedback values.
+	day := a.call("day", map[string]any{"date": today})
+	found := false
+	for _, raw := range day["planned"].([]any) {
+		p := raw.(map[string]any)
+		if int64(p["id"].(float64)) != id {
+			continue
+		}
+		found = true
+		if p["feedbackStatus"] != "partial" || p["feedbackPainDuring"] != 1.5 || p["feedbackPainCold"] != 2.5 || p["match"].(map[string]any)["status"] != "partial" {
+			t.Fatalf("day planned feedback readback: %v", p)
+		}
+	}
+	if !found {
+		t.Fatalf("planned session missing from day: %v", day["planned"])
+	}
+
+	// rehab_status keeps the planned session once with its feedback.
+	rs := a.call("rehab_status", map[string]any{"date": today})
+	seen := 0
+	for _, raw := range rs["todayPlanned"].([]any) {
+		p := raw.(map[string]any)
+		if int64(p["id"].(float64)) != id {
+			continue
+		}
+		seen++
+		if p["feedbackStatus"] != "partial" || p["feedbackPainDuring"] != 1.5 || p["feedbackPainCold"] != 2.5 {
+			t.Fatalf("rehab_status planned feedback: %v", p)
+		}
+	}
+	if seen != 1 {
+		t.Fatalf("rehab_status planned session seen %d times: %v", seen, rs["todayPlanned"])
+	}
+
+	// Weekly views count the planned session once and expose the same feedback.
+	wr := a.call("weekly_review", map[string]any{"date": today})
+	wrSeen := 0
+	for _, rawDay := range wr["days"].([]any) {
+		for _, raw := range rawDay.(map[string]any)["planned"].([]any) {
+			p := raw.(map[string]any)
+			if int64(p["id"].(float64)) != id {
+				continue
+			}
+			wrSeen++
+			if p["feedbackStatus"] != "partial" || p["feedbackPainDuring"] != 1.5 || p["feedbackPainCold"] != 2.5 || p["match"].(map[string]any)["status"] != "partial" {
+				t.Fatalf("weekly_review planned feedback: %v", p)
+			}
+		}
+	}
+	if wrSeen != 1 || wr["done"].(float64)+wr["partial"].(float64) != 1 {
+		t.Fatalf("weekly_review count: seen=%d done=%v partial=%v planned=%v", wrSeen, wr["done"], wr["partial"], wr["planned"])
+	}
+
+	// Invalid values and unknown ids fail without partial writes.
+	if msg := a.callErr("session_feedback", map[string]any{"plannedId": id, "status": "done", "painDuring": 11}); !strings.Contains(msg, "painDuring") && !strings.Contains(msg, "douleur") {
+		t.Fatalf("invalid pain error not explicit: %s", msg)
+	}
+	afterBad := a.call("session_review", map[string]any{"plannedId": id})
+	if afterBad["feedback"].(map[string]any)["notes"].(map[string]any)["painDuring"] != 1.5 {
+		t.Fatalf("invalid feedback partially wrote: %v", afterBad)
+	}
+	_ = a.callErr("session_feedback", map[string]any{"plannedId": int64(999999), "status": "done"})
+	_ = a.callErr("session_feedback", map[string]any{"status": "done"})
+}
+
+func TestMCPPlannedFeedbackWithLinkedActivityKeepsMatch(t *testing.T) {
+	a := newAssistCaller(t, 2)
+	uid := int64(2)
+	today := time.Now().In(paris).Format("2006-01-02")
+	act, err := a.h.dom.CreateManualActivity(context.Background(), uid, []byte(fmt.Sprintf(`{"date":%q,"startTime":"08:00","sport":"run","title":"Footing lié","distanceM":3000,"durationS":1200}`, today)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan := a.call("plan_create", map[string]any{"date": today, "sport": "run", "title": "Footing lié", "targetDurationS": 1200, "targetDistanceM": 3000})
+	id := int64(plan["id"].(float64))
+	_ = a.call("session_feedback", map[string]any{"plannedId": id, "activityId": act.ID, "status": "done", "painDuring": 2, "note": "les deux"})
+	fb := a.call("session_feedback", map[string]any{"plannedId": id, "painDuring": 1.5, "note": "retour via planifié uniquement"})
+	planned := fb["planned"].(map[string]any)
+	match := planned["match"].(map[string]any)
+	notes := fb["notes"].(map[string]any)
+	if fb["activityId"] != float64(act.ID) || match["activityId"] != float64(act.ID) || match["status"] != "done" ||
+		notes["painDuring"] != 1.5 || notes["note"] != "retour via planifié uniquement" {
+		t.Fatalf("planned-only feedback on linked session lost the link or metrics: %v", fb)
+	}
+	if activity := fb["activity"].(map[string]any); activity["distanceM"] != float64(3000) || activity["durationS"] != float64(1200) {
+		t.Fatalf("activity metrics changed: %v", activity)
+	}
+	var acts int
+	if err := a.h.st.DB.QueryRow(`SELECT COUNT(*) FROM activities WHERE user_id=?`, uid).Scan(&acts); err != nil || acts != 1 {
+		t.Fatalf("activities after linked feedback: count=%d err=%v", acts, err)
 	}
 }

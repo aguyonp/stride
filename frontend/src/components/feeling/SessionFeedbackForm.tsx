@@ -7,7 +7,6 @@ import { fmtNumber } from '../../lib/format'
 import { MATCH_STATUS, SHOE_TYPE_LABEL } from '../../lib/labels'
 import { Field } from '../ui/Field'
 import { InlineError } from '../ui/Misc'
-import { SegmentedControl } from '../ui/SegmentedControl'
 import { useToast } from '../ui/Toast'
 import { PainScale } from './PainScale'
 import { t } from '../../i18n'
@@ -175,24 +174,31 @@ interface PlannedFeedbackFormProps {
   plannedId: number
   defaultStatus?: string | null
   defaultNote?: string
+  defaultPainDuring?: number | null
+  defaultPainCold?: number | null
   onSaved?: () => void
 }
 
-/** Feedback for a planned session with no realized activity (missed / extra). */
-export function PlannedFeedbackForm({ plannedId, defaultStatus, defaultNote = '', onSaved }: PlannedFeedbackFormProps) {
+/** Feedback for a planned session with no realized activity (done / partial / missed / extra). */
+export function PlannedFeedbackForm({ plannedId, defaultStatus, defaultNote = '', defaultPainDuring = null, defaultPainCold = null, onSaved }: PlannedFeedbackFormProps) {
   const saveFeedback = useSaveSessionFeedback()
   const { toast } = useToast()
-  const [status, setStatus] = useState<'missed' | 'extra'>(defaultStatus === 'extra' ? 'extra' : 'missed')
-  const [note, setNote] = useState(defaultNote)
+  const initialStatus: MatchStatus = defaultStatus && (STATUSES as string[]).includes(defaultStatus) ? (defaultStatus as MatchStatus) : 'missed'
+  const initial = { status: initialStatus, painDuring: defaultPainDuring, painCold: defaultPainCold, note: defaultNote }
+  const [form, setForm] = useState(initial)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const dirty = status !== (defaultStatus === 'extra' ? 'extra' : 'missed') || note !== defaultNote
+  const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }))
+  const dirty = JSON.stringify(form) !== JSON.stringify(initial)
 
   const submit = async () => {
     setBusy(true)
     setError(null)
     try {
-      await saveFeedback.mutateAsync({ plannedId, status, note })
+      const body: SessionFeedbackInput = { plannedId, status: form.status, note: form.note }
+      if (form.painDuring !== null) body.painDuring = form.painDuring
+      if (form.painCold !== null) body.painCold = form.painCold
+      await saveFeedback.mutateAsync(body)
       toast({ title: t('session.feeling.feedbackSaved') })
       onSaved?.()
     } catch (e) {
@@ -212,15 +218,34 @@ export function PlannedFeedbackForm({ plannedId, defaultStatus, defaultNote = ''
     >
       <fieldset>
         <legend className="mb-1.5 text-sm font-medium text-ink-2">{t('session.feeling.plannedStatus')}</legend>
-        <SegmentedControl<'missed' | 'extra'>
-          ariaLabel={t('session.feeling.plannedStatus')}
-          value={status}
-          onChange={setStatus}
-          options={['missed', 'extra'].map((v) => ({ value: v as 'missed' | 'extra', label: MATCH_STATUS[v as MatchStatus].label }))}
-        />
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label={t('session.feeling.plannedStatus')}>
+          {STATUSES.map((s) => {
+            const on = form.status === s
+            return (
+              <button
+                key={s}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => set('status', s)}
+                className={cn(
+                  'flex h-11 items-center justify-center gap-1.5 rounded-xl border text-sm font-medium transition-colors',
+                  on ? 'border-transparent bg-accent text-on-accent' : 'border-line text-ink-2 hover:bg-track',
+                )}
+              >
+                {on && <Check className="size-4" aria-hidden="true" />}
+                {MATCH_STATUS[s].label}
+              </button>
+            )
+          })}
+        </div>
       </fieldset>
+      <div className="grid gap-2.5 sm:grid-cols-2">
+        <PainScale label={t('session.feeling.duringSession')} value={form.painDuring} onChange={(v) => set('painDuring', v)} />
+        <PainScale label={t('session.feeling.afterCold')} value={form.painCold} onChange={(v) => set('painCold', v)} hint={t('session.feeling.afterColdHint')} />
+      </div>
       <Field label={t('session.feeling.note')}>
-        {(p) => <textarea {...p} className="field min-h-24 resize-y" value={note} maxLength={2000} placeholder={t('session.feeling.plannedNotePlaceholder')} onChange={(e) => setNote(e.target.value)} />}
+        {(p) => <textarea {...p} className="field min-h-24 resize-y" value={form.note} maxLength={2000} placeholder={t('session.feeling.plannedNotePlaceholder')} onChange={(e) => set('note', e.target.value)} />}
       </Field>
       {error && <InlineError>{error}</InlineError>}
       <div className="flex justify-end">

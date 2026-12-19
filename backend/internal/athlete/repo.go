@@ -180,19 +180,22 @@ func (r Repo) DeleteGoal(ctx context.Context, uid, id int64) error {
 
 const planCols = `id, date, sport, title, target_duration_s, target_distance_m, target_pace_min, target_pace_max, target_cadence, instructions,
 	steps, source, garmin_status, garmin_workout_id, garmin_pushed_at, garmin_error, share_link_id, prescribed_label, prescribed_author, morph_json,
-	feedback_status, feedback_note`
+	feedback_status, feedback_note, feedback_pain_during, feedback_pain_cold, feedback_pain_next_morning`
 
 func scanPlanned(sc interface{ Scan(...any) error }) (PlannedSession, error) {
 	var p PlannedSession
 	var d, dist, pmin, pmax, cad sql.NullFloat64
+	var fpd, fpc, fpn sql.NullFloat64
 	var steps string
 	var wid, pushed sql.NullInt64
 	var gerr, label, author, morph sql.NullString
 	var link sql.NullInt64
 	err := sc.Scan(&p.ID, &p.Date, &p.Sport, &p.Title, &d, &dist, &pmin, &pmax, &cad, &p.Instructions,
-		&steps, &p.Source, &p.Garmin.Status, &wid, &pushed, &gerr, &link, &label, &author, &morph, &p.FeedbackStatus, &p.FeedbackNote)
+		&steps, &p.Source, &p.Garmin.Status, &wid, &pushed, &gerr, &link, &label, &author, &morph, &p.FeedbackStatus, &p.FeedbackNote,
+		&fpd, &fpc, &fpn)
 	p.PrescribedBy, p.Morph = prescriber(link, label, author), morphOf(morph)
 	p.TargetDurationS, p.TargetDistanceM, p.TargetPaceMinSecPerKm, p.TargetPaceMaxSecPerKm, p.TargetCadenceSpm = nf(d), nf(dist), nf(pmin), nf(pmax), nf(cad)
+	p.FeedbackPainDuring, p.FeedbackPainCold, p.FeedbackPainNextMorning = nf(fpd), nf(fpc), nf(fpn)
 	_ = json.Unmarshal([]byte(steps), &p.Steps)
 	if p.Steps == nil {
 		p.Steps = []workout.Step{}
@@ -277,9 +280,9 @@ func (r Repo) UpdatePlanned(ctx context.Context, uid int64, p *PlannedSession) e
 }
 
 // SetPlannedFeedback stores the feedback of a planned session with no realized activity.
-func (r Repo) SetPlannedFeedback(ctx context.Context, uid, id int64, status, note string) error {
-	return affected(r.DB.ExecContext(ctx, `UPDATE planned_sessions SET feedback_status = ?, feedback_note = ?, updated_at = ? WHERE user_id = ? AND id = ?`,
-		status, note, r.ts(), uid, id))
+func (r Repo) SetPlannedFeedback(ctx context.Context, uid, id int64, status, note string, painDuring, painCold, painNextMorning *float64) error {
+	return affected(r.DB.ExecContext(ctx, `UPDATE planned_sessions SET feedback_status = ?, feedback_note = ?, feedback_pain_during = ?, feedback_pain_cold = ?, feedback_pain_next_morning = ?, updated_at = ? WHERE user_id = ? AND id = ?`,
+		status, note, painDuring, painCold, painNextMorning, r.ts(), uid, id))
 }
 
 func stepsJSON(steps []workout.Step) string {
