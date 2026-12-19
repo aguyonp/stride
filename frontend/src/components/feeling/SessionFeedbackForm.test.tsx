@@ -183,6 +183,7 @@ describe('Session feedback express', () => {
     const save2 = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === 'Enregistrer le retour')
     await clickEl(save2!)
     await waitFor(() => expect(calls.filter((c) => c === `PUT /api/plan/${target.id}/feedback`).length).toBe(2))
+    await waitFor(() => expect(document.body.textContent).toContain('Retour de séance enregistré'))
     const corrected = (await (await mockFetch('/api/plan', { method: 'GET' })).json()) as { id: number; feedbackNote?: string; feedbackPainDuring?: number; feedbackPainCold?: number }[]
     const after = corrected.find((p) => p.id === target.id)
     expect(after?.feedbackNote).toBe('Correction : douleur légère à froid.')
